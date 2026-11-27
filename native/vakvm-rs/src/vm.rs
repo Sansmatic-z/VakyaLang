@@ -270,6 +270,170 @@ pub struct IterState {
     index: usize,
 }
 
+/// Saved execution state of a Vak coroutine (Python `VakCoroutine`).
+///
+/// The compiler only emits `AWAIT` inside `अतुल्यकालिक कर्म` bodies, so a
+/// suspension point always lives in the coroutine's own top frame — exactly
+/// the state saved here (Python's `_resume_coroutine` likewise restarts from
+/// `frames = [coroutine.frame]`, losing nothing because nested sync calls
+/// cannot await).
+pub type CoroutineRef = Rc<RefCell<VmCoroutine>>;
+
+#[derive(Debug, Clone)]
+pub struct VmCoroutine {
+    pub name: String,
+    bytecode: Rc<BytecodeAbi>,
+    root: Rc<BytecodeAbi>,
+    module_env: Option<ModuleEnv>,
+    env: Option<ClosureEnv>,
+    locals: Vec<Value>,
+    frame_cells: BTreeMap<usize, CellHandle>,
+    stack: Vec<Value>,
+    pc: usize,
+    handlers: Vec<usize>,
+    /// Python `VakCoroutine.completed`: set when execution finished, whether
+    /// with a value or with an escaped exception.
+    completed: bool,
+    /// Python `VakCoroutine.result`: the return value, or the message of the
+    /// exception that escaped the coroutine body (`_run_task` stores the
+    /// exception object as `coro.result`; the native VM keeps its Display
+    /// string, which is all the trap/waiter propagation surfaces).
+    result: Option<Result<Value, String>>,
+    suspended: bool,
+    /// Nested coroutine this one is waiting on (Python `waiting_on`).
+    waiting_on: Option<CoroutineRef>,
+}
+
+impl VmCoroutine {
+    /// Python `VakCoroutine.__repr__` → `"VakCoroutine({name}, {status})"`.
+    fn status_repr(&self) -> String {
+        let status = if self.suspended {
+            "suspended"
+        } else if self.completed {
+            "completed"
+        } else {
+            "active"
+        };
+        format!("VakCoroutine({}, {})", self.name, status)
+    }
+}
+
+/// Python `SleepRequest` — the awaitable returned by `async_sleep`.
+pub type SleepRef = Rc<RefCell<SleepRequestState>>;
+
+#[derive(Debug, Clone)]
+pub struct SleepRequestState {
+    seconds: f64,
+    /// Unix timestamp (seconds) the sleep wakes at; mirrors the Python
+    /// dataclass field used by `_schedule_sleep` and `SleepRequest.__repr__`.
+    wake_time: f64,
+    ready: bool,
+}
+
+impl SleepRequestState {
+    /// Python `SleepRequest.__repr__` → `"SleepRequest(ready)"` or
+    /// `"SleepRequest(wake_at={wake_time:.6f})"`.
+    fn repr(&self) -> String {
+        if self.ready {
+            "SleepRequest(ready)".to_string()
+        } else {
+            format!("SleepRequest(wake_at={:.6})", self.wake_time)
+        }
+    }
+}
+
+/// Python `Timer` — created by `सेट_टाइमआउट` / `सेट_इंटरवल`.
+pub type TimerRef = Rc<RefCell<TimerEntry>>;
+
+#[derive(Debug, Clone)]
+pub struct TimerEntry {
+    delay: f64,
+    /// Unix timestamp (seconds) of the next fire.
+    next_fire: f64,
+    callback: Value,
+    repeat: bool,
+    cancelled: bool,
+}
+
+impl TimerEntry {
+    /// Python `Timer.__repr__` → `"Timer(fires_in_{delay}s)"`,
+    /// `"Timer(fires_in_{delay}s (repeating))"` or `"Timer(cancelled)"`.
+    fn repr(&self) -> String {
+        if self.cancelled {
+            return "Timer(cancelled)".to_string();
+        }
+        let repeat = if self.repeat { " (repeating)" } else { "" };
+        format!("Timer(fires_in_{}s{})", float_repr(self.delay), repeat)
+    }
+}
+
+fn float_repr(value: f64) -> String {
+    let text = value.to_string();
+    if text.contains('.') || text.contains('e') || text.contains('E') {
+        text
+    } else {
+        format!("{text}.0")
+    }
+}
+
+fn unix_now() -> f64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|duration| duration.as_secs_f64())
+        .unwrap_or(0.0)
+}
+
+/// One scheduled event-loop task (Python `Task`): a coroutine plus its
+/// scheduling bookkeeping. Tasks are identified by the coroutine itself, so
+/// a Vec of these mirrors `EventLoop.tasks`.
+#[derive(Debug, Clone)]
+struct EventLoopTask {
+    name: String,
+    coro: CoroutineRef,
+}
+
+/// Per-VM event loop state mirroring `runtime/src/event_loop.py::EventLoop`
+/// (Python keeps a process-wide singleton; a native VM run is one process
+/// execution, so per-VM is the same observable behavior).
+#[derive(Debug, Default)]
+struct EventLoopState {
+    tasks: Vec<EventLoopTask>,
+    /// `(wake_time, task_coroutine, request)` — Python `_sleeping_tasks`.
+    sleeping: Vec<(f64, CoroutineRef, SleepRef)>,
+    /// Registered timers (Python `EventLoop.timers`).
+    timers: Vec<TimerRef>,
+    task_counter: usize,
+}
+
+/// A Vak "thread" spawned by `धागा_शुरू`.
+///
+/// Python runs each thread on a real OS thread with a fresh VM that shares
+/// `globals`/`builtins`/`module_cache`; the GIL serializes bytecode
+/// execution, so threads make progress between/inside blocking calls. The
+/// native VM mirrors that observable model with cooperative green threads on
+/// the shared VM (same globals — sharing is exact), because the `Value`
+/// graph is `Rc`-based and cannot move across OS threads. A thread body is
+/// executed as a resumable coroutine: it runs at spawn (Python `t.start()`
+/// begins immediately), parks at a top-level `निद्रा` onto the virtual clock
+/// shared with the main program's sleeps, and is joined at program end like
+/// Python's non-daemon threads.
+#[derive(Debug, Clone)]
+struct GreenThread {
+    coro: CoroutineRef,
+    /// Absolute wake time on the green-thread clock while parked at
+    /// `निद्रा`; `None` while runnable, blocked on an await, or finished.
+    parked: Option<f64>,
+    finished: bool,
+}
+
+/// Suspended-frame state handed back into `execute_bytecode` when a
+/// coroutine resumes (Python `_resume_coroutine` restoring the frame).
+struct ResumeState {
+    stack: Vec<Value>,
+    pc: usize,
+    handlers: Vec<usize>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Builtin {
     VakStr,
@@ -419,6 +583,13 @@ pub enum Builtin {
     // Regex family (Python `re` in the reference VM).
     RegexMatch,
     RegexReplace,
+    // Async / threading primitives (Python EventLoop + threading in the
+    // reference VM).
+    ThreadStart,
+    SetTimeout,
+    SetInterval,
+    ClearTimeout,
+    AsyncSleep,
     Unsupported(String),
 }
 
@@ -560,6 +731,14 @@ impl Builtin {
             "जाल_डाउनलोड" => Self::HttpDownload,
             "रेगेक्स_खोज" => Self::RegexMatch,
             "रेगेक्स_बदलो" => Self::RegexReplace,
+            // Async / threading primitives — must precede the BUILTIN_NAMES
+            // fallback guard below (names listed there without an explicit
+            // arm resolve to `Unsupported`).
+            "धागा_शुरू" => Self::ThreadStart,
+            "सेट_टाइमआउट" => Self::SetTimeout,
+            "सेट_इंटरवल" => Self::SetInterval,
+            "क्लियर_टाइमआउट" => Self::ClearTimeout,
+            "async_sleep" => Self::AsyncSleep,
             other if BUILTIN_NAMES.contains(&other) => Self::Unsupported(other.to_string()),
             _ => return None,
         };
@@ -628,6 +807,13 @@ pub enum Value {
     Color(crate::chitrakala::ChitraColor),
     /// AtmaLipi consciousness metadata value (आत्मलिपि `AtmaValue`).
     Atma(crate::atmalipi::AtmaHandle),
+    /// Vak coroutine (Python `VakCoroutine`), created by calling an
+    /// `अतुल्यकालिक कर्म` and driven by the VM event loop.
+    Coroutine(CoroutineRef),
+    /// Awaitable sleep handle (Python `SleepRequest`, from `async_sleep`).
+    SleepRequestV(SleepRef),
+    /// Timer handle (Python `Timer`, from `सेट_टाइमआउट` / `सेट_इंटरवल`).
+    Timer(TimerRef),
 }
 
 impl Value {
@@ -705,7 +891,10 @@ impl Value {
             | Self::Iterator(_)
             | Self::Canvas(_)
             | Self::Color(_)
-            | Self::Atma(_) => true,
+            | Self::Atma(_)
+            | Self::Coroutine(_)
+            | Self::SleepRequestV(_)
+            | Self::Timer(_) => true,
         }
     }
 
@@ -1021,6 +1210,10 @@ impl Value {
             Self::Canvas(_) => "ChitraCanvas",
             Self::Color(_) => "ChitraColor",
             Self::Atma(_) => "AtmaValue",
+            // Python type(...).__name__ for the runtime wrapper classes.
+            Self::Coroutine(_) => "VakCoroutine",
+            Self::SleepRequestV(_) => "SleepRequest",
+            Self::Timer(_) => "Timer",
         }
     }
 
@@ -1049,6 +1242,7 @@ impl Value {
             Self::Canvas(_) => "अज्ञात".to_string(),
             Self::Color(_) => "अज्ञात".to_string(),
             Self::Atma(_) => "अज्ञात".to_string(),
+            Self::Coroutine(_) | Self::SleepRequestV(_) | Self::Timer(_) => "अज्ञात".to_string(),
         }
     }
 
@@ -1136,6 +1330,10 @@ impl Value {
             Self::Color(color) => color.repr(),
             // Python str(AtmaValue) → "value {BHAV} [AVASTHA]".
             Self::Atma(atma) => atma.borrow().to_display(),
+            // Python str(VakCoroutine) uses `__repr__` (no `__str__`).
+            Self::Coroutine(coro) => coro.borrow().status_repr(),
+            Self::SleepRequestV(sleep) => sleep.borrow().repr(),
+            Self::Timer(timer) => timer.borrow().repr(),
         }
     }
 
@@ -1198,6 +1396,17 @@ impl fmt::Display for Value {
     }
 }
 
+impl VmError {
+    /// Attach the resume pc to a green-thread park signal as it unwinds
+    /// through the CALL arms (each arm knows the instruction size).
+    fn with_park_resume(self, resume_pc: usize) -> Self {
+        match self {
+            VmError::GreenThreadPark(_) => VmError::GreenThreadPark(resume_pc),
+            other => other,
+        }
+    }
+}
+
 #[derive(Debug, Error)]
 pub enum VmError {
     #[error("stack underflow")]
@@ -1256,10 +1465,20 @@ pub enum VmError {
     PythonNotFound,
     #[error("native import bridge failed: {0}")]
     ImportBridgeFailed(String),
-    #[error("unhandled exception: {0}")]
+    #[error("Unhandled exception: {0}")]
     UnhandledException(String),
     #[error("nonlocal binding not found: {0}")]
     NonlocalBinding(String),
+    /// Internal control-flow signal: a green thread body parked on `निद्रा`.
+    /// Carries the resume pc (the instruction after the parking call). Never
+    /// surfaced to Vak code — the trap handler saves the frame state and
+    /// re-raises instead of letting `try/except` catch a scheduler event.
+    #[error("green thread parked")]
+    GreenThreadPark(usize),
+    /// A coroutine's stored failure re-raised at its await point (Python
+    /// re-raises the stored exception object).
+    #[error("{0}")]
+    Raised(String),
     #[error("I/O error: {0}")]
     Io(#[from] std::io::Error),
 }
@@ -1284,6 +1503,17 @@ pub struct Vm {
     /// callback handed to `event_loop`) carries `root: None`, so the call
     /// site inside the module must fall back to this root to find it.
     program_root: Option<Rc<BytecodeAbi>>,
+    /// Event loop driving coroutine scheduling (Python `EventLoop.current()`).
+    event_loop: EventLoopState,
+    /// Cooperative green threads spawned by `धागा_शुरू`.
+    green_threads: Vec<GreenThread>,
+    thread_counter: usize,
+    /// Index into `green_threads` while a green thread body runs.
+    active_green_thread: Option<usize>,
+    /// Virtual clock (seconds) for cooperative thread scheduling — main
+    /// sleeps and parked-thread wakes share it (Python threads experience
+    /// the same real timeline; the GIL serializes their observable order).
+    green_clock: f64,
 }
 
 impl Vm {
@@ -1295,6 +1525,11 @@ impl Vm {
             program_root: None,
             atma_history: Vec::new(),
             sansmatic: crate::sansmatic::SansmaticEngine::new(),
+            event_loop: EventLoopState::default(),
+            green_threads: Vec::new(),
+            thread_counter: 0,
+            active_green_thread: None,
+            green_clock: 0.0,
         }
     }
 
@@ -1320,7 +1555,12 @@ impl Vm {
             None,
             None,
             BTreeMap::new(),
+            None,
+            None,
         )?;
+        // Python joins non-daemon threads when the interpreter exits, so any
+        // green thread parked at `निद्रा` gets to finish before the run ends.
+        self.join_green_threads(&bytecode)?;
 
         Ok(ExecutionResult {
             output: self.output.clone(),
@@ -1337,11 +1577,19 @@ impl Vm {
         module_env: Option<ModuleEnv>,
         env: Option<ClosureEnv>,
         mut frame_cells: BTreeMap<usize, CellHandle>,
+        // Set while executing a coroutine body, so the `AWAIT` opcode can
+        // suspend into the coroutine object (Python `_execute`'s
+        // `active_coroutine` parameter).
+        coroutine_ctx: Option<CoroutineRef>,
+        // Saved `AWAIT` suspension state to resume from (Python
+        // `_resume_coroutine` restoring the coroutine's frame).
+        resume: Option<ResumeState>,
     ) -> Result<Option<Value>, VmError> {
         let code = &bytecode.code;
-        let mut stack: Vec<Value> = Vec::new();
-        let mut pc: usize = 0;
-        let mut handlers: Vec<usize> = Vec::new();
+        let (mut stack, mut pc, mut handlers) = match resume {
+            Some(state) => (state.stack, state.pc, state.handlers),
+            None => (Vec::new(), 0, Vec::new()),
+        };
         // Opcode tracing for diagnostics (VAKVM_TRACE=1), mirroring the
         // Python VM's debug mode.
         let trace = env::var("VAKVM_TRACE").map(|v| v == "1").unwrap_or(false);
@@ -1351,6 +1599,25 @@ impl Vm {
                 match $expr {
                     Ok(value) => value,
                     Err(err) => {
+                        // Scheduler control flow must not be catchable by Vak
+                        // try/except (Python's time.sleep is likewise not an
+                        // exception at all).
+                        if let VmError::GreenThreadPark(resume_pc) = err {
+                            if let Some(active) = &coroutine_ctx {
+                                // Save the thread body frame exactly like the
+                                // AWAIT suspend does: resume after the parking
+                                // call with `None` (the sleep result) pushed.
+                                let mut state = active.borrow_mut();
+                                state.suspended = true;
+                                state.pc = resume_pc;
+                                state.stack = std::mem::take(&mut stack);
+                                state.stack.push(Value::Null);
+                                state.handlers = std::mem::take(&mut handlers);
+                                state.locals = std::mem::take(&mut locals);
+                                state.frame_cells = std::mem::take(&mut frame_cells);
+                            }
+                            return Err(VmError::GreenThreadPark(resume_pc));
+                        }
                         if let Some(handler_pc) = handlers.pop() {
                             stack.push(Value::Str(err.to_string()));
                             pc = handler_pc;
@@ -1759,7 +2026,9 @@ impl Vm {
                     };
                     let args = trap!(pop_n(&mut stack, argc));
                     let callee = trap!(pop(&mut stack));
-                    let result = trap!(self.call_value(callee, args, kwargs, root));
+                    let result = trap!(self
+                        .call_value(callee, args, kwargs, root, coroutine_ctx.is_some())
+                        .map_err(|err| err.with_park_resume(pc + 2)));
                     stack.push(result);
                     pc += 2;
                 }
@@ -2042,7 +2311,9 @@ impl Vm {
                         .ok_or_else(|| VmError::UnsupportedBuiltin(format!("index {idx}")))?;
                     let builtin = Builtin::from_name(builtin_name)
                         .unwrap_or_else(|| Builtin::Unsupported((*builtin_name).to_string()));
-                    let result = trap!(self.call_builtin(builtin, args, BTreeMap::new(), root));
+                    let result = trap!(self
+                        .call_builtin(builtin, args, BTreeMap::new(), root, coroutine_ctx.is_some())
+                        .map_err(|err| err.with_park_resume(pc + 4)));
                     stack.push(result);
                     pc += 4;
                 }
@@ -2076,6 +2347,97 @@ impl Vm {
                     let _ = trap!(cleanup_result);
                     pc += 1;
                 }
+                // 0x81 AWAIT (Python `_handle_await`): resolve or suspend an
+                // await expression. 0x80 MAKE_COROUTINE is deliberately not
+                // implemented — the Python VM has no handler for it either
+                // (the compiler marks coroutines through `('coroutine', …)`
+                // constants instead), so both VMs reject it identically.
+                0x81 => {
+                    let awaitable = trap!(pop(&mut stack));
+                    match awaitable {
+                        Value::Coroutine(target) => {
+                            let (t_completed, t_result, t_name) = {
+                                let t = target.borrow();
+                                (t.completed, t.result.clone(), t.name.clone())
+                            };
+                            if t_completed {
+                                match t_result {
+                                    Some(Ok(value)) => stack.push(value),
+                                    // Python pushes the stored exception
+                                    // object for an already-completed errored
+                                    // coroutine; the closest native value is
+                                    // its message string.
+                                    Some(Err(error)) => stack.push(Value::Str(error)),
+                                    None => stack.push(Value::Null),
+                                }
+                                pc += 1;
+                            } else if let Some(active) = &coroutine_ctx {
+                                // Suspend: waiting_on = target, schedule the
+                                // target as a task (Python `_handle_await`'s
+                                // VakCoroutine-in-coroutine branch).
+                                {
+                                    let mut state = active.borrow_mut();
+                                    state.waiting_on = Some(Rc::clone(&target));
+                                    state.suspended = true;
+                                    state.pc = pc + 1;
+                                    state.stack = std::mem::take(&mut stack);
+                                    state.handlers = std::mem::take(&mut handlers);
+                                    state.locals = std::mem::take(&mut locals);
+                                    state.frame_cells = std::mem::take(&mut frame_cells);
+                                }
+                                self.event_loop_create_task(Rc::clone(&target), &t_name);
+                                return Ok(None);
+                            } else {
+                                // Top-level await: run the event loop to
+                                // completion (Python `run_until_complete`).
+                                let result = trap!(self.run_event_loop_until_complete(
+                                    Rc::clone(&target),
+                                    root,
+                                ));
+                                stack.push(result);
+                                pc += 1;
+                            }
+                        }
+                        Value::SleepRequestV(request) => {
+                            let ready = request.borrow().ready;
+                            if ready {
+                                stack.push(Value::Null);
+                                pc += 1;
+                            } else if let Some(active) = &coroutine_ctx {
+                                let wake_time = request.borrow().wake_time;
+                                {
+                                    let mut state = active.borrow_mut();
+                                    state.suspended = true;
+                                    state.pc = pc + 1;
+                                    state.stack = std::mem::take(&mut stack);
+                                    state.handlers = std::mem::take(&mut handlers);
+                                    state.locals = std::mem::take(&mut locals);
+                                    state.frame_cells = std::mem::take(&mut frame_cells);
+                                }
+                                self.event_loop.sleeping.push((
+                                    wake_time,
+                                    Rc::clone(active),
+                                    Rc::clone(&request),
+                                ));
+                                return Ok(None);
+                            } else {
+                                // Top-level sleep: Python blocks the caller
+                                // (`time.sleep(delay)`) and pushes None.
+                                let delay = request.borrow().seconds.max(0.0);
+                                std::thread::sleep(std::time::Duration::from_secs_f64(delay));
+                                request.borrow_mut().ready = true;
+                                stack.push(Value::Null);
+                                pc += 1;
+                            }
+                        }
+                        other => {
+                            // Python: awaiting a non-awaitable pushes it back
+                            // unchanged.
+                            stack.push(other);
+                            pc += 1;
+                        }
+                    }
+                }
                 0xff => break,
                 opcode => return Err(VmError::UnsupportedOpcode(opcode, pc)),
             }
@@ -2093,11 +2455,34 @@ impl Vm {
         args: Vec<Value>,
         kwargs: BTreeMap<String, Value>,
     ) -> Result<Value, VmError> {
+        let (locals, frame_cells) = self.prepare_call_state(function, args, kwargs, env.as_ref())?;
+        Ok(self
+            .execute_bytecode(
+                function,
+                function_root,
+                locals,
+                false,
+                module_env,
+                env,
+                frame_cells,
+                None,
+                None,
+            )?
+            .unwrap_or(Value::Null))
+    }
+
+    /// Bind arguments and hydrate closure cells for a fresh function frame —
+    /// the shared first half of `_materialize_callable` in the Python VM.
+    fn prepare_call_state(
+        &mut self,
+        function: &BytecodeAbi,
+        args: Vec<Value>,
+        kwargs: BTreeMap<String, Value>,
+        env: Option<&ClosureEnv>,
+    ) -> Result<(Vec<Value>, BTreeMap<usize, CellHandle>), VmError> {
         let locals = self.bind_call_arguments_with_receiver(function, args, kwargs, None)?;
-        // Hydrate: slots named in the function's closure/nonlocal sets
-        // read and write through the captured shared cells.
         let mut frame_cells: BTreeMap<usize, CellHandle> = BTreeMap::new();
-        if let Some(env) = &env {
+        if let Some(env) = env {
             let mut required: BTreeSet<String> = function.closure_names.clone();
             required.extend(function.nonlocal_names.iter().cloned());
             let env_ref = env.borrow();
@@ -2109,17 +2494,520 @@ impl Vm {
                 }
             }
         }
-        Ok(self
-            .execute_bytecode(
-                function,
-                function_root,
-                locals,
-                false,
-                module_env,
-                env,
-                frame_cells,
-            )?
-            .unwrap_or(Value::Null))
+        Ok((locals, frame_cells))
+    }
+
+    /// Python `_materialize_callable`'s async branch: calling an
+    /// `अतुल्यकालिक कर्म` returns a `VakCoroutine` without executing it.
+    fn materialize_coroutine(
+        &mut self,
+        name: String,
+        function_root: Option<Rc<BytecodeAbi>>,
+        module_env: Option<ModuleEnv>,
+        env: Option<ClosureEnv>,
+        args: Vec<Value>,
+        kwargs: BTreeMap<String, Value>,
+        current_root: &BytecodeAbi,
+    ) -> Result<Value, VmError> {
+        let root_rc = function_root
+            .clone()
+            .or_else(|| self.program_root.clone())
+            .unwrap_or_else(|| Rc::new(current_root.clone()));
+        let function = find_function(&root_rc, &name)
+            .ok_or_else(|| VmError::UnknownFunction(name.clone()))?;
+        let (locals, frame_cells) = self.prepare_call_state(function, args, kwargs, env.as_ref())?;
+        Ok(Value::Coroutine(Rc::new(RefCell::new(VmCoroutine {
+            name,
+            bytecode: Rc::new(function.clone()),
+            root: root_rc,
+            module_env,
+            env,
+            locals,
+            frame_cells,
+            stack: Vec::new(),
+            pc: 0,
+            handlers: Vec::new(),
+            completed: false,
+            result: None,
+            suspended: false,
+            waiting_on: None,
+        }))))
+    }
+
+    /// Python `_resume_coroutine`: run the coroutine's saved frame until it
+    /// suspends (`Ok(None)` with `suspended` set) or completes.
+    fn resume_coroutine(&mut self, coro: &CoroutineRef) -> Result<Option<Value>, VmError> {
+        if coro.borrow().completed {
+            return Ok(coro
+                .borrow()
+                .result
+                .clone()
+                .unwrap_or(Ok(Value::Null))
+                .ok());
+        }
+        let (bytecode, root, module_env, env, locals, frame_cells, stack, pc, handlers) = {
+            let mut state = coro.borrow_mut();
+            state.suspended = false;
+            (
+                state.bytecode.clone(),
+                state.root.clone(),
+                state.module_env.clone(),
+                state.env.clone(),
+                std::mem::take(&mut state.locals),
+                std::mem::take(&mut state.frame_cells),
+                std::mem::take(&mut state.stack),
+                state.pc,
+                std::mem::take(&mut state.handlers),
+            )
+        };
+        let result = self.execute_bytecode(
+            &bytecode,
+            &root,
+            locals,
+            false,
+            module_env,
+            env,
+            frame_cells,
+            Some(Rc::clone(coro)),
+            Some(ResumeState {
+                stack,
+                pc,
+                handlers,
+            }),
+        );
+        match result {
+            Ok(value) => {
+                // A suspend leaves the state saved inside the coroutine with
+                // `suspended` set; the Ok(None) return value is not a result.
+                if coro.borrow().suspended {
+                    return Ok(None);
+                }
+                let mut state = coro.borrow_mut();
+                state.completed = true;
+                state.result = Some(Ok(value.clone().unwrap_or(Value::Null)));
+                Ok(value)
+            }
+            Err(error) => {
+                if matches!(error, VmError::GreenThreadPark(_)) {
+                    // Suspension state was already saved by the trap — this
+                    // is scheduler control flow, not a completion.
+                    return Err(error);
+                }
+                // Python `_resume_coroutine` re-raises with the call stack
+                // attached (`_attach_stack_trace`); at the coroutine boundary
+                // `inspect_stack()` yields no frames, so the text is the
+                // error followed by the bare trace header.
+                let message = error.to_string();
+                let wrapped = if message.contains("वाक् आवाहन-पथ (Vak Stack Trace):") {
+                    message
+                } else {
+                    format!("{message}\nवाक् आवाहन-पथ (Vak Stack Trace):")
+                };
+                let mut state = coro.borrow_mut();
+                state.completed = true;
+                state.suspended = false;
+                state.result = Some(Err(wrapped));
+                Err(error)
+            }
+        }
+    }
+
+    /// Python `EventLoop.create_task`: register a coroutine, reusing an
+    /// existing live task for the same coroutine.
+    fn event_loop_create_task(&mut self, coro: CoroutineRef, name: &str) {
+        if self
+            .event_loop
+            .tasks
+            .iter()
+            .any(|task| Rc::ptr_eq(&task.coro, &coro))
+        {
+            return;
+        }
+        let task_name = if name.is_empty() {
+            format!("task-{}", self.event_loop.task_counter)
+        } else {
+            name.to_string()
+        };
+        self.event_loop.task_counter += 1;
+        self.event_loop.tasks.push(EventLoopTask {
+            name: task_name,
+            coro,
+        });
+    }
+
+    /// Python `EventLoop.run_until_complete`: run the loop until every task
+    /// finishes, then return the main coroutine's result (or raise its
+    /// exception).
+    fn run_event_loop_until_complete(
+        &mut self,
+        main: CoroutineRef,
+        root: &BytecodeAbi,
+    ) -> Result<Value, VmError> {
+        self.event_loop_create_task(Rc::clone(&main), "main");
+        loop {
+            let active: Vec<CoroutineRef> = self
+                .event_loop
+                .tasks
+                .iter()
+                .map(|task| Rc::clone(&task.coro))
+                .filter(|coro| !coro.borrow().completed)
+                .collect();
+            if active.is_empty() {
+                break;
+            }
+            self.event_loop_run_once(root)?;
+        }
+        match main.borrow().result.clone() {
+            Some(Ok(value)) => Ok(value),
+            // Python re-raises the stored exception object; the Display text
+            // is what the awaiting trap surfaces to Vak handlers.
+            Some(Err(text)) => Err(VmError::Raised(text)),
+            None => Ok(Value::Null),
+        }
+    }
+
+    /// Python `EventLoop._run_once`: timers, sleeping tasks, waiting tasks,
+    /// then one round-robin pass over the runnable tasks.
+    fn event_loop_run_once(&mut self, root: &BytecodeAbi) -> Result<(), VmError> {
+        self.event_loop_process_timers(root)?;
+        self.event_loop_process_sleeping_tasks();
+        self.event_loop_process_waiting_tasks();
+
+        let active: Vec<CoroutineRef> = self
+            .event_loop
+            .tasks
+            .iter()
+            .map(|task| Rc::clone(&task.coro))
+            .filter(|coro| {
+                let state = coro.borrow();
+                !state.completed && !state.suspended
+            })
+            .collect();
+
+        if active.is_empty() {
+            let has_timers = self
+                .event_loop
+                .timers
+                .iter()
+                .any(|timer| !timer.borrow().cancelled);
+            if !self.event_loop.sleeping.is_empty() || has_timers {
+                std::thread::sleep(std::time::Duration::from_millis(1));
+            }
+            return Ok(());
+        }
+
+        for coro in active {
+            match self.resume_coroutine(&coro) {
+                Ok(_) => {}
+                // Task exceptions were recorded on the coroutine by
+                // `resume_coroutine`; Python's loop keeps running the other
+                // tasks (the main task's error surfaces at the end).
+                Err(_) => {}
+            }
+        }
+        Ok(())
+    }
+
+    /// Python `EventLoop._process_timers`: fire due timers. Timer callbacks
+    /// run outside any coroutine; a callback that returns a coroutine
+    /// schedules it as a new task (`_fire_timer_callback`).
+    fn event_loop_process_timers(&mut self, root: &BytecodeAbi) -> Result<(), VmError> {
+        let now = unix_now();
+        let due: Vec<TimerRef> = self
+            .event_loop
+            .timers
+            .iter()
+            .filter(|timer| {
+                let timer = timer.borrow();
+                !timer.cancelled && now >= timer.next_fire
+            })
+            .cloned()
+            .collect();
+        for timer in due {
+            let (callback, repeat, delay) = {
+                let entry = timer.borrow();
+                (entry.callback.clone(), entry.repeat, entry.delay)
+            };
+            if repeat {
+                timer.borrow_mut().next_fire = unix_now() + delay;
+            } else {
+                // One-shot timers drop out after firing.
+                timer.borrow_mut().cancelled = true;
+                self.event_loop.timers.retain(|t| !Rc::ptr_eq(t, &timer));
+            }
+            let result = self.call_value(callback, Vec::new(), BTreeMap::new(), root, false);
+            match result {
+                Ok(Value::Coroutine(coro)) => {
+                    self.event_loop_create_task(coro, "");
+                }
+                Ok(_) => {}
+                // Python: a timer callback exception propagates out of
+                // `_run_once` and aborts `run_until_complete`.
+                Err(error) => return Err(error),
+            }
+        }
+        Ok(())
+    }
+
+    /// Python `EventLoop._process_sleeping_tasks`: wake due sleepers by
+    /// pushing the await result (`None`) onto their frame stack. Sleep waits
+    /// are tracked exclusively through the `sleeping` list — Python clears
+    /// `waiting_on` when it equals the request, which the native model
+    /// represents by simply not routing sleep waits through `waiting_on`.
+    fn event_loop_process_sleeping_tasks(&mut self) {
+        let now = unix_now();
+        let mut remaining = Vec::new();
+        for (wake_time, coro, request) in std::mem::take(&mut self.event_loop.sleeping) {
+            if now >= wake_time {
+                request.borrow_mut().ready = true;
+                let mut state = coro.borrow_mut();
+                state.stack.push(Value::Null);
+                state.suspended = false;
+            } else {
+                remaining.push((wake_time, coro, request));
+            }
+        }
+        self.event_loop.sleeping = remaining;
+    }
+
+    /// Python `EventLoop._process_waiting_tasks`: resume tasks whose nested
+    /// coroutine finished. An errored dependency completes the waiter with
+    /// the same exception (Python stores the exception as the result).
+    fn event_loop_process_waiting_tasks(&mut self) {
+        let tasks: Vec<CoroutineRef> = self
+            .event_loop
+            .tasks
+            .iter()
+            .map(|task| Rc::clone(&task.coro))
+            .collect();
+        for coro in tasks {
+            let waiting = {
+                let state = coro.borrow();
+                if state.completed || !state.suspended {
+                    None
+                } else {
+                    state.waiting_on.clone()
+                }
+            };
+            let Some(waiting) = waiting else { continue };
+            let (waiting_completed, waiting_result) = {
+                let waiting_state = waiting.borrow();
+                (waiting_state.completed, waiting_state.result.clone())
+            };
+            if !waiting_completed {
+                continue;
+            }
+            let mut state = coro.borrow_mut();
+            state.waiting_on = None;
+            match waiting_result {
+                Some(Err(error)) => {
+                    state.completed = true;
+                    state.result = Some(Err(error));
+                }
+                Some(Ok(value)) => {
+                    state.stack.push(value);
+                    state.suspended = false;
+                }
+                None => {
+                    state.stack.push(Value::Null);
+                    state.suspended = false;
+                }
+            }
+        }
+    }
+
+    /// Python `_start_thread` for `धागा_शुरू`: run the thread body on the
+    /// shared VM (cooperative green thread — see `GreenThread`). The body is
+    /// materialized as a resumable coroutine and runs immediately at spawn
+    /// until it finishes or parks on `निद्रा`, mirroring `t.start()` handing
+    /// the thread the GIL right away.
+    fn start_green_thread(&mut self, func: Value, args_list: Vec<Value>) -> Result<Value, VmError> {
+        self.thread_counter += 1;
+        let coro = self.materialize_thread_coroutine(func, args_list)?;
+        let index = self.green_threads.len();
+        self.green_threads.push(GreenThread {
+            coro,
+            parked: None,
+            finished: false,
+        });
+        let _ = self.run_one_green_thread(index)?;
+        // Python returns the live threading.Thread; its str() embeds a
+        // process-nondeterministic thread id, so any program printing it is
+        // already non-deterministic on the reference VM. Keep the stable
+        // prefix of Python's `<Thread(Thread-N (thread_main), started …)>`.
+        Ok(Value::Str(format!(
+            "<Thread(Thread-{} (thread_main), started)>",
+            self.thread_counter
+        )))
+    }
+
+    /// Python `thread_main`: "To run VakyaLang function in a thread, we need
+    /// a new VM state" — a fresh frame with direct positional slot fill (no
+    /// defaults, no closure/module env) on the shared globals. The native
+    /// model stores the frame as a resumable coroutine instead.
+    fn materialize_thread_coroutine(
+        &mut self,
+        func: Value,
+        args_list: Vec<Value>,
+    ) -> Result<CoroutineRef, VmError> {
+        let Value::FunctionRef {
+            name,
+            root: function_root,
+            ..
+        } = &func
+        else {
+            return Err(VmError::NotCallable(func.type_name()));
+        };
+        let root_rc = function_root
+            .clone()
+            .or_else(|| self.program_root.clone())
+            .ok_or(VmError::ProjectRootNotFound)?;
+        let function = find_function(&root_rc, name)
+            .ok_or_else(|| VmError::UnknownFunction(name.clone()))?
+            .clone();
+        let mut locals = vec![Value::Null; function.var_names.len()];
+        for (index, value) in args_list.into_iter().enumerate() {
+            if index < locals.len() {
+                locals[index] = value;
+            }
+        }
+        Ok(Rc::new(RefCell::new(VmCoroutine {
+            name: name.clone(),
+            bytecode: Rc::new(function),
+            root: root_rc,
+            module_env: None,
+            env: None,
+            locals,
+            frame_cells: BTreeMap::new(),
+            stack: Vec::new(),
+            pc: 0,
+            handlers: Vec::new(),
+            completed: false,
+            result: None,
+            suspended: false,
+            waiting_on: None,
+        })))
+    }
+
+    /// Run one green thread (by index) until it finishes, parks on sleep, or
+    /// blocks on an await. Returns `true` when the thread reached completion.
+    fn run_one_green_thread(&mut self, index: usize) -> Result<bool, VmError> {
+        if self.green_threads[index].finished {
+            return Ok(true);
+        }
+        if self.green_threads[index].parked.is_some() {
+            return Ok(false);
+        }
+        let coro = Rc::clone(&self.green_threads[index].coro);
+        let previous = self.active_green_thread.replace(index);
+        let result = self.resume_coroutine(&coro);
+        self.active_green_thread = previous;
+        match result {
+            Ok(_) => {
+                if coro.borrow().suspended {
+                    // The body awaited (AWAIT suspend): it now lives on the
+                    // event loop and resumes when the loop next runs.
+                    Ok(false)
+                } else {
+                    self.green_threads[index].finished = true;
+                    Ok(true)
+                }
+            }
+            Err(VmError::GreenThreadPark(_)) => {
+                // The body hit `निद्रा`; the Sleep builtin already recorded
+                // the wake time on the thread entry.
+                Ok(false)
+            }
+            Err(error) => {
+                // Python thread_main: `except Exception as e:
+                // print(f"Thread Error: {e}")` — the error is reported, not
+                // raised, and the thread is done.
+                self.output.push_str(&format!("Thread Error: {error}\n"));
+                self.green_threads[index].finished = true;
+                Ok(true)
+            }
+        }
+    }
+
+    /// Python joins non-daemon threads when the interpreter exits: advance
+    /// the green-thread clock to each parked thread's wake time (in wake
+    /// order) and run it until every thread finishes. Threads blocked on an
+    /// await are driven through the event loop (Python threads run their own
+    /// nested `run_until_complete`).
+    fn join_green_threads(&mut self, root: &BytecodeAbi) -> Result<(), VmError> {
+        loop {
+            // Wake the earliest parked thread.
+            let next_parked = self
+                .green_threads
+                .iter()
+                .enumerate()
+                .filter(|(_, thread)| !thread.finished && thread.parked.is_some())
+                .min_by_key(|(_, thread)| thread.parked.unwrap_or(f64::INFINITY).to_bits())
+                .map(|(index, _)| index);
+            if let Some(index) = next_parked {
+                let wake = self.green_threads[index].parked.unwrap_or(self.green_clock);
+                if wake > self.green_clock {
+                    self.green_clock = wake;
+                }
+                self.green_threads[index].parked = None;
+                let _ = self.run_one_green_thread(index)?;
+                continue;
+            }
+            // Drive any thread blocked on an await through the event loop.
+            let awaiting = self
+                .green_threads
+                .iter()
+                .enumerate()
+                .find(|(_, thread)| {
+                    !thread.finished && thread.parked.is_none() && thread.coro.borrow().suspended
+                })
+                .map(|(index, _)| index);
+            if let Some(index) = awaiting {
+                let coro = Rc::clone(&self.green_threads[index].coro);
+                let result = self.run_event_loop_until_complete(coro, root);
+                // Whatever the outcome, sync the thread bookkeeping.
+                for entry in &mut self.green_threads {
+                    if entry.finished {
+                        continue;
+                    }
+                    let state = entry.coro.borrow();
+                    if state.completed {
+                        entry.finished = true;
+                    }
+                }
+                if let Err(error) = result {
+                    // Mirrors thread_main's catch-all: report, don't raise.
+                    self.output.push_str(&format!("Thread Error: {error}\n"));
+                    self.green_threads[index].finished = true;
+                }
+                continue;
+            }
+            break;
+        }
+        Ok(())
+    }
+
+    /// Main-thread blocking `निद्रा`: advance the green-thread clock to the
+    /// target instant, waking parked threads (in wake order) as their wake
+    /// time passes — the cooperative mirror of Python's concurrently
+    /// sleeping OS threads.
+    fn green_sleep_main(&mut self, seconds: f64) {
+        let end = self.green_clock + seconds.max(0.0);
+        loop {
+            let next = self
+                .green_threads
+                .iter()
+                .enumerate()
+                .filter(|(_, thread)| !thread.finished && thread.parked.is_some())
+                .filter(|(_, thread)| thread.parked.unwrap_or(f64::INFINITY) <= end)
+                .min_by_key(|(_, thread)| thread.parked.unwrap_or(f64::INFINITY).to_bits())
+                .map(|(index, _)| index);
+            let Some(index) = next else { break };
+            self.green_clock = self.green_threads[index].parked.unwrap_or(end);
+            self.green_threads[index].parked = None;
+            let _ = self.run_one_green_thread(index);
+        }
+        self.green_clock = end;
     }
 
     fn call_value(
@@ -2128,6 +3016,9 @@ impl Vm {
         args: Vec<Value>,
         kwargs: BTreeMap<String, Value>,
         root: &BytecodeAbi,
+        // Whether the calling instruction belongs to a green thread's top
+        // frame — the Sleep builtin parks the thread only for those calls.
+        in_thread_top: bool,
     ) -> Result<Value, VmError> {
         match callee {
             Value::FunctionRef {
@@ -2137,8 +3028,19 @@ impl Vm {
                 module_env,
                 env,
             } => {
+                // Python `_materialize_callable`: an async function call
+                // produces a VakCoroutine object without executing it. The
+                // coroutine only runs when awaited (or scheduled by a timer).
                 if is_async {
-                    return Err(VmError::UnsupportedAsyncFunction(name));
+                    return self.materialize_coroutine(
+                        name,
+                        function_root,
+                        module_env,
+                        env,
+                        args,
+                        kwargs,
+                        root,
+                    );
                 }
                 let function_root_ref = function_root.as_deref().unwrap_or(root);
                 if let Some(function) = find_function(function_root_ref, &name) {
@@ -2176,7 +3078,9 @@ impl Vm {
             Value::BoundMethod { object, method_name } => {
                 self.call_method_named(*object, &method_name, args, kwargs, root)
             }
-            Value::Builtin(builtin) => self.call_builtin(builtin, args, kwargs, root),
+            Value::Builtin(builtin) => {
+                self.call_builtin(builtin, args, kwargs, root, in_thread_top)
+            }
             other => Err(VmError::NotCallable(other.type_name())),
         }
     }
@@ -2308,6 +3212,8 @@ impl Vm {
                 class.module_env.clone(),
                 None,
                 BTreeMap::new(),
+                None,
+                None,
             )?;
         } else if !args.is_empty() || !kwargs.is_empty() {
             return Err(VmError::TooManyPositionalArguments(class.name.clone()));
@@ -2354,6 +3260,8 @@ impl Vm {
                             class.module_env.clone(),
                             None,
                             BTreeMap::new(),
+                            None,
+                            None,
                         )?
                         .unwrap_or(Value::Null))
                 } else if method_name == "__enter__" {
@@ -2370,7 +3278,7 @@ impl Vm {
                     target: format!("module {}", module.name),
                     attribute: method_name.to_string(),
                 })?;
-                self.call_value(value, args, kwargs, module.root.as_ref())
+                self.call_value(value, args, kwargs, module.root.as_ref(), false)
             }
             Value::List(items) => self.call_list_method(items, method_name, args, kwargs),
             Value::Dict(items) => self.call_dict_method(items, method_name, args, kwargs),
@@ -2657,6 +3565,9 @@ impl Vm {
         args: Vec<Value>,
         kwargs: BTreeMap<String, Value>,
         root: &BytecodeAbi,
+        // Whether the calling instruction belongs to a green thread's top
+        // frame (drives the Sleep park/block decision).
+        in_thread_top: bool,
     ) -> Result<Value, VmError> {
         use Builtin::*;
         if matches!(
@@ -3309,9 +4220,105 @@ impl Vm {
             Builtin::Sleep => {
                 reject_kwargs("निद्रा", &kwargs)?;
                 let seconds = args.first().cloned().unwrap_or(Value::Int(0)).to_f64()?;
-                std::thread::sleep(std::time::Duration::from_secs_f64(seconds.max(0.0)));
+                if let Some(index) = self.active_green_thread {
+                    if in_thread_top {
+                        // Python's thread sleeps on its own OS thread while
+                        // the main program continues; cooperatively, park the
+                        // thread on the shared virtual clock and suspend its
+                        // body (the trap saves the frame). Wake order is
+                        // driven by main sleeps and the final join.
+                        let wake = self.green_clock + seconds.max(0.0);
+                        self.green_threads[index].parked = Some(wake);
+                        return Err(VmError::GreenThreadPark(0));
+                    }
+                    // Sleep inside a nested call: Python still runs the
+                    // thread concurrently; the cooperative model serializes
+                    // this case (documented divergence) rather than losing
+                    // the thread's continuation.
+                    std::thread::sleep(std::time::Duration::from_secs_f64(
+                        seconds.max(0.0),
+                    ));
+                    return Ok(Value::Null);
+                }
+                self.green_sleep_main(seconds);
                 Ok(Value::Null)
             }
+            Builtin::ThreadStart => {
+                reject_kwargs("धागा_शुरू", &kwargs)?;
+                let func = args.first().cloned().ok_or(VmError::StackUnderflow)?;
+                let args_list = match args.get(1) {
+                    Some(Value::List(items)) => items.borrow().clone(),
+                    Some(Value::Null) | None => Vec::new(),
+                    Some(other) => {
+                        return Err(VmError::TypeMismatch {
+                            expected: "list",
+                            actual: other.type_name(),
+                        })
+                    }
+                };
+                self.start_green_thread(func, args_list)
+            }
+            Builtin::AsyncSleep => {
+                reject_kwargs("async_sleep", &kwargs)?;
+                let seconds = args.first().cloned().unwrap_or(Value::Int(0)).to_f64()?;
+                // Python `_async_sleep` → `loop.request_sleep(seconds)` → a
+                // `SleepRequest` awaitable with `wake_time = time.time() + s`.
+                let seconds = seconds.max(0.0);
+                Ok(Value::SleepRequestV(Rc::new(RefCell::new(
+                    SleepRequestState {
+                        seconds,
+                        wake_time: unix_now() + seconds,
+                        ready: false,
+                    },
+                ))))
+            }
+            Builtin::SetTimeout => {
+                reject_kwargs("सेट_टाइमआउट", &kwargs)?;
+                // Python `_set_timeout(callback, delay_ms)` — callback first,
+                // delay in milliseconds.
+                let callback = args.first().cloned().ok_or(VmError::StackUnderflow)?;
+                let delay_ms = args.get(1).cloned().unwrap_or(Value::Int(0)).to_f64()?;
+                let delay = (delay_ms / 1000.0).max(0.0);
+                let timer = Rc::new(RefCell::new(TimerEntry {
+                    delay,
+                    next_fire: unix_now() + delay,
+                    callback,
+                    repeat: false,
+                    cancelled: false,
+                }));
+                self.event_loop.timers.push(Rc::clone(&timer));
+                Ok(Value::Timer(timer))
+            }
+            Builtin::SetInterval => {
+                reject_kwargs("सेट_इंटरवल", &kwargs)?;
+                let callback = args.first().cloned().ok_or(VmError::StackUnderflow)?;
+                let interval_ms = args.get(1).cloned().unwrap_or(Value::Int(0)).to_f64()?;
+                let delay = (interval_ms / 1000.0).max(0.0);
+                let timer = Rc::new(RefCell::new(TimerEntry {
+                    delay,
+                    next_fire: unix_now() + delay,
+                    callback,
+                    repeat: true,
+                    cancelled: false,
+                }));
+                self.event_loop.timers.push(Rc::clone(&timer));
+                Ok(Value::Timer(timer))
+            }
+            Builtin::ClearTimeout => {
+                reject_kwargs("क्लियर_टाइमआउट", &kwargs)?;
+                let timer = args.first().cloned().ok_or(VmError::StackUnderflow)?;
+                let Value::Timer(timer_ref) = timer else {
+                    return Err(VmError::TypeMismatch {
+                        expected: "Timer",
+                        actual: timer.type_name(),
+                    });
+                };
+                timer_ref.borrow_mut().cancelled = true;
+                self.event_loop
+                    .timers
+                    .retain(|t| !Rc::ptr_eq(t, &timer_ref));
+                Ok(Value::Null)
+ }
             Builtin::Platform => {
                 reject_kwargs("मंच", &kwargs)?;
                 // Python platform.system(): Linux / Darwin / Windows / ....
@@ -3409,7 +4416,7 @@ impl Vm {
                     .iter_items()?;
                 let mut mapped = Vec::with_capacity(items.len());
                 for item in items {
-                    mapped.push(self.call_value(callee.clone(), vec![item], BTreeMap::new(), root)?);
+                    mapped.push(self.call_value(callee.clone(), vec![item], BTreeMap::new(), root, false)?);
                 }
                 Ok(Value::List(Rc::new(RefCell::new(mapped))))
             }
@@ -3423,7 +4430,7 @@ impl Vm {
                     .iter_items()?;
                 let mut filtered = Vec::new();
                 for item in items {
-                    let keep = self.call_value(callee.clone(), vec![item.clone()], BTreeMap::new(), root)?;
+                    let keep = self.call_value(callee.clone(), vec![item.clone()], BTreeMap::new(), root, false)?;
                     if keep.truthy() {
                         filtered.push(item);
                     }

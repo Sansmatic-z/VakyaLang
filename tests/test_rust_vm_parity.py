@@ -377,6 +377,104 @@ class RustVmParityTests(unittest.TestCase):
             self.assertEqual(self._run_rust_vak(source_path), expected)
             self.assertEqual(_run_python_vak(source_path), expected)
 
+    def test_coroutines_await_and_event_loop_match_python(self):
+        # Stage 2 leftover closed: अतुल्यकालिक कर्म + प्रतीक्षा + async_sleep +
+        # timers drive the same event-loop schedule on both VMs (probes 1/2/5
+        # from the differential harness, byte-verified).
+        source = (
+            "अतुल्यकालिक कर्म पृष्ठभूमि():\n"
+            "    मुद्रय \"bg-1\"\n"
+            "    प्रतीक्षा async_sleep(0.03)\n"
+            "    मुद्रय \"bg-2\"\n"
+            "\n"
+            "अतुल्यकालिक कर्म कार्य():\n"
+            "    मुद्रय \"task-1\"\n"
+            "    प्रतीक्षा async_sleep(0.05)\n"
+            "    मुद्रय \"task-2\"\n"
+            "\n"
+            "अतुल्यकालिक कर्म जोड़():\n"
+            "    प्रत्यागच्छ ४० + २\n"
+            "\n"
+            "सेट_टाइमआउट(पृष्ठभूमि, 10)\n"
+            "चर परिणाम = प्रतीक्षा कार्य()\n"
+            "मुद्रय \"result \" + पाठ_कर(परिणाम)\n"
+            "चर योग = प्रतीक्षा जोड़()\n"
+            "मुद्रय \"sum \" + पाठ_कर(योग)\n"
+        )
+        expected = "task-1\nbg-1\nbg-2\ntask-2\nresult None\nsum 42\n"
+        with tempfile.TemporaryDirectory() as td:
+            source_path = Path(td) / "coroutines.vak"
+            source_path.write_text(source, encoding="utf-8")
+            self.assertEqual(self._run_rust_vak(source_path), expected)
+            self.assertEqual(_run_python_vak(source_path), expected)
+
+    def test_coroutine_error_propagation_matches_python(self):
+        # Uncaught throws crossing an await boundary carry Python's exact
+        # message shape (VMError + attached stack-trace header), and errors
+        # propagate through nested awaits unchanged.
+        source = (
+            "कर्म गहरा():\n"
+            "    उत्क्षिप \"deep-boom\"\n"
+            "\n"
+            "अतुल्यकालिक कर्म विफल():\n"
+            "    मुद्रय \"fail-start\"\n"
+            "    प्रतीक्षा async_sleep(0.01)\n"
+            "    गहरा()\n"
+            "\n"
+            "अतुल्यकालिक कर्म बाहरी():\n"
+            "    प्रतीक्षा विफल()\n"
+            "\n"
+            "कर्म रक्षक():\n"
+            "    प्रयत्न:\n"
+            "        प्रतीक्षा बाहरी()\n"
+            "    दोष त्रुटि:\n"
+            "        मुद्रय \"caught: \" + पाठ_कर(त्रुटि)\n"
+            "\n"
+            "रक्षक()\n"
+            "मुद्रय \"after-guard\"\n"
+        )
+        expected = (
+            "fail-start\n"
+            "caught: Unhandled exception: deep-boom\n"
+            "वाक् आवाहन-पथ (Vak Stack Trace):\n"
+            "after-guard\n"
+        )
+        with tempfile.TemporaryDirectory() as td:
+            source_path = Path(td) / "coroutine_errors.vak"
+            source_path.write_text(source, encoding="utf-8")
+            self.assertEqual(self._run_rust_vak(source_path), expected)
+            self.assertEqual(_run_python_vak(source_path), expected)
+
+    def test_threads_match_python_schedule(self):
+        # धागा_शुरू bodies interleave with the main program exactly as
+        # Python's GIL-serialized threads do for sleep-synchronized programs
+        # (both threads' first prints, then both wakes, in wake order).
+        source = (
+            "कर्म धागा_कार्य(नाम):\n"
+            "    मुद्रय \"thread: \" + नाम\n"
+            "    निद्रा(0.02)\n"
+            "    मुद्रय \"thread-done: \" + नाम\n"
+            "\n"
+            "मुद्रय \"main-start\"\n"
+            "चर t1 = धागा_शुरू(धागा_कार्य, [\"अ\"])\n"
+            "चर t2 = धागा_शुरू(धागा_कार्य, [\"बी\"])\n"
+            "निद्रा(0.1)\n"
+            "मुद्रय \"main-end\"\n"
+        )
+        expected = (
+            "main-start\n"
+            "thread: अ\n"
+            "thread: बी\n"
+            "thread-done: अ\n"
+            "thread-done: बी\n"
+            "main-end\n"
+        )
+        with tempfile.TemporaryDirectory() as td:
+            source_path = Path(td) / "threads.vak"
+            source_path.write_text(source, encoding="utf-8")
+            self.assertEqual(self._run_rust_vak(source_path), expected)
+            self.assertEqual(_run_python_vak(source_path), expected)
+
 
 if __name__ == "__main__":
     unittest.main()
