@@ -45,8 +45,8 @@ class OpCode(Enum):
     LT = 0x22               # Pop b, pop a, push a < b
     GT = 0x23               # Pop b, pop a, push a > b
     LTE = 0x24              # Pop b, pop a, push a <= b
-    GTE = 0x25
-    CONTAINS = 0x26              # Pop b, pop a, push a >= b
+    GTE = 0x25              # Pop b, pop a, push a >= b
+    CONTAINS = 0x26         # Pop b, pop a, push a in b (a contained in b)
 
     # ── Logical ─────────────────────────────────────────────────────────────
     AND = 0x30              # Pop b, pop a, push a and b

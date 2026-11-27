@@ -2420,7 +2420,7 @@ class Compiler:
                         return BoolLiteral(left.value <= right.value, line=node.line)
                     elif node.op == '>=':
                         return BoolLiteral(left.value >= right.value, line=node.line)
-                except:
+                except Exception:
                     pass  # Keep original if folding fails
             
             # String concatenation
