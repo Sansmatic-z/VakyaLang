@@ -375,9 +375,24 @@ info = vpm.info("http-client")
 
 ## 🔐 Security Considerations
 
-1. **Package Verification**: Packages are downloaded over HTTPS
-2. **No Post-Install Scripts**: VakPack does not execute arbitrary code on install
-3. **Sandboxed Execution**: Packages run within the VakyaLang VM sandbox
+1. **Package Verification**: Packages are downloaded over HTTPS. When the
+   registry publishes SHA256 digests, VakPack verifies every file after
+   download and aborts installation on mismatch; packages packed with this
+   toolchain embed per-file digests. If a registry does not publish digests,
+   VakPack prints a warning that integrity could not be verified.
+2. **No Post-Install Scripts**: VakPack itself does not execute arbitrary
+   code on install, and downloaded archives are validated (size limits, no
+   links/devices, no path traversal). Package *code* still runs with the
+   full capabilities of your user account — treat third-party packages like
+   any other code you execute.
+3. **Python Bridge Gating**: `पायथन_चलाओ` (exec) and `पायथन_मूल्यांकन`
+   (eval) run arbitrary Python and are disabled unless you set
+   `VAK_ALLOW_PYTHON_EXEC=1`. `पायथन_आयात` remains available because the
+   standard library depends on it — audit any package that imports Python
+   modules before trusting it.
+4. **Not a Security Sandbox**: The VakyaLang VM is a language runtime, not a
+   security sandbox. Installing and importing a package means running code
+   on your machine; review it first.
 
 ---
 

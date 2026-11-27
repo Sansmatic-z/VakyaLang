@@ -72,3 +72,92 @@ project memory for continuity, push after every task, road to full bootstrap.
   intentionally (see DECISIONS).
 - **Next agent: start at ROADMAP Stage 1 (JSON-ABI-only serialization).**
   Read ROADMAP acceptance criteria first; keep the 493-test suite green.
+
+## [2026-11-27 03:40 IST] — Session 2: Stage 1 complete + package/exec hardening (AI agent, Z.ai)
+
+**Context:** Continuation of Session 1. Push mystery resolved first: all 8
+session-1 commits were already on GitHub (`f260583` verified via API) — the
+pushes went through an explicit token URL, which never updates the local
+`origin/main` tracking ref, so `git status` looked "unpushed". Maintainer was
+looking at the upstream repo (`Sansmatic-z/VakyaLang`), not the fork. Lesson
+recorded in DECISIONS: use `git fetch origin` after URL-based pushes, or push
+via the named `origin` remote.
+
+**Standing rule from maintainer (now in force):** before finishing any task,
+run `python master_test.py` AND `python runtime/run_tests.py`; if any
+previously passing test fails, revert immediately. This session: both green
+after every change batch (unittest 503 tests OK / 2 env skips,
+master_test.py 100%, run_tests.py all-pass).
+
+**What was done:**
+
+1. **ROADMAP Stage 1 complete — pickle retired from the write path:**
+   - `Bytecode.to_bytes()` now emits the JSON bytecode ABI (UTF-8,
+     indent=2, sort_keys). `.vakc` is JSON — loading it cannot execute code.
+   - `Bytecode.from_bytes()` auto-detects: JSON (leading `{`, BOM tolerated)
+     vs legacy pickle (DeprecationWarning, kept for one release).
+   - `.vakc` now embeds the nested `functions` map → compiled files are
+     standalone-complete (run with no source and no `.meta.json` sidecar).
+     `test_vakc_cli_hydrates_nested_functions_when_source_exists` was
+     updated: its final "must fail without sidecar" assertion encoded the
+     old pickle limitation; the error path moved to a new test
+     `test_legacy_pickle_vakc_without_sidecar_reports_missing_bodies`.
+   - Regenerated committed `compiler/compiler.vakc`(+meta) and
+     `manual_checks/native_func_probe.vakc`(+meta) as JSON.
+   - New tests: JSON container envelope, byte-identical round-trip,
+     JSON+legacy pickle auto-detect, CLI compile-then-run parity
+     (ROADMAP acceptance).
+   - Docs: `docs/BYTECODE_ABI_V1.md` gained an "On-disk Containers"
+     section; CHANGELOG 2.17.2 entry added.
+   - Note: `.vakc` and `.meta.json` are now byte-identical; sidecar kept
+     for one release, removal scheduled (ROADMAP follow-up).
+2. **vpm download integrity (Stage 6 item pulled forward):**
+   - `_download_package` verifies registry-published SHA256 digests
+     (package-level `sha256` {path: digest} map, or the `हैश` digest of
+     single-file packages) and aborts + cleans up on mismatch.
+   - Registries without digests now print an explicit "integrity could not
+     be verified" warning.
+   - Declared files that fail to download now abort the install (previously
+     a partial install reported success — real supply-chain hole).
+   - `file://` registries exempt from the non-HTTPS warning (offline tests).
+   - `dev/package_lib.py`: single packages and the stdlib bundle now embed
+     per-file `sha256` maps; bundle also declares its full `फाइलें` list
+     (previously bundle installs would fetch the wrong default file).
+   - 4 new vpm tests (match / mismatch+cleanup / no-digest warning /
+     incomplete-download abort), all offline via `registry.json` +
+     `file://` registry.
+3. **Python-bridge exec gate (Stage 6 item):**
+   - `पायथन_चलाओ` (exec) and `पायथन_मूल्यांकन` (eval) require
+     `VAK_ALLOW_PYTHON_EXEC=1`; otherwise a bilingual PythonBridgeError
+     explains how to opt in. `पायथन_आयात` deliberately NOT gated —
+     `stdlib/py_bridge.vak` and `stdlib/kootlekh.vak` import Python modules
+     at load time; allowlist-gating आयात is a Stage 6 follow-up.
+   - Verified zero usage of चलाओ/मूल्यांकन across stdlib, examples, tests,
+     and root .vak files before gating.
+   - README "Security Considerations" rewritten honestly: no more
+     "sandboxed execution" claim; documents digests, the gate, and the
+     trust model ("not a security sandbox").
+
+**Verification:** unittest 503 tests OK (2 skips: rust toolchain/env),
+master_test.py 100% verdict (31 s), runtime/run_tests.py all-pass (31 s),
+bootstrap subprocess tests green against JSON `.vakc`.
+
+**Commits this session (pending push):** stage-1 container flip + tests;
+vpm integrity + exec gate + README + memory.
+
+**Not done / open (honest):**
+- `.meta.json` sidecar still written (byte-identical to `.vakc` now) —
+  scheduled removal next release together with the pickle read path.
+- `पायथन_आयात` remains ungated (stdlib refactor required, see ROADMAP
+  Stage 6 follow-up).
+- Upstream `vak-packages` registry must start publishing `sha256` maps;
+  until then remote installs warn "integrity could not be verified".
+- Version constraints `^ ~ *` still decorative; HTTP builtins still return
+  error strings; VM hot-path allocations untouched (ROADMAP backlog).
+- Stage 2 (Rust VM compiler-dialect parity) is the next roadmap stage.
+- GitHub Actions on the fork still need the one-click maintainer enable
+  (token lacks Administration scope): https://github.com/math-logic-test/VakyaLang/actions
+
+**Next agent: start ROADMAP Stage 2 (Rust VM compiler-dialect parity).**
+Read `ROADMAP.md` acceptance criteria + `DECISIONS.md` first; keep the
+503-test suite green and run both mandated runners before finishing.

@@ -2,6 +2,44 @@
 
 All notable changes to **VakyaLang (वाक्)** will be documented in this file.
 
+## [2.17.2] - 2026-11-27
+### Stage 1: Safe `.vakc` Containers and Package Integrity
+- **`pickle` is no longer written:** `vak.py --compile`, `vpm`'s bootstrap
+  backend, and every other producer now emit `.vakc` as the JSON bytecode
+  ABI (UTF-8, sorted keys, 2-space indent). JSON is safe to parse — the old
+  pickle container meant loading an untrusted `.vakc` could execute
+  arbitrary code.
+- **Standalone-complete compiled files:** the JSON container embeds the
+  nested `functions` map, so a compiled `.vakc` runs with no source file and
+  no `.meta.json` sidecar (previously it needed the source or sidecar to
+  rehydrate nested function bodies).
+- **Legacy compatibility:** `Bytecode.from_bytes` auto-detects the container
+  format; old pickle `.vakc` files still load for one release (with a
+  `DeprecationWarning`) — recompile with `vak.py --compile` to migrate.
+  The `.meta.json` sidecar is still written; it is now identical to the
+  `.vakc` payload and scheduled for removal in the next release.
+- **vpm download integrity:** registry-published SHA256 digests
+  (package-level `sha256` map, or the `हैश` digest of single-file packages)
+  are verified after download; installation aborts and cleans up on
+  mismatch. Registries without digests produce an explicit warning.
+  Declared files that fail to download now abort the install instead of
+  silently producing a partial package.
+- **Packager publishes digests:** `dev/package_lib.py` embeds a per-file
+  `sha256` map in packaged metadata, and the stdlib bundle now declares its
+  full file list so bundle installs are complete and verifiable.
+- **Python-bridge exec gate:** `पायथन_चलाओ` (exec) and `पायथन_मूल्यांकन`
+  (eval) execute arbitrary Python and are now disabled unless
+  `VAK_ALLOW_PYTHON_EXEC=1` is set. Nothing in the standard library, the
+  examples, or the test corpus uses them; `पायथन_आयात` stays available
+  because the stdlib itself depends on it.
+- **README security section** rewritten to match reality (no more
+  "sandboxed execution" claim; documents the gate, digest verification, and
+  the trust model).
+- New regression tests: JSON container round-trip (byte-identical), legacy
+  pickle loading, CLI compile-then-run parity, standalone `.vakc` execution,
+  legacy-artifact error path, digest verification (match / mismatch /
+  missing / incomplete), and the exec-consent gate.
+
 ## [2.17.1] - 2026-11-27
 ### Correctness, Package Manager Hardening, and Repo Hygiene
 - **Fixed a JIT correctness bug:** the JIT tier emitted `CONTAINS` with

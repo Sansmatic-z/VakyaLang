@@ -118,6 +118,8 @@ class VakPackageManager:
         host = (parsed.hostname or "").lower()
         if scheme == "https":
             return
+        if scheme == "file":
+            return  # local filesystem registry (offline tests)
         if scheme in {"http", ""} and host in {"localhost", "127.0.0.1", "::1", ""}:
             return  # local/offline test registries are fine
         print(
@@ -889,15 +891,50 @@ class VakPackageManager:
                 return cached
             raise Exception(f"Registry unavailable: {e.reason}")
     
+    def _expected_package_digests(self, metadata: Dict, files) -> Dict[str, str]:
+        """Collect SHA256 digests published by the registry, if any.
+
+        Two layouts are understood: a package-level ``sha256`` mapping of
+        ``relative path -> hex digest``, and the single-file ``हैश`` digest
+        written by ``dev/package_lib.py`` for one-file packages.
+        """
+        expected: Dict[str, str] = {}
+        mapping = metadata.get('sha256')
+        if isinstance(mapping, dict):
+            for digest_path, digest_value in mapping.items():
+                try:
+                    normalized = self._safe_relative_path(str(digest_path))
+                except ValueError:
+                    continue
+                if isinstance(digest_value, str) and digest_value.strip():
+                    expected[normalized] = digest_value.strip().lower()
+        if not expected and metadata.get('हैश') and len(files) == 1:
+            single = files[0]
+            if isinstance(single, str):
+                try:
+                    normalized = self._safe_relative_path(single)
+                except ValueError:
+                    return expected
+                expected[normalized] = str(metadata['हैश']).strip().lower()
+        return expected
+
     def _download_package(self, package_name: str, metadata: Dict, package_path: str):
-        """Download package files."""
+        """Download package files, verifying SHA256 digests when published."""
         self._ensure_package_dir()
         os.makedirs(package_path, exist_ok=True)
         
         # Download main package file
         files = metadata.get('फाइलें', [f"{package_name}.vak"])
-        
+        expected_digests = self._expected_package_digests(metadata, files)
+        if not expected_digests:
+            print(
+                "⚠️  Registry metadata carries no SHA256 digests; "
+                "download integrity could not be verified."
+            )
+
+        failed_downloads: List[str] = []
         for file_path in files:
+            normalized = None
             try:
                 normalized = self._safe_relative_path(file_path)
                 # Use the normalized path in the URL: the raw metadata value
@@ -917,6 +954,25 @@ class VakPackageManager:
                     
             except Exception as e:
                 print(f"⚠️  Failed to download {file_path}: {e}")
+                failed_downloads.append(str(file_path))
+                continue
+
+            expected = expected_digests.get(normalized)
+            if expected is not None:
+                actual = self._hash_file(dest_path)
+                if actual != expected:
+                    raise Exception(
+                        f"SHA256 mismatch for {package_name}/{normalized}: "
+                        f"expected {expected}, got {actual}. Installation "
+                        "aborted — the download may be corrupted or tampered with."
+                    )
+        
+        if failed_downloads:
+            raise Exception(
+                f"Package '{package_name}' is incomplete: "
+                f"{len(failed_downloads)} file(s) failed to download "
+                f"({', '.join(failed_downloads)})."
+            )
         
         # Save metadata
         metadata_path = os.path.join(package_path, "vakya.json")

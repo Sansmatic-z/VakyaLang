@@ -40,3 +40,33 @@ Format: `YYYY-MM-DD — decision — rationale — consequences.` Newest at bott
   first → Rust VM dialect parity → native emitter → fixed point → native
   distribution). Full rationale in ROADMAP. Consequence: pickle removal is
   now Stage 1 because it blocks both security and the Rust path.
+
+- **2026-11-27 — `.vakc` container flipped to JSON-ABI; pickle write path
+  removed (`to_bytes` → `to_abi_json().encode()`), pickle read path kept
+  one release behind a DeprecationWarning.** Rationale: pickle loads are
+  arbitrary-code execution; JSON also carries the nested `functions` map so
+  compiled files are standalone-complete. Consequence: `.vakc` equals the
+  `.meta.json` sidecar byte-for-byte — sidecar removal scheduled next
+  release; any third-party tooling reading `.vakc` as pickle must switch to
+  the ABI JSON (documented in `docs/BYTECODE_ABI_V1.md`).
+
+- **2026-11-27 — vpm download integrity enforced:** SHA256 digests are
+  verified when the registry publishes them (abort + cleanup on mismatch);
+  installs abort when declared files fail to download (previously partial
+  installs reported success). Consequence: remote installs from
+  digest-less registries print an explicit warning — the upstream
+  `vak-packages` repo should publish a `sha256` map per package
+  (format documented in CHANGELOG 2.17.2).
+
+- **2026-11-27 — `पायथन_चलाओ`/`पायथन_मूल्यांकन` gated behind
+  `VAK_ALLOW_PYTHON_EXEC=1`; `पायथन_आयात` left open.** Verified zero usage
+  of the exec/eval primitives in stdlib, examples, tests, and root .vak
+  files. Rationale: they are direct RCE primitives reachable from any
+  package; import gating would break `py_bridge.vak`/`kootlekh.vak` which
+  import Python at load time. Consequence: allowlist-gating `आयात` is a
+  Stage 6 follow-up requiring a stdlib refactor.
+
+- **2026-11-27 — Push hygiene:** pushes via explicit token URL do not
+  update `origin/main`, making pushed work look unpushed. Always `git
+  fetch origin` (or push via the named remote) before trusting
+  ahead/behind counts, and verify with the GitHub API when in doubt.

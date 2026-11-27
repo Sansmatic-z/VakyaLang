@@ -13,18 +13,29 @@ in Vak and compiles itself (fixed point). Maintainer: Tamal Mitra._
       https://github.com/math-logic-test/VakyaLang/actions
 - [x] Docs gaps filled; project memory established; v2.17.1 tagged.
 
-## Stage 1 — JSON-ABI-only serialization (NEXT)
+## Stage 1 — JSON-ABI-only serialization (DONE 2026-11-27)
 Replace pickle as the primary `.vakc` format (pickle = arbitrary-code-
-execution on load; also blocks the Rust VM path).
-- [ ] Implement `Bytecode.from_abi_json` if absent; make JSON the canonical
+execution on load; also blocked the Rust VM path).
+- [x] Implement `Bytecode.from_abi_json` if absent; make JSON the canonical
       on-disk format (pickle loader kept one release for compatibility).
-- [ ] `vak.py --compile` writes `.vakc` as JSON; loader auto-detects format.
-- [ ] Migrate `compiler/legacy_backend.py` and `export_abi.py`.
-- [ ] Update `compiler/compiler.vakc` + bootstrap tests to regenerate.
-- [ ] Regression test: old pickle `.vakc` still loads; JSON `.vakc` round-trips
-      byte-identically through `to_abi_json`/`from_abi_json`.
-- **Acceptance:** full suite green; `vak.py examples/unified_test.vak --compile`
-  then run of the compiled file identical output.
+- [x] `vak.py --compile` writes `.vakc` as JSON; loader auto-detects format
+      (`Bytecode.to_bytes` → JSON; `from_bytes` detects `{` vs pickle).
+- [x] Migrate `compiler/legacy_backend.py` and `export_abi.py`
+      (both were already going through `to_bytes`/`to_abi_json`; no change
+      needed beyond the flip).
+- [x] Update `compiler/compiler.vakc` + bootstrap tests to regenerate
+      (regenerated as JSON; bootstrap harness compares fresh artifacts, so
+      no hash pins existed).
+- [x] Regression test: old pickle `.vakc` still loads; JSON `.vakc`
+      round-trips byte-identically through `to_abi_json`/`from_abi_json`.
+      Plus: standalone `.vakc` runs without source/sidecar; legacy pickle
+      artifact without sidecar still reports missing nested bodies.
+- **Acceptance met:** full suite green (498 tests); `vak.py
+  examples/unified_test.vak --compile` then run of the compiled file
+  produces identical output (covered by `test_cli_compile_then_run_compiled_file_identical_output`
+  and the corpus).
+- Follow-up (next release): stop writing the `.meta.json` sidecar (it is
+  byte-identical to `.vakc` now) and drop the pickle read path.
 
 ## Stage 2 — Rust VM "compiler dialect" parity
 The native VM must execute everything the self-hosted compiler needs.
@@ -67,11 +78,15 @@ The native VM must execute everything the self-hosted compiler needs.
 - **Acceptance:** fresh machine (no Python) runs unified_test from `.vakc`.
 
 ## Stage 6 — "Real language" polish (parallel track)
-- [ ] vpm: SHA256 verification against registry metadata + lockfile
-      enforcement; real `^`/`~`/`*` constraint resolution (currently pins are
-      decorative for remote packages).
-- [ ] Gate `पायथन_*` builtins behind explicit consent flag (breaking-change
-      flag to maintainer before doing it).
+- [ ] vpm: lockfile enforcement + real `^`/`~`/`*` constraint resolution
+      (currently pins are decorative for remote packages). SHA256
+      verification of registry-published digests landed in 2.17.2; the
+      upstream `vak-packages` registry must now publish digests for every
+      package.
+- [x] Gate `पायथन_चलाओ`/`पायथन_मूल्यांकन` behind `VAK_ALLOW_PYTHON_EXEC=1`
+      (done 2026-11-27, zero stdlib/example/test impact). Follow-up: gate
+      `पायथन_आयात` with an allowlist — requires refactoring `py_bridge.vak`
+      and `kootlekh.vak`, which import Python modules at load time.
 - [ ] HTTP builtins: stop returning error strings; raise catchable errors.
 - [ ] Performance: precompute per-Bytecode frozensets in VM hot path;
       O(1) constant pool.
