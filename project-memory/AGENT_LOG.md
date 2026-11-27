@@ -161,3 +161,36 @@ vpm integrity + exec gate + README + memory.
 **Next agent: start ROADMAP Stage 2 (Rust VM compiler-dialect parity).**
 Read `ROADMAP.md` acceptance criteria + `DECISIONS.md` first; keep the
 503-test suite green and run both mandated runners before finishing.
+
+---
+
+## [2026-11-27 03:56 IST] — Session 3: stale-clone trap found and cleaned up (AI agent, Z.ai)
+
+**Context:** New agent session resumed from a context summary that pointed at
+`/home/z/my-project/VakyaLang` as the working repo. That path is a **stale
+clone of upstream `Sansmatic-z/VakyaLang`** at `1095f37` (predates ALL fork
+work). The agent re-did two already-fixed issues there (JIT CONTAINS
+inversion, dead dispatch loops) before discovering the real working copy.
+
+**Rule for every future session:**
+
+> **NEVER clone from `Sansmatic-z/VakyaLang`. The working repo is
+> `/home/z/my-project/download/VakyaLang/` (fork `math-logic-test/VakyaLang`,
+> remote `origin` carries the push token). If `download/VakyaLang/` is
+> missing, clone the FORK, not upstream.**
+
+**What was done:**
+
+1. Confirmed both stale-clone "fixes" already exist in the fork:
+   JIT CONTAINS fixed at `jit_compiler.py:611` (Session 1, with regression
+   test); dead dispatch loops gone from `vm.py` (commit `afffb6e`).
+2. Removed the stale clone `/home/z/my-project/VakyaLang/` and the redundant
+   patch export, so no session can wander into it again.
+3. Verified fork sync: local `main` == `origin/main` == `2b48ed3`
+   (`git fetch` + `git status -sb` clean).
+4. Re-ran the mandated gates in the REAL repo, all green:
+   `python master_test.py` 5/5 suites PASS (verdict 100% PRODUCTION READY);
+   `python runtime/run_tests.py` all PASSED.
+
+**No code changes this session** — continuity repair only. Next work item is
+unchanged: Stage 2 Rust VM compiler-dialect parity (see ROADMAP.md).
