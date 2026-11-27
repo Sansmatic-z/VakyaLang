@@ -1,6 +1,8 @@
 use std::cell::RefCell;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
+use std::fs::OpenOptions;
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::rc::Rc;
@@ -9,6 +11,17 @@ use std::{env, fs};
 use thiserror::Error;
 
 use crate::abi::{AbiEnvelope, AbiValue, BytecodeAbi};
+
+/// Shared, live handle onto a module's global namespace (mirrors Python's
+/// self-referential `module_env` given to every exported module function).
+type ModuleEnv = Rc<RefCell<BTreeMap<String, Value>>>;
+
+/// One shared, mutable variable slot (Python `Cell`).
+type CellHandle = Rc<RefCell<Value>>;
+
+/// Closure environment: captured names mapped to shared cells (Python's
+/// per-function `closure_env` dict of `Cell` boxes).
+type ClosureEnv = Rc<RefCell<BTreeMap<String, CellHandle>>>;
 
 const CALL_BUILTIN_NAMES: &[&str] = &[
     "पाठ_कर",
@@ -292,6 +305,12 @@ pub enum Builtin {
     All,
     Any,
     MatchException,
+    FileExists,
+    MakeDir,
+    ReadFile,
+    WriteFile,
+    RemovePath,
+    ListDir,
     Unsupported(String),
 }
 
@@ -320,7 +339,7 @@ impl Builtin {
             "परम" | "abs" | "_math_abs" => Self::Abs,
             "round" | "_math_round" => Self::Round,
             "अक्षर_मान" | "ord" => Self::Ord,
-            "chr" => Self::Chr,
+            "अक्षर_कर" | "chr" => Self::Chr,
             "bool" => Self::Bool,
             "list" => Self::List,
             "dict" => Self::Dict,
@@ -331,6 +350,12 @@ impl Builtin {
             "all" => Self::All,
             "any" => Self::Any,
             "__match_exception__" => Self::MatchException,
+            "अस्तित्व" => Self::FileExists,
+            "बनाओ_निर्देशिका" => Self::MakeDir,
+            "पठन" => Self::ReadFile,
+            "लेखन" => Self::WriteFile,
+            "मिटाओ" => Self::RemovePath,
+            "सूची_निर्देशिका" => Self::ListDir,
             other if BUILTIN_NAMES.contains(&other) => Self::Unsupported(other.to_string()),
             _ => return None,
         };
@@ -343,6 +368,7 @@ pub struct VakClass {
     name: String,
     methods: BTreeMap<String, BytecodeAbi>,
     root: Option<Rc<BytecodeAbi>>,
+    module_env: Option<ModuleEnv>,
 }
 
 #[derive(Debug, Clone)]
@@ -375,6 +401,13 @@ pub enum Value {
         name: String,
         is_async: bool,
         root: Option<Rc<BytecodeAbi>>,
+        /// Live handle onto the defining module's globals. Python's import
+        /// machinery hands every exported module function the whole module
+        /// namespace as its closure environment (`module_env`), so bare
+        /// references to sibling module functions resolve through this.
+        module_env: Option<ModuleEnv>,
+        /// Captured enclosing-scope cells (Python `closure_env`).
+        env: Option<ClosureEnv>,
     },
     Class(Rc<VakClass>),
     Instance(Rc<RefCell<VakInstance>>),
@@ -429,6 +462,8 @@ impl Value {
                     name: name.clone(),
                     is_async: is_async.unwrap_or(callable_kind == "coroutine"),
                     root: None,
+                    module_env: None,
+                    env: None,
                 })
             }
         }
@@ -494,7 +529,10 @@ impl Value {
 
     fn add(self, other: Self) -> Result<Self, VmError> {
         match (self, other) {
-            (Self::Int(a), Self::Int(b)) => Ok(Self::Int(a + b)),
+            (Self::Int(a), Self::Int(b)) => a
+                .checked_add(b)
+                .map(Self::Int)
+                .ok_or(VmError::UnsupportedValue("integer addition overflow (i64 range)")),
             (Self::Int(a), Self::Float(b)) => Ok(Self::Float(a as f64 + b)),
             (Self::Float(a), Self::Int(b)) => Ok(Self::Float(a + b as f64)),
             (Self::Float(a), Self::Float(b)) => Ok(Self::Float(a + b)),
@@ -511,16 +549,35 @@ impl Value {
 
     fn sub(self, other: Self) -> Result<Self, VmError> {
         match (self, other) {
-            (Self::Int(a), Self::Int(b)) => Ok(Self::Int(a - b)),
+            (Self::Int(a), Self::Int(b)) => a
+                .checked_sub(b)
+                .map(Self::Int)
+                .ok_or(VmError::UnsupportedValue("integer subtraction overflow (i64 range)")),
             (left, right) => Ok(Self::Float(left.to_f64()? - right.to_f64()?)),
         }
     }
 
     fn mul(self, other: Self) -> Result<Self, VmError> {
         match (self, other) {
-            (Self::Int(a), Self::Int(b)) => Ok(Self::Int(a * b)),
-            (Self::Str(a), Self::Int(b)) if b >= 0 => Ok(Self::Str(a.repeat(b as usize))),
-            (Self::Int(a), Self::Str(b)) if a >= 0 => Ok(Self::Str(b.repeat(a as usize))),
+            (Self::Int(a), Self::Int(b)) => a
+                .checked_mul(b)
+                .map(Self::Int)
+                .ok_or(VmError::UnsupportedValue("integer multiplication overflow (i64 range)")),
+            // Python semantics: "x" * n repeats n times; n <= 0 yields "".
+            (Self::Str(a), Self::Int(b)) => {
+                if b <= 0 {
+                    Ok(Self::Str(String::new()))
+                } else {
+                    Ok(Self::Str(a.repeat(b as usize)))
+                }
+            }
+            (Self::Int(a), Self::Str(b)) => {
+                if a <= 0 {
+                    Ok(Self::Str(String::new()))
+                } else {
+                    Ok(Self::Str(b.repeat(a as usize)))
+                }
+            }
             (left, right) => Ok(Self::Float(left.to_f64()? * right.to_f64()?)),
         }
     }
@@ -539,14 +596,21 @@ impl Value {
                 if b == 0 {
                     return Err(VmError::DivisionByZero);
                 }
-                Ok(Self::Int(a / b))
+                // Python "//" is floor division; Rust "/" truncates toward zero.
+                let quotient = a / b;
+                if (a % b != 0) && ((a < 0) != (b < 0)) {
+                    Ok(Self::Int(quotient - 1))
+                } else {
+                    Ok(Self::Int(quotient))
+                }
             }
             (left, right) => {
                 let divisor = right.to_f64()?;
                 if divisor == 0.0 {
                     return Err(VmError::DivisionByZero);
                 }
-                Ok(Self::Int((left.to_f64()? / divisor).trunc() as i64))
+                // Python float "//" yields a floored float (e.g. -7.0 // 2 == -4.0).
+                Ok(Self::Float((left.to_f64()? / divisor).floor()))
             }
         }
     }
@@ -557,21 +621,40 @@ impl Value {
                 if b == 0 {
                     return Err(VmError::DivisionByZero);
                 }
-                Ok(Self::Int(a % b))
+                // Python "%" takes the sign of the divisor; Rust "%" truncates.
+                let remainder = a % b;
+                if remainder != 0 && ((remainder < 0) != (b < 0)) {
+                    Ok(Self::Int(remainder + b))
+                } else {
+                    Ok(Self::Int(remainder))
+                }
             }
             (left, right) => {
                 let divisor = right.to_f64()?;
                 if divisor == 0.0 {
                     return Err(VmError::DivisionByZero);
                 }
-                Ok(Self::Float(left.to_f64()? % divisor))
+                // Normalize toward the divisor's sign like Python's float "%".
+                let dividend = left.to_f64()?;
+                let remainder = dividend % divisor;
+                if remainder != 0.0 && ((remainder < 0.0) != (divisor < 0.0)) {
+                    Ok(Self::Float(remainder + divisor))
+                } else {
+                    Ok(Self::Float(remainder))
+                }
             }
         }
     }
 
     fn pow(self, other: Self) -> Result<Self, VmError> {
         match (self, other) {
-            (Self::Int(a), Self::Int(b)) if b >= 0 => Ok(Self::Int(a.pow(b as u32))),
+            (Self::Int(a), Self::Int(b)) if b >= 0 => {
+                // Python uses arbitrary-precision ints; saturate at i64 bounds
+                // and surface an explicit error instead of panicking.
+                a.checked_pow(b as u32)
+                    .map(Self::Int)
+                    .ok_or(VmError::UnsupportedValue("integer power overflow (i64 range)"))
+            }
             (left, right) => Ok(Self::Float(left.to_f64()?.powf(right.to_f64()?))),
         }
     }
@@ -593,6 +676,11 @@ impl Value {
             (Self::Bool(a), Self::Bool(b)) => a == b,
             (Self::Int(a), Self::Int(b)) => a == b,
             (Self::Float(a), Self::Float(b)) => a == b,
+            // Python treats bool as a numeric type: True == 1, False == 0.
+            (Self::Bool(a), Self::Int(b)) => (if *a { 1 } else { 0 }) == *b,
+            (Self::Int(a), Self::Bool(b)) => *a == (if *b { 1 } else { 0 }),
+            (Self::Bool(a), Self::Float(b)) => (if *a { 1.0 } else { 0.0 }) == *b,
+            (Self::Float(a), Self::Bool(b)) => *a == (if *b { 1.0 } else { 0.0 }),
             (Self::Int(a), Self::Float(b)) => (*a as f64) == *b,
             (Self::Float(a), Self::Int(b)) => *a == (*b as f64),
             (Self::Str(a), Self::Str(b)) => a == b,
@@ -657,6 +745,10 @@ impl Value {
             (Self::Float(a), Self::Float(b)) => Ok(a < b),
             (Self::Int(a), Self::Float(b)) => Ok((*a as f64) < *b),
             (Self::Float(a), Self::Int(b)) => Ok(*a < (*b as f64)),
+            // Python compares bools numerically (True == 1).
+            (Self::Bool(a), Self::Bool(b)) => Ok(a < b),
+            (Self::Bool(a), Self::Int(b)) => Ok((if *a { 1 } else { 0 }) < *b),
+            (Self::Int(a), Self::Bool(b)) => Ok(*a < if *b { 1 } else { 0 }),
             (Self::Str(a), Self::Str(b)) => Ok(a < b),
             _ => Err(VmError::UnsupportedBinary {
                 op: "LT",
@@ -742,22 +834,24 @@ impl Value {
                 text
             }
             Self::Str(value) => value.clone(),
+            // Python's str() of a container equals its repr(), which quotes
+            // string elements; only a top-level bare string prints unquoted.
             Self::List(items) => {
                 let inner = items
                     .borrow()
                     .iter()
-                    .map(Self::stringify)
+                    .map(Self::repr)
                     .collect::<Vec<_>>()
                     .join(", ");
                 format!("[{inner}]")
             }
             Self::Set(items) => {
-                let mut inner = items.borrow().iter().map(Self::stringify).collect::<Vec<_>>();
+                let mut inner = items.borrow().iter().map(Self::repr).collect::<Vec<_>>();
                 inner.sort();
                 format!("{{{}}}", inner.join(", "))
             }
             Self::Tuple(items) => {
-                let inner = items.iter().map(Self::stringify).collect::<Vec<_>>().join(", ");
+                let inner = items.iter().map(Self::repr).collect::<Vec<_>>().join(", ");
                 if items.len() == 1 {
                     format!("({inner},)")
                 } else {
@@ -768,7 +862,7 @@ impl Value {
                 let inner = items
                     .borrow()
                     .iter()
-                    .map(|(key, value)| format!("{}: {}", key.stringify(), value.stringify()))
+                    .map(|(key, value)| format!("{}: {}", key.repr(), value.repr()))
                     .collect::<Vec<_>>()
                     .join(", ");
                 format!("{{{inner}}}")
@@ -789,6 +883,58 @@ impl Value {
             Self::BoundMethod { method_name, .. } => format!("<bound_method {method_name}>"),
             Self::Builtin(_) => "<builtin>".to_string(),
             Self::Iterator(_) => "<iterator>".to_string(),
+        }
+    }
+
+    /// Python `repr()` semantics: containers render their elements through
+    /// `repr` (strings get quotes and escapes), a bare string is quoted, and
+    /// everything else matches `stringify`.
+    fn repr(&self) -> String {
+        match self {
+            Self::Str(value) => {
+                let escaped = value
+                    .replace('\\', "\\\\")
+                    .replace('\n', "\\n")
+                    .replace('\r', "\\r")
+                    .replace('\t', "\\t");
+                if escaped.contains('\'') && !escaped.contains('"') {
+                    format!("\"{escaped}\"")
+                } else {
+                    format!("'{escaped}'")
+                }
+            }
+            Self::List(items) => {
+                let inner = items
+                    .borrow()
+                    .iter()
+                    .map(Self::repr)
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                format!("[{inner}]")
+            }
+            Self::Set(items) => {
+                let mut inner = items.borrow().iter().map(Self::repr).collect::<Vec<_>>();
+                inner.sort();
+                format!("{{{}}}", inner.join(", "))
+            }
+            Self::Tuple(items) => {
+                let inner = items.iter().map(Self::repr).collect::<Vec<_>>().join(", ");
+                if items.len() == 1 {
+                    format!("({inner},)")
+                } else {
+                    format!("({inner})")
+                }
+            }
+            Self::Dict(items) => {
+                let inner = items
+                    .borrow()
+                    .iter()
+                    .map(|(key, value)| format!("{}: {}", key.repr(), value.repr()))
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                format!("{{{inner}}}")
+            }
+            other => other.stringify(),
         }
     }
 }
@@ -859,6 +1005,10 @@ pub enum VmError {
     ImportBridgeFailed(String),
     #[error("unhandled exception: {0}")]
     UnhandledException(String),
+    #[error("nonlocal binding not found: {0}")]
+    NonlocalBinding(String),
+    #[error("I/O error: {0}")]
+    Io(#[from] std::io::Error),
 }
 
 pub struct ExecutionResult {
@@ -886,12 +1036,22 @@ impl Vm {
         vm.run(&envelope.bytecode)
     }
 
+    /// Output emitted so far (also populated when execution ends in an error),
+    /// so hosts can mirror the Python VM's behavior of printing partial output
+    /// before surfacing a runtime error.
+    pub fn output(&self) -> &str {
+        &self.output
+    }
+
     pub fn run(&mut self, bytecode: &BytecodeAbi) -> Result<ExecutionResult, VmError> {
         let top = self.execute_bytecode(
             bytecode,
             bytecode,
             vec![Value::Null; bytecode.var_names.len()],
             true,
+            None,
+            None,
+            BTreeMap::new(),
         )?;
 
         Ok(ExecutionResult {
@@ -906,11 +1066,17 @@ impl Vm {
         root: &BytecodeAbi,
         mut locals: Vec<Value>,
         is_top_level: bool,
+        module_env: Option<ModuleEnv>,
+        env: Option<ClosureEnv>,
+        mut frame_cells: BTreeMap<usize, CellHandle>,
     ) -> Result<Option<Value>, VmError> {
         let code = &bytecode.code;
         let mut stack: Vec<Value> = Vec::new();
         let mut pc: usize = 0;
         let mut handlers: Vec<usize> = Vec::new();
+        // Opcode tracing for diagnostics (VAKVM_TRACE=1), mirroring the
+        // Python VM's debug mode.
+        let trace = env::var("VAKVM_TRACE").map(|v| v == "1").unwrap_or(false);
 
         macro_rules! trap {
             ($expr:expr) => {
@@ -929,6 +1095,15 @@ impl Vm {
         }
 
         while pc < code.len() {
+            if trace {
+                eprintln!(
+                    "[vakvm] {} pc={} op={:#04x} stack={}",
+                    bytecode.name,
+                    pc,
+                    code[pc],
+                    stack.len()
+                );
+            }
             match code[pc] {
                 0x01 => {
                     let idx = read_u16(code, pc + 1)? as usize;
@@ -936,6 +1111,69 @@ impl Vm {
                         .constants
                         .get(idx)
                         .ok_or(VmError::InvalidConstantIndex(idx))?;
+                    // Function creation: if the callable closes over names from
+                    // this frame (Python closure_names ∪ nonlocal_names), box
+                    // the captured slots into shared cells now.
+                    if let AbiValue::CallableRef {
+                        callable_kind,
+                        name,
+                        is_async,
+                    } = abi_value
+                    {
+                        if callable_kind == "function" {
+                            if let Some(func_bc) = find_function(root, name) {
+                                let mut required: BTreeSet<String> =
+                                    func_bc.closure_names.clone();
+                                required.extend(func_bc.nonlocal_names.iter().cloned());
+                                if !required.is_empty() {
+                                    let mut captured: BTreeMap<String, CellHandle> =
+                                        BTreeMap::new();
+                                    // Names this frame itself captured from an
+                                    // enclosing scope stay shared (grandparent chain).
+                                    if let Some(env) = &env {
+                                        for (captured_name, cell) in env.borrow().iter() {
+                                            if required.contains(captured_name) {
+                                                captured.insert(
+                                                    captured_name.clone(),
+                                                    cell.clone(),
+                                                );
+                                            }
+                                        }
+                                    }
+                                    for (slot, local_name) in bytecode.var_names.iter().enumerate()
+                                    {
+                                        if !required.contains(local_name)
+                                            || captured.contains_key(local_name)
+                                        {
+                                            continue;
+                                        }
+                                        let cell = match frame_cells.get(&slot) {
+                                            Some(existing) => existing.clone(),
+                                            None => {
+                                                let current = locals
+                                                    .get(slot)
+                                                    .cloned()
+                                                    .unwrap_or(Value::Null);
+                                                let cell = Rc::new(RefCell::new(current));
+                                                frame_cells.insert(slot, cell.clone());
+                                                cell
+                                            }
+                                        };
+                                        captured.insert(local_name.clone(), cell);
+                                    }
+                                    stack.push(Value::FunctionRef {
+                                        name: name.clone(),
+                                        is_async: is_async.unwrap_or(false),
+                                        root: None,
+                                        module_env: None,
+                                        env: Some(Rc::new(RefCell::new(captured))),
+                                    });
+                                    pc += 3;
+                                    continue;
+                                }
+                            }
+                        }
+                    }
                     stack.push(trap!(Value::from_abi(abi_value)));
                     pc += 3;
                 }
@@ -945,13 +1183,63 @@ impl Vm {
                         .var_names
                         .get(slot)
                         .ok_or(VmError::InvalidLocalSlot(slot))?;
-                    let mut value = locals
-                        .get(slot)
-                        .cloned()
-                        .ok_or(VmError::InvalidLocalSlot(slot))?;
+                    // Python resolution order (_load_named_value): for global
+                    // names (module frames and `चर global`), the globals dict
+                    // wins BEFORE the (possibly stale) local slot; otherwise
+                    // the local slot, then module env, globals, imported
+                    // module attrs, and builtins.
+                    let is_global_name = is_top_level
+                        || bytecode.global_names.iter().any(|global| global == name);
+                    let mut value = match frame_cells.get(&slot) {
+                        // Hydrated closure cells hold the live shared value.
+                        Some(cell) => cell.borrow().clone(),
+                        None => {
+                            if is_global_name {
+                                match self.globals.get(name) {
+                                    Some(global) => global.clone(),
+                                    None => locals
+                                        .get(slot)
+                                        .cloned()
+                                        .ok_or(VmError::InvalidLocalSlot(slot))?,
+                                }
+                            } else {
+                                locals
+                                    .get(slot)
+                                    .cloned()
+                                    .ok_or(VmError::InvalidLocalSlot(slot))?
+                            }
+                        }
+                    };
+                    if value.is_null() {
+                        if let Some(env) = &env {
+                            // Closure lookup by name (Python closure_env).
+                            if let Some(cell) = env.borrow().get(name) {
+                                let found = cell.borrow().clone();
+                                if !found.is_null() {
+                                    value = found;
+                                }
+                            }
+                        }
+                    }
+                    if value.is_null() {
+                        if let Some(env) = &module_env {
+                            // Python resolves bare names through the function's
+                            // module_env (closure) BEFORE the caller's globals.
+                            if let Some(found) = env.borrow().get(name) {
+                                value = found.clone();
+                            }
+                        }
+                    }
                     if value.is_null() {
                         if let Some(global) = self.globals.get(name) {
                             value = global.clone();
+                        } else if let Some(imported) =
+                            lookup_imported_module_attr(&locals, name)
+                        {
+                            // Python `_load_named_value` falls back to scanning
+                            // the frame's locals for imported module attributes
+                            // (`आयात ganit_vistarit` then bare `निरपेक्ष(...)`).
+                            value = imported;
                         } else if let Some(builtin) = Builtin::from_name(name) {
                             value = Value::Builtin(builtin);
                         }
@@ -967,6 +1255,27 @@ impl Vm {
                         .get(slot)
                         .cloned()
                         .ok_or(VmError::InvalidLocalSlot(slot))?;
+                    // Python `_store_named_value`: `अस्थानिक` (nonlocal) writes
+                    // through the shared closure cell and returns early.
+                    if bytecode.nonlocal_names.contains(&name) {
+                        let cell = match &env {
+                            Some(env) => env.borrow().get(&name).cloned(),
+                            None => None,
+                        };
+                        let Some(cell) = cell else {
+                            return Err(VmError::NonlocalBinding(name));
+                        };
+                        *cell.borrow_mut() = value.clone();
+                        if let Some(local) = locals.get_mut(slot) {
+                            *local = value;
+                        }
+                        pc += 2;
+                        continue;
+                    }
+                    // Captured closure slots write through their shared cell.
+                    if let Some(cell) = frame_cells.get(&slot) {
+                        *cell.borrow_mut() = value.clone();
+                    }
                     if let Some(local) = locals.get_mut(slot) {
                         *local = value.clone();
                     } else {
@@ -1041,6 +1350,41 @@ impl Vm {
                     stack.push(trap!(left.idiv(right)));
                     pc += 1;
                 }
+                0x18 => {
+                    let right = trap!(pop(&mut stack));
+                    let left = trap!(pop(&mut stack));
+                    stack.push(trap!(bitwise(&left, &right, "&", |a, b| a & b)));
+                    pc += 1;
+                }
+                0x19 => {
+                    let right = trap!(pop(&mut stack));
+                    let left = trap!(pop(&mut stack));
+                    stack.push(trap!(bitwise(&left, &right, "|", |a, b| a | b)));
+                    pc += 1;
+                }
+                0x1a => {
+                    let right = trap!(pop(&mut stack));
+                    let left = trap!(pop(&mut stack));
+                    stack.push(trap!(bitwise(&left, &right, "^", |a, b| a ^ b)));
+                    pc += 1;
+                }
+                0x1b => {
+                    let value = trap!(pop(&mut stack));
+                    stack.push(trap!(bitwise_not(&value)));
+                    pc += 1;
+                }
+                0x1c => {
+                    let right = trap!(pop(&mut stack));
+                    let left = trap!(pop(&mut stack));
+                    stack.push(trap!(shift(&left, &right, "<<", true)));
+                    pc += 1;
+                }
+                0x1d => {
+                    let right = trap!(pop(&mut stack));
+                    let left = trap!(pop(&mut stack));
+                    stack.push(trap!(shift(&left, &right, ">>", false)));
+                    pc += 1;
+                }
                 0x20 => {
                     let right = trap!(pop(&mut stack));
                     let left = trap!(pop(&mut stack));
@@ -1099,13 +1443,16 @@ impl Vm {
                 0x30 => {
                     let right = trap!(pop(&mut stack));
                     let left = trap!(pop(&mut stack));
-                    stack.push(Value::Bool(left.truthy() && right.truthy()));
+                    // Python "a and b" yields an operand, not a bool:
+                    // falsy left returns left, otherwise right.
+                    stack.push(if left.truthy() { right } else { left });
                     pc += 1;
                 }
                 0x31 => {
                     let right = trap!(pop(&mut stack));
                     let left = trap!(pop(&mut stack));
-                    stack.push(Value::Bool(left.truthy() || right.truthy()));
+                    // Python "a or b": truthy left returns left, otherwise right.
+                    stack.push(if left.truthy() { left } else { right });
                     pc += 1;
                 }
                 0x32 => {
@@ -1173,10 +1520,29 @@ impl Vm {
                         methods.insert(method_name.clone(), method_bc.clone());
                     }
 
+                    // Python's BUILD_CLASS snapshots the defining frame's set
+                    // locals plus the VM globals into `class_namespace` and
+                    // hands it to every method as its closure environment.
+                    let class_env: ModuleEnv = match &module_env {
+                        Some(env) => Rc::clone(env),
+                        None => {
+                            let mut namespace = self.globals.clone();
+                            for (index, name) in bytecode.var_names.iter().enumerate() {
+                                if let Some(value) = locals.get(index) {
+                                    if !value.is_null() {
+                                        namespace.insert(name.clone(), value.clone());
+                                    }
+                                }
+                            }
+                            Rc::new(RefCell::new(namespace))
+                        }
+                    };
+
                     stack.push(Value::Class(Rc::new(VakClass {
                         name: class_name,
                         methods,
                         root: Some(Rc::new(root.clone())),
+                        module_env: Some(class_env),
                     })));
                     pc += 1;
                 }
@@ -1213,14 +1579,28 @@ impl Vm {
                 }
                 0x61 => {
                     let count = code[pc + 1] as usize;
-                    let mut pairs = Vec::with_capacity(count);
+                    let mut pairs: Vec<(Value, Value)> = Vec::with_capacity(count);
                     for _ in 0..count {
                         let key = trap!(pop(&mut stack));
                         let value = trap!(pop(&mut stack));
                         pairs.push((key, value));
                     }
+                    // Entries arrive in pop order (reverse of source order);
+                    // restore source order first.
                     pairs.reverse();
-                    stack.push(Value::Dict(Rc::new(RefCell::new(pairs))));
+                    // Python dict semantics: a later literal with an equal key
+                    // overwrites the value while keeping the first position.
+                    let mut merged: Vec<(Value, Value)> = Vec::with_capacity(pairs.len());
+                    for (key, value) in pairs {
+                        match merged
+                            .iter_mut()
+                            .find(|(existing, _)| existing.cmp_eq(&key))
+                        {
+                            Some(slot) => slot.1 = value,
+                            None => merged.push((key, value)),
+                        }
+                    }
+                    stack.push(Value::Dict(Rc::new(RefCell::new(merged))));
                     pc += 2;
                 }
                 0x6f => {
@@ -1448,6 +1828,8 @@ impl Vm {
                 name,
                 is_async,
                 root: function_root,
+                module_env,
+                env,
             } => {
                 if is_async {
                     return Err(VmError::UnsupportedAsyncFunction(name));
@@ -1456,8 +1838,31 @@ impl Vm {
                 let function = find_function(function_root_ref, &name)
                     .ok_or_else(|| VmError::UnknownFunction(name.clone()))?;
                 let locals = self.bind_call_arguments_with_receiver(function, args, kwargs, None)?;
+                // Hydrate: slots named in the function's closure/nonlocal sets
+                // read and write through the captured shared cells.
+                let mut frame_cells: BTreeMap<usize, CellHandle> = BTreeMap::new();
+                if let Some(env) = &env {
+                    let mut required: BTreeSet<String> = function.closure_names.clone();
+                    required.extend(function.nonlocal_names.iter().cloned());
+                    let env_ref = env.borrow();
+                    for (index, local_name) in function.var_names.iter().enumerate() {
+                        if required.contains(local_name) {
+                            if let Some(cell) = env_ref.get(local_name) {
+                                frame_cells.insert(index, cell.clone());
+                            }
+                        }
+                    }
+                }
                 Ok(self
-                    .execute_bytecode(function, function_root_ref, locals, false)?
+                    .execute_bytecode(
+                        function,
+                        function_root_ref,
+                        locals,
+                        false,
+                        module_env,
+                        env,
+                        frame_cells,
+                    )?
                     .unwrap_or(Value::Null))
             }
             Value::Class(class) => self.instantiate_class(class, args, kwargs, root),
@@ -1588,7 +1993,15 @@ impl Vm {
                 kwargs,
                 Some(instance_value.clone()),
             )?;
-            let _ = self.execute_bytecode(constructor, constructor_root, locals, false)?;
+            let _ = self.execute_bytecode(
+                constructor,
+                constructor_root,
+                locals,
+                false,
+                class.module_env.clone(),
+                None,
+                BTreeMap::new(),
+            )?;
         } else if !args.is_empty() || !kwargs.is_empty() {
             return Err(VmError::TooManyPositionalArguments(class.name.clone()));
         }
@@ -1626,7 +2039,15 @@ impl Vm {
                         Some(Value::Instance(instance.clone())),
                     )?;
                     Ok(self
-                        .execute_bytecode(method, method_root, locals, false)?
+                        .execute_bytecode(
+                            method,
+                            method_root,
+                            locals,
+                            false,
+                            class.module_env.clone(),
+                            None,
+                            BTreeMap::new(),
+                        )?
                         .unwrap_or(Value::Null))
                 } else if method_name == "__enter__" {
                     Ok(Value::Instance(instance))
@@ -1669,7 +2090,25 @@ impl Vm {
                 }
                 Ok(Value::Null)
             }
-            "pop" | "निकालो" | "हटाओ" => Ok(items.borrow_mut().pop().unwrap_or(Value::Null)),
+            "pop" | "निकालो" | "हटाओ" => {
+                // Python list.pop(index): optional index, negative counts from
+                // the end, empty list raises IndexError.
+                let mut items_ref = items.borrow_mut();
+                match args.first() {
+                    Some(index) => {
+                        let raw = index.to_i64()?;
+                        let len = items_ref.len() as i64;
+                        let position = if raw < 0 { len + raw } else { raw };
+                        if position < 0 || position >= len {
+                            return Err(VmError::IndexOutOfRange);
+                        }
+                        Ok(items_ref.remove(position as usize))
+                    }
+                    None => items_ref
+                        .pop()
+                        .ok_or(VmError::IndexOutOfRange),
+                }
+            }
             "clear" | "स्वच्छ" => {
                 items.borrow_mut().clear();
                 Ok(Value::Null)
@@ -1699,7 +2138,16 @@ impl Vm {
                 Ok(Value::Null)
             }
             "sort" | "क्रमबद्ध" => {
-                items.borrow_mut().sort_by_key(Value::stringify);
+                // Python list.sort() orders numerically for numbers and
+                // lexicographically for strings — not by stringified form.
+                items.borrow_mut().sort_by(|left, right| {
+                    match value_total_cmp(left, right) {
+                        Ok(ordering) => ordering,
+                        Err(_) => left
+                            .stringify()
+                            .cmp(&right.stringify()),
+                    }
+                });
                 Ok(Value::Null)
             }
             _ => Err(VmError::AttributeNotFound {
@@ -1794,15 +2242,27 @@ impl Vm {
         let mut child_vm = Vm::new();
         child_vm.module_cache = self.module_cache.clone();
         let _ = child_vm.run(&envelope.bytecode)?;
-        self.output.push_str(&child_vm.output);
+        // Python runs imported modules with `module_vm.suppress_output = True`
+        // (import-time prints never reach the host program's stdout), so the
+        // native VM drops the child output here as well.
         self.module_cache.extend(child_vm.module_cache.clone());
 
+        // Python keeps the module's live namespace reachable from every
+        // exported function (module_env), so sibling functions and module
+        // constants resolve inside function bodies. The env map itself must
+        // be adopted too (self-referential, like Python's module_env tuples).
+        let raw_globals = std::mem::take(&mut child_vm.globals);
+        let module_env: ModuleEnv = Rc::new(RefCell::new(BTreeMap::new()));
+        for (name, value) in raw_globals {
+            let adopted = adopt_module_value(value, module_root.clone(), &module_env);
+            module_env.borrow_mut().insert(name, adopted);
+        }
         let mut attrs = BTreeMap::new();
-        for (name, value) in child_vm.globals {
-            if is_internal_binding_name(&name) {
+        for (name, value) in module_env.borrow().iter() {
+            if is_internal_binding_name(name) {
                 continue;
             }
-            attrs.insert(name, adopt_module_value(value, module_root.clone()));
+            attrs.insert(name.clone(), value.clone());
         }
 
         let module = Rc::new(VakModule {
@@ -2314,6 +2774,82 @@ impl Vm {
                 }
                 Ok(Value::Bool(true))
             }
+            Builtin::FileExists => {
+                reject_kwargs("अस्तित्व", &kwargs)?;
+                let path = args
+                    .first()
+                    .ok_or_else(|| VmError::UnsupportedBuiltin("अस्तित्व arity".to_string()))?;
+                Ok(Value::Bool(normalize_path(&path.stringify()).exists()))
+            }
+            Builtin::MakeDir => {
+                reject_kwargs("बनाओ_निर्देशिका", &kwargs)?;
+                let path = args
+                    .first()
+                    .ok_or_else(|| VmError::UnsupportedBuiltin("बनाओ_निर्देशिका arity".to_string()))?;
+                // Python: os.makedirs(resolved, exist_ok=True) -> None.
+                fs::create_dir_all(normalize_path(&path.stringify()))?;
+                Ok(Value::Null)
+            }
+            Builtin::ReadFile => {
+                reject_kwargs("पठन", &kwargs)?;
+                let path = args
+                    .first()
+                    .ok_or_else(|| VmError::UnsupportedBuiltin("पठन arity".to_string()))?;
+                // Python: open(resolved, 'r', encoding='utf-8').read() -> str.
+                let text = fs::read_to_string(normalize_path(&path.stringify()))?;
+                Ok(Value::Str(text))
+            }
+            Builtin::WriteFile => {
+                let path = args
+                    .first()
+                    .ok_or_else(|| VmError::UnsupportedBuiltin("लेखन arity".to_string()))?;
+                let content = args
+                    .get(1)
+                    .cloned()
+                    .unwrap_or(Value::Null)
+                    .stringify();
+                let mode = match (args.get(2), kwargs.get("mode")) {
+                    (Some(value), _) => value.stringify(),
+                    (None, Some(value)) => value.stringify(),
+                    (None, None) => "w".to_string(),
+                };
+                let resolved = normalize_path(&path.stringify());
+                // Python: open(resolved, mode, encoding='utf-8').write(str).
+                let mut file = OpenOptions::new()
+                    .write(true)
+                    .create(true)
+                    .truncate(!mode.contains('a'))
+                    .append(mode.contains('a'))
+                    .open(&resolved)?;
+                file.write_all(content.as_bytes())?;
+                Ok(Value::Null)
+            }
+            Builtin::RemovePath => {
+                reject_kwargs("मिटाओ", &kwargs)?;
+                let path = args
+                    .first()
+                    .ok_or_else(|| VmError::UnsupportedBuiltin("मिटाओ arity".to_string()))?;
+                let resolved = normalize_path(&path.stringify());
+                // Python: silently succeed when the path is absent.
+                if resolved.exists() {
+                    fs::remove_file(&resolved)?;
+                }
+                Ok(Value::Null)
+            }
+            Builtin::ListDir => {
+                reject_kwargs("सूची_निर्देशिका", &kwargs)?;
+                let resolved = match args.first() {
+                    Some(path) => normalize_path(&path.stringify()),
+                    // Python: _list_dir(path='.') default argument.
+                    None => normalize_path("."),
+                };
+                let mut names = Vec::new();
+                for entry in fs::read_dir(&resolved)? {
+                    let entry = entry?;
+                    names.push(Value::Str(entry.file_name().to_string_lossy().into_owned()));
+                }
+                Ok(Value::List(Rc::new(RefCell::new(names))))
+            }
             Builtin::Unsupported(name) => Err(VmError::UnsupportedBuiltin(name)),
         }
     }
@@ -2325,6 +2861,73 @@ fn reject_kwargs(name: &str, kwargs: &BTreeMap<String, Value>) -> Result<(), VmE
     } else {
         Err(VmError::UnsupportedBuiltin(format!("{name} kwargs")))
     }
+}
+
+/// Python `_lookup_imported_module_attr`: scan the frame's locals (last
+/// assigned first) for module objects and read the named attribute from them.
+/// Bare imported names (`आयात गणित` + `निरपेक्ष(...)`) resolve through this
+/// fallback in the Python VM, so the native VM must mirror it.
+fn lookup_imported_module_attr(locals: &[Value], name: &str) -> Option<Value> {
+    locals.iter().rev().find_map(|value| match value {
+        Value::Module(module) => module.attrs.get(name).cloned(),
+        _ => None,
+    })
+}
+
+/// Python-style total ordering used by list.sort(): numbers compare
+/// numerically (bools as 0/1), strings lexicographically, mixed types fall
+/// back to an error which callers handle with a stringify comparison.
+fn value_total_cmp(left: &Value, right: &Value) -> Result<std::cmp::Ordering, VmError> {
+    let as_f64 = |value: &Value| -> Option<f64> {
+        match value {
+            Value::Int(raw) => Some(*raw as f64),
+            Value::Float(raw) => Some(*raw),
+            Value::Bool(flag) => Some(if *flag { 1.0 } else { 0.0 }),
+            _ => None,
+        }
+    };
+    match (left, right) {
+        (Value::Str(a), Value::Str(b)) => Ok(a.cmp(b)),
+        _ => {
+            let (Some(a), Some(b)) = (as_f64(left), as_f64(right)) else {
+                return Err(VmError::UnsupportedBinary {
+                    op: "SORT",
+                    left: left.type_name(),
+                    right: right.type_name(),
+                });
+            };
+            Ok(a.partial_cmp(&b).unwrap_or(std::cmp::Ordering::Equal))
+        }
+    }
+}
+
+/// Python `os.path.abspath` equivalent: join relative paths onto the current
+/// working directory and collapse `.`/`..` components lexically. Unlike
+/// `fs::canonicalize`, this works for paths that do not exist yet.
+fn normalize_path(raw: &str) -> PathBuf {
+    let path = Path::new(raw);
+    let joined = if path.is_absolute() {
+        path.to_path_buf()
+    } else {
+        match env::current_dir() {
+            Ok(cwd) => cwd.join(path),
+            Err(_) => path.to_path_buf(),
+        }
+    };
+    let mut normalized = PathBuf::new();
+    for component in joined.components() {
+        match component {
+            std::path::Component::CurDir => {}
+            std::path::Component::ParentDir => {
+                // Pop the last real component when possible.
+                if !normalized.pop() {
+                    normalized.push("..");
+                }
+            }
+            other => normalized.push(other.as_os_str()),
+        }
+    }
+    normalized
 }
 
 fn is_internal_binding_name(name: &str) -> bool {
@@ -2452,17 +3055,38 @@ fn python_command_candidates() -> Vec<(String, Vec<String>)> {
     candidates
 }
 
-fn adopt_module_value(value: Value, module_root: Rc<BytecodeAbi>) -> Value {
+fn adopt_module_value(
+    value: Value,
+    module_root: Rc<BytecodeAbi>,
+    module_env: &Rc<RefCell<BTreeMap<String, Value>>>,
+) -> Value {
     match value {
-        Value::FunctionRef { name, is_async, .. } => Value::FunctionRef {
+        // Fill in the defining-module identity only when absent: values that
+        // were themselves imported (`आयात नाम से module`) must keep their
+        // original defining module's root/env, exactly like Python's tuples.
+        Value::FunctionRef {
             name,
             is_async,
-            root: Some(module_root),
+            root,
+            module_env: existing_env,
+            env,
+        } => Value::FunctionRef {
+            name,
+            is_async,
+            root: root.or(Some(module_root)),
+            module_env: existing_env.or_else(|| Some(Rc::clone(module_env))),
+            env,
         },
         Value::Class(class) => Value::Class(Rc::new(VakClass {
             name: class.name.clone(),
             methods: class.methods.clone(),
-            root: Some(module_root),
+            root: Some(class.root.clone().unwrap_or(module_root)),
+            // A class carries its own BUILD_CLASS namespace snapshot; only
+            // fall back to the module env when it has none.
+            module_env: class
+                .module_env
+                .clone()
+                .or_else(|| Some(Rc::clone(module_env))),
         })),
         other => other,
     }
@@ -2496,6 +3120,8 @@ fn get_attr(object: Value, attr_name: &str) -> Result<Value, VmError> {
                     name: attr_name.to_string(),
                     is_async: false,
                     root: class.root.clone(),
+                    module_env: class.module_env.clone(),
+                    env: None,
                 })
             } else {
                 Err(VmError::AttributeNotFound {
@@ -2574,6 +3200,84 @@ fn pop_kwargs(stack: &mut Vec<Value>) -> Result<BTreeMap<String, Value>, VmError
         kwargs.insert(name.clone(), value.clone());
     }
     Ok(kwargs)
+}
+
+/// Python bitwise binary operator semantics: bools participate as 0/1
+/// (bool & bool stays bool), ints stay ints, everything else is a TypeError.
+fn bitwise(
+    left: &Value,
+    right: &Value,
+    op: &'static str,
+    int_op: fn(i64, i64) -> i64,
+) -> Result<Value, VmError> {
+    let as_int = |value: &Value| -> Option<i64> {
+        match value {
+            Value::Int(raw) => Some(*raw),
+            Value::Bool(flag) => Some(if *flag { 1 } else { 0 }),
+            _ => None,
+        }
+    };
+    match (left, right) {
+        (Value::Bool(a), Value::Bool(b)) => {
+            let joined = int_op(if *a { 1 } else { 0 }, if *b { 1 } else { 0 });
+            Ok(Value::Bool(joined != 0))
+        }
+        _ => {
+            let (Some(a), Some(b)) = (as_int(left), as_int(right)) else {
+                return Err(VmError::UnsupportedBinary {
+                    op,
+                    left: left.type_name(),
+                    right: right.type_name(),
+                });
+            };
+            Ok(Value::Int(int_op(a, b)))
+        }
+    }
+}
+
+/// Python "~x": bools coerce to ints and the result is always an int.
+fn bitwise_not(value: &Value) -> Result<Value, VmError> {
+    match value {
+        Value::Int(raw) => Ok(Value::Int(!raw)),
+        Value::Bool(flag) => Ok(Value::Int(!(if *flag { 1 } else { 0 }))),
+        other => Err(VmError::UnsupportedUnary {
+            op: "BNOT",
+            actual: other.type_name(),
+        }),
+    }
+}
+
+/// Python "<<"/">>" with explicit range errors and i64 overflow checks.
+fn shift(left: &Value, right: &Value, op: &'static str, left_shift: bool) -> Result<Value, VmError> {
+    let as_int = |value: &Value| -> Result<i64, VmError> {
+        match value {
+            Value::Int(raw) => Ok(*raw),
+            Value::Bool(flag) => Ok(if *flag { 1 } else { 0 }),
+            _ => Err(VmError::UnsupportedBinary {
+                op,
+                left: left.type_name(),
+                right: right.type_name(),
+            }),
+        }
+    };
+    let amount = as_int(right)?;
+    if amount < 0 {
+        return Err(VmError::UnsupportedValue("negative shift count"));
+    }
+    if amount >= 64 {
+        // i64 shifts by >= 64 are undefined; Python would use bigints, we
+        // surface an explicit error instead.
+        return Err(VmError::UnsupportedValue("shift count exceeds i64 range"));
+    }
+    let base = as_int(left)?;
+    let shifted = if left_shift {
+        base.checked_shl(amount as u32)
+    } else {
+        base.checked_shr(amount as u32)
+    };
+    shifted
+        .map(Value::Int)
+        .ok_or(VmError::UnsupportedValue("shift result exceeds i64 range"))
 }
 
 fn make_slice_value(start: &Value, stop: &Value, step: &Value) -> Result<SliceValue, VmError> {
@@ -2815,7 +3519,7 @@ fn jump_target(pc: usize, instruction_size: usize, offset: isize, code_len: usiz
 
 #[cfg(test)]
 mod tests {
-    use std::collections::BTreeMap;
+    use std::collections::{BTreeMap, BTreeSet};
 
     use crate::abi::{AbiEnvelope, AbiValue, BytecodeAbi};
 
@@ -2834,6 +3538,9 @@ mod tests {
             varargs_name: None,
             num_params: 0,
             global_names: Vec::new(),
+            local_names: BTreeSet::new(),
+            closure_names: BTreeSet::new(),
+            nonlocal_names: BTreeSet::new(),
             type_hints: BTreeMap::new(),
             is_async: false,
             vibhakti_signature: None,
@@ -2927,6 +3634,8 @@ mod tests {
             Value::Bool(true),
             Value::Str("vak".to_string()),
         ])));
-        assert_eq!(list.to_string(), "[1, True, vak]");
+        // Python `print([1, True, "vak"])` renders string elements quoted:
+        // "[1, True, 'vak']".
+        assert_eq!(list.to_string(), "[1, True, 'vak']");
     }
 }

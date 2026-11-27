@@ -3427,10 +3427,18 @@ class VakVM:
                 
             elif op == OpCode.BUILD_DICT.value:
                 count = code[frame.pc + 1]
-                pairs = {}
+                # The compiler pushes value-then-key per pair, so popping
+                # yields the pairs in REVERSE source order. Insert in source
+                # order so dict-literal iteration matches the written order
+                # (key-value mapping is unaffected).
+                collected = []
                 for _ in range(count):
                     key = self._pop()
                     val = self._pop()
+                    collected.append((key, val))
+                collected.reverse()
+                pairs = {}
+                for key, val in collected:
                     pairs[key] = val
                 frame.stack.append(pairs)
                 frame.pc += 2

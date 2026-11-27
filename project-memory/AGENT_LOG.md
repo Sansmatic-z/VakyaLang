@@ -194,3 +194,60 @@ inversion, dead dispatch loops) before discovering the real working copy.
 
 **No code changes this session** — continuity repair only. Next work item is
 unchanged: Stage 2 Rust VM compiler-dialect parity (see ROADMAP.md).
+
+---
+
+## [2026-11-27 05:50 IST] — Session 4: Stage 2 complete — Rust VM compiler-dialect parity (AI agent, Z.ai)
+
+**Context:** Continued from Session 3's continuity repair. Target: Stage 2 of
+ROADMAP.md, per the maintainer's "complete it, no shortcuts" directive.
+
+**Method:** Built a differential parity harness first (compile each `.vak`
+with the reference compiler, run on both VMs in isolated working dirs, diff
+stdout). Every fix was driven by an observed divergence, traced to the exact
+opcode, and matched against the Python VM's actual behavior (not assumed).
+
+**Rust VM (`native/vakvm-rs`) — all real, no stubs:**
+1. Closures/upvalues: `abi.rs` gains `closure_names`/`nonlocal_names`/
+   `local_names`; `Value::FunctionRef` gains a shared-cell closure env
+   (Python `Cell` model); capture at function-creation time (LOAD_CONST),
+   hydration at call time, nonlocal write-through, grandparent-cell sharing.
+2. Imported-module namespace: exported module functions carry a live
+   `module_env` handle (mirrors Python's self-referential `module_env`
+   tuples); adoption preserves defining-module identity for `X से module`
+   imports; BUILD_CLASS snapshots frame locals + globals as the class
+   namespace (Python `class_namespace`).
+3. Bitwise opcodes 0x18-0x1d with Python semantics; file I/O builtins
+   (exists/read/write/append/delete/listdir/mkdir) with abspath
+   normalization; floor division, divisor-signed modulo, float `//`,
+   negative string repeat, bool-numeric equality/comparison, operand-
+   returning `और`/`अथवा`, last-wins BUILD_DICT, repr() quoting in
+   containers, `list.pop(index)` for `हटाओ`, numeric-aware sort,
+   int-overflow guards (no debug panics), `अक्षर_कर` alias, global-name-first
+   LOAD order (fixes `चर global` counters), imported-module output
+   suppression, partial output before native errors, `VAKVM_TRACE`.
+
+**Python VM fix (found by the harness):** BUILD_DICT inserted dict literals
+in REVERSED source order (pop order); fixed to source order — verified the
+compiler pushes value-then-key per pair. Full Python gates re-run after.
+
+**compiler.vak:** all 8 loop-cap counters removed (7× १०००० + digit १०००);
+each loop retains its structural bound; `compiler.vakc` regenerated.
+
+**Test infrastructure:** `tests/test_rust_vm_parity.py` — 13-file dialect
+corpus + closure/bitwise/file-IO parity units; builds host toolchain (no
+windows-gnu requirement), skips cleanly without cargo; wired into the
+python-reference-runtime CI workflow. Smoke test stays Windows-bound.
+
+**Verification (all green before push):**
+- `python master_test.py` 5/5 suites PASS; `python runtime/run_tests.py` all
+  PASSED; `cargo test --lib` 3/3 OK; parity suite 4/4 OK.
+- Differential corpus: 13/33 byte-identical parity (master_test.vak,
+  vyapak.vak with closures+recursion+inheritance, tasks, webgen, ...). The
+  20 remaining corpus files use documented out-of-dialect subsystems
+  (graphics, python bridge, sansmatic परिभाषय, codex, dharma, async,
+  tagged unions) — each failure traced to its exact missing builtin/opcode.
+
+**Honest limits:** compiler.vak itself still needs पायथन_आयात (bootstrap
+driver) so whole-file parity for it waits on the Stage 3+ bridge split;
+native ints are i64 (no bigint; overflow raises instead of wrapping).

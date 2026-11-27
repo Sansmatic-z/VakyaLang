@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::Path;
 
@@ -37,6 +37,15 @@ pub struct BytecodeAbi {
     pub num_params: u32,
     #[serde(default)]
     pub global_names: Vec<String>,
+    /// Names bound in this scope (Python `local_names`).
+    #[serde(default)]
+    pub local_names: BTreeSet<String>,
+    /// Names captured from enclosing scopes (Python `closure_names`).
+    #[serde(default)]
+    pub closure_names: BTreeSet<String>,
+    /// Names declared `अस्थानिक` (Python `nonlocal_names`).
+    #[serde(default)]
+    pub nonlocal_names: BTreeSet<String>,
     #[serde(default)]
     pub type_hints: BTreeMap<String, String>,
     #[serde(default)]
