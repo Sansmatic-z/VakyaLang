@@ -101,6 +101,29 @@ class VakPackageManager:
         self.registry_url = os.getenv("VPM_REGISTRY", DEFAULT_REGISTRY)
         if not self.registry_url.endswith("/"):
             self.registry_url += "/"
+        self._warn_insecure_registry()
+
+    def _warn_insecure_registry(self) -> None:
+        """Warn when the registry URL is not HTTPS or a local test endpoint.
+
+        Packages are the supply chain of every Vak project; a plaintext HTTP
+        registry would let a network attacker swap package bytes silently.
+        Local HTTP endpoints (localhost/127.0.0.1) are allowed for testing.
+        """
+        try:
+            parsed = urllib.parse.urlparse(self.registry_url)
+        except Exception:
+            return
+        scheme = (parsed.scheme or "").lower()
+        host = (parsed.hostname or "").lower()
+        if scheme == "https":
+            return
+        if scheme in {"http", ""} and host in {"localhost", "127.0.0.1", "::1", ""}:
+            return  # local/offline test registries are fine
+        print(
+            "⚠️  WARNING: registry is not HTTPS: " + self.registry_url +
+            " — package downloads can be tampered with in transit."
+        )
 
     def _ensure_package_dir(self) -> None:
         os.makedirs(self.package_dir, exist_ok=True)
@@ -122,6 +145,9 @@ class VakPackageManager:
         os.makedirs(self._cache_root(), exist_ok=True)
 
     def _metadata_cache_path(self, package_name: str, version: str | None = None) -> str:
+        # Defense in depth: the name is interpolated into a filesystem path,
+        # so it must never contain separators or traversal segments.
+        package_name = self._validate_package_name(package_name)
         version_label = version or "latest"
         safe_version = version_label.replace("/", "_").replace("\\", "_")
         return os.path.join(self._cache_root(), "metadata", f"{package_name}@{safe_version}.json")
@@ -786,7 +812,7 @@ class VakPackageManager:
         """Search for packages in the registry."""
         try:
             url = self.registry_url + "search.json?q=" + urllib.parse.quote(query)
-            with urllib.request.urlopen(url) as response:
+            with urllib.request.urlopen(url, timeout=30) as response:
                 data = json.loads(response.read().decode('utf-8'))
                 return data.get('packages', [])
         except Exception as e:
@@ -795,6 +821,13 @@ class VakPackageManager:
     
     def info(self, package_name: str) -> Optional[Dict[str, Any]]:
         """Get package information."""
+        # Validate before the name touches any path or URL (returns None on
+        # invalid input, matching the documented not-found contract).
+        try:
+            package_name = self._validate_package_name(package_name)
+        except ValueError as e:
+            print(f"❌ Invalid package name: {e}")
+            return None
         # Check if installed
         installed_version = self._get_installed_version(package_name)
         if installed_version:
@@ -841,7 +874,7 @@ class VakPackageManager:
         try:
             url = f"{self.registry_url}packages/{package_name}/vakya.json"
             req = urllib.request.Request(url, headers={'User-Agent': 'VakPack/1.0'})
-            with urllib.request.urlopen(req) as response:
+            with urllib.request.urlopen(req, timeout=30) as response:
                 metadata = json.loads(response.read().decode('utf-8'))
                 self._cache_metadata(package_name, metadata, version)
                 return metadata
@@ -867,9 +900,12 @@ class VakPackageManager:
         for file_path in files:
             try:
                 normalized = self._safe_relative_path(file_path)
-                url = f"{self.registry_url}packages/{package_name}/{file_path}"
+                # Use the normalized path in the URL: the raw metadata value
+                # could contain traversal segments that point the fetch at
+                # unrelated registry paths.
+                url = f"{self.registry_url}packages/{package_name}/{normalized}"
                 req = urllib.request.Request(url, headers={'User-Agent': 'VakPack/1.0'})
-                with urllib.request.urlopen(req) as response:
+                with urllib.request.urlopen(req, timeout=30) as response:
                     content = response.read().decode('utf-8')
                 
                 dest_path = self._safe_join(package_path, normalized)

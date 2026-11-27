@@ -9,6 +9,7 @@ import tempfile
 import unittest
 import warnings
 from pathlib import Path
+from unittest import mock
 
 from runtime.src.compiler import Compiler
 from runtime.src.errors import CompileError, VMError, format_vak_error
@@ -355,6 +356,61 @@ class RuntimeContractsAndVpmTests(unittest.TestCase):
 
             self.assertFalse(manager.install_from_file(archive_path))
             self.assertFalse(os.path.exists(os.path.join(temp_dir, "evil.txt")))
+
+    def test_vpm_info_rejects_traversal_package_name(self):
+        # Regression: info() used the raw name for the metadata cache path,
+        # so a hostile name combined with a hostile registry could write
+        # outside the project directory. Validation must short-circuit first.
+        with tempfile.TemporaryDirectory() as temp_dir:
+            manager = VakPackageManager(cwd=temp_dir)
+            with mock.patch.dict(os.environ, {"VPM_REGISTRY": "https://example.invalid/"}):
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    result = manager.info("../../evil")
+            self.assertIsNone(result)
+            self.assertIn("Invalid package name", buf.getvalue())
+            # Nothing escaped the project directory.
+            self.assertFalse((Path(temp_dir).parent / "evil@latest.json").exists())
+            self.assertFalse(os.path.exists(os.path.join(temp_dir, ".vak_cache", "vpm", "metadata")))
+
+    def test_vpm_metadata_cache_path_rejects_unsafe_names(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            manager = VakPackageManager(cwd=temp_dir)
+            with self.assertRaises(ValueError):
+                manager._metadata_cache_path("../evil")
+            with self.assertRaises(ValueError):
+                manager._metadata_cache_path("a/b")
+            # Hostile versions are sanitized by slash replacement, so the
+            # resulting path must still land inside the cache root.
+            versioned = manager._metadata_cache_path("ok", version="1.0/../../x")
+            self.assertEqual(
+                os.path.commonpath([versioned, manager._cache_root()]),
+                manager._cache_root(),
+            )
+            # A legitimate Devanagari name must keep working.
+            path = manager._metadata_cache_path("लॉगर", version="3.0.0")
+            self.assertIn("लॉगर@3.0.0.json", path)
+
+    def test_vpm_warns_on_non_https_registry(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            with mock.patch.dict(os.environ, {"VPM_REGISTRY": "http://evil.example.com/"}):
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    manager = VakPackageManager(cwd=temp_dir)
+            self.assertIn("not HTTPS", buf.getvalue())
+
+    def test_vpm_silent_on_https_and_local_registries(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                VakPackageManager(cwd=temp_dir)  # default HTTPS registry
+            self.assertNotIn("not HTTPS", buf.getvalue())
+
+            buf = io.StringIO()
+            with mock.patch.dict(os.environ, {"VPM_REGISTRY": "http://127.0.0.1:8080/"}):
+                with contextlib.redirect_stdout(buf):
+                    VakPackageManager(cwd=temp_dir)
+            self.assertNotIn("not HTTPS", buf.getvalue())
 
     def test_format_vak_error_uses_bilingual_categories(self):
         compile_error = CompileError("गलत", 3)
