@@ -18,6 +18,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
@@ -471,6 +472,125 @@ class RustVmParityTests(unittest.TestCase):
         )
         with tempfile.TemporaryDirectory() as td:
             source_path = Path(td) / "threads.vak"
+            source_path.write_text(source, encoding="utf-8")
+            self.assertEqual(self._run_rust_vak(source_path), expected)
+            self.assertEqual(_run_python_vak(source_path), expected)
+
+    # ── पायथन_* bridge (native VM drives a persistent Python session) ──────
+
+    def test_pybridge_math_json_parity(self):
+        source = (
+            "चर गणित = पायथन_आयात(\"math\")\n"
+            "मुद्रय गणित.sqrt(१६)\n"
+            "मुद्रय गणित.pi\n"
+            "मुद्रय गणित.factorial(५)\n"
+            "मुद्रय गणित.gcd(४८, १८)\n"
+            "चर जे = पायथन_आयात(\"json\")\n"
+            "चर प = जे.loads('{\"a\": 1, \"b\": [2, 3]}')\n"
+            "मुद्रय प[\"a\"]\n"
+            "मुद्रय प[\"b\"]\n"
+            "मुद्रय जे.dumps({\"x\": १, \"y\": [२, ३]})\n"
+            "मुद्रय गणित\n"
+        )
+        expected = (
+            "4.0\n"
+            "3.141592653589793\n"
+            "120\n"
+            "6\n"
+            "1\n"
+            "[2, 3]\n"
+            '{"x": 1, "y": [2, 3]}\n'
+            "<module 'math' (built-in)>\n"
+        )
+        with tempfile.TemporaryDirectory() as td:
+            source_path = Path(td) / "pybridge_math.vak"
+            source_path.write_text(source, encoding="utf-8")
+            self.assertEqual(self._run_rust_vak(source_path), expected)
+            self.assertEqual(_run_python_vak(source_path), expected)
+
+    def test_pybridge_error_parity(self):
+        source = (
+            "चर ग = पायथन_आयात(\"math\")\n"
+            "प्रयत्न:\n"
+            "    चर ख = पायथन_आयात(\"no_such_mod_12345\")\n"
+            "दोष ई:\n"
+            "    मुद्रय \"caught:\", ई\n"
+            "प्रयत्न:\n"
+            "    चर य = ग.bogus_attr\n"
+            "दोष ई:\n"
+            "    मुद्रय \"caught:\", ई\n"
+            "प्रयत्न:\n"
+            "    चर प = ग._pi\n"
+            "दोष ई:\n"
+            "    मुद्रय \"caught:\", ई\n"
+            "प्रयत्न:\n"
+            "    ग()\n"
+            "दोष ई:\n"
+            "    मुद्रय \"caught:\", ई\n"
+        )
+        expected = (
+            "caught: Error calling builtin: Cannot import module 'no_such_mod_12345': "
+            "No module named 'no_such_mod_12345'\n"
+            "caught: Attribute 'bogus_attr' not found in math\n"
+            "caught: Object has no attribute '_pi'\n"
+            "caught: Error calling builtin: Object math is not callable\n"
+        )
+        with tempfile.TemporaryDirectory() as td:
+            source_path = Path(td) / "pybridge_errors.vak"
+            source_path.write_text(source, encoding="utf-8")
+            self.assertEqual(self._run_rust_vak(source_path), expected)
+            self.assertEqual(_run_python_vak(source_path), expected)
+
+    def test_pybridge_exec_gate_blocks_by_default(self):
+        source = (
+            "प्रयत्न:\n"
+            "    पायथन_चलाओ(\"value = 42\")\n"
+            "दोष ई:\n"
+            "    मुद्रय \"caught:\", ई\n"
+            "प्रयत्न:\n"
+            "    पायथन_मूल्यांकन(\"1 + 2\")\n"
+            "दोष ई:\n"
+            "    मुद्रय \"caught:\", ई\n"
+        )
+        gate_message = (
+            "Error calling builtin: पायथन_चलाओ executes arbitrary Python code and is "
+            "disabled by default for safety. Set VAK_ALLOW_PYTHON_EXEC=1 to enable it. "
+            "(पायथन_चलाओ स्वैच्छिक Python कोड चलाता है; सहमति देने के लिए "
+            "VAK_ALLOW_PYTHON_EXEC=1 सेट करें।)"
+        )
+        eval_gate_message = gate_message.replace("पायथन_चलाओ", "पायथन_मूल्यांकन")
+        expected = f"caught: {gate_message}\ncaught: {eval_gate_message}\n"
+        with tempfile.TemporaryDirectory() as td, mock.patch.dict(
+            os.environ, {}, clear=False
+        ):
+            os.environ.pop("VAK_ALLOW_PYTHON_EXEC", None)
+            source_path = Path(td) / "pybridge_gate.vak"
+            source_path.write_text(source, encoding="utf-8")
+            self.assertEqual(self._run_rust_vak(source_path), expected)
+            self.assertEqual(_run_python_vak(source_path), expected)
+
+    def test_pybridge_consented_exec_eval_parity(self):
+        # exec injects __builtins__ into the fresh globals dict, so the
+        # wrapper's str() is environment-dependent — keys() is the stable
+        # observable (insertion order: __builtins__ first, then the code's).
+        source = (
+            "चर परिणाम = पायथन_चलाओ(\"value = 42\")\n"
+            "मुद्रय परिणाम.keys()\n"
+            "प्रयत्न:\n"
+            "    चर ख = परिणाम.value\n"
+            "दोष ई:\n"
+            "    मुद्रय \"caught:\", ई\n"
+            "मुद्रय पायथन_मूल्यांकन(\"1 + 2\")\n"
+        )
+        expected = (
+            "dict_keys(['__builtins__', 'value'])\n"
+            "caught: Attribute 'value' not found in exec\n"
+            "3\n"
+        )
+        with tempfile.TemporaryDirectory() as td, mock.patch.dict(
+            os.environ, {"VAK_ALLOW_PYTHON_EXEC": "1"}, clear=False
+        ):
+            source_path = Path(td) / "pybridge_exec.vak"
             source_path.write_text(source, encoding="utf-8")
             self.assertEqual(self._run_rust_vak(source_path), expected)
             self.assertEqual(_run_python_vak(source_path), expected)

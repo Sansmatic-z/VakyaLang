@@ -2,6 +2,32 @@
 
 All notable changes to **VakyaLang (वाक्)** will be documented in this file.
 
+## [2.17.3] - 2026-11-27
+### Stage 2: Native VM scheduler and Python bridge (compiler-dialect parity)
+- **Coroutines on the native VM:** `धारा`/`प्रतीक्षा` (MAKE_COROUTINE/AWAIT)
+  materialize coroutines at async calls and run on a Python-parity event
+  loop (tasks, timers, sleeps, waiter resolution, `run_until_complete`).
+  Escaping exceptions propagate through nested awaits with Python's exact
+  message and stack-trace shapes.
+- **Cooperative threads on the native VM:** `धागा_शुरू` spawns green threads
+  whose bodies are resumable coroutines; sleep interleaving matches the
+  GIL-serialized order, and threads join at program end. The VM object graph
+  stays `Rc`-based because the threads are cooperative, not OS threads.
+- **Python bridge on the native VM:** `पायथन_आयात`, `पायथन_चलाओ`,
+  `पायथन_मूल्यांकन` drive a persistent child Python interpreter
+  (`native/vakvm-rs/pybridge_driver.py`, JSON lines, spawned lazily). Values
+  cross as opaque object handles; wrapper kinds, error strings, `str`/`repr`
+  forms, and the `VAK_ALLOW_PYTHON_EXEC` consent gate match
+  `runtime/stdlib/py_bridge.py` exactly (verified by dedicated parity tests
+  on both VMs).
+- **CALL parity fix (both VMs now match):** the Python VM wraps every
+  exception escaping a Python-callable callee as `Error calling builtin: …`
+  — the native VM did not, so caught builtin errors differed between VMs.
+  The native VM now applies the same wrap to builtin and bridge calls (Vak
+  function frames, classes and bound methods stay unwrapped, as in Python).
+- **Robustness:** `python3` joined the interpreter search candidates for the
+  native import/bridge paths.
+
 ## [2.17.2] - 2026-11-27
 ### Stage 1: Safe `.vakc` Containers and Package Integrity
 - **`pickle` is no longer written:** `vak.py --compile`, `vpm`'s bootstrap

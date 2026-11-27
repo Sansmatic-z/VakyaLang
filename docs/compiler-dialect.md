@@ -40,21 +40,39 @@ dialect with output parity against the Python VM (`runtime/src/vm.py`)._
 
 ## Explicitly outside the dialect (may error on the native VM)
 
-- **Coroutines:** `धारा`, `प्रतीक्षा`, `MAKE_COROUTINE`/`AWAIT` opcodes. The
-  pure-Vak event loop (`runtime/stdlib/event_loop.vak`) IS supported — it
-  uses only callbacks and lists.
 - **Vibhakti semantic roles and proof opcodes** (`CHECK_VIBHAKTI`,
   `LOAD_VIBHAKTI`, `VERIFY_PROOF`, `LOAD_PROOF`).
-- **Python bridge:** `पायथन_आयात`, `पायथन_चलाओ`, `पायथन_मूल्यांकन` (a native
-  runtime must not embed Python; a subprocess-based bridge is planned).
 - **Codex subsystem:** `कोडेक्स*` — output validation needs a full Vak
   lexer/parser/compiler inside the native VM (Stage-3-scale port).
 - **Rupantar subsystem:** `रूपान्तर*` — same front-end dependency.
-- **Threading:** `धागा_शुरू` — the VM's object graph is `Rc`-based, not
-  `Send`; live cross-thread sharing needs an `Arc` refactor.
 - **HTTPS in जाल_*:** `http://` URLs are fully supported by a hand-rolled
   HTTP/1.1 client; `https://` returns the Python error-string shape (the
   dependency-free VM has no TLS stack).
+
+## Bridge and scheduler subsystems (ported after the Stage 2 parity pass)
+
+- **Coroutines:** `धारा`/`प्रतीक्षा` (MAKE_COROUTINE/AWAIT) — coroutine
+  materialization at async calls, a Python-parity event loop (tasks, timers,
+  sleeps, waiter resolution, `run_until_complete`), escaping-error
+  propagation through nested awaits. Coroutines are resumable frames on the
+  native VM; `async_sleep`/`सेट_टाइमआउट`/`सेट_इंटरवल`/`क्लियर_टाइमआउट` behave
+  like Python's Timer/event-loop pair.
+- **Threads:** `धागा_शुरू` — cooperative green threads (bodies are resumable
+  coroutines), virtual-clock sleep interleaving matching the GIL-serialized
+  order, non-daemon join at program end. The VM object graph stays `Rc`-based
+  because the threads are cooperative, not OS threads.
+- **Python bridge:** `पायथन_आयात`, `पायथन_चलाओ`, `पायथन_मूल्यांकन` — the
+  native VM drives a persistent child Python interpreter
+  (`native/vakvm-rs/pybridge_driver.py`, JSON lines, spawned lazily on the
+  first bridge call). Values cross as opaque object handles; every error
+  string, wrapper kind (module/function/class), `str`/`repr` form and the
+  exec/eval consent gate (`VAK_ALLOW_PYTHON_EXEC=1`) match py_bridge exactly.
+  Documented divergences (same class as Python-vs-Python across runs):
+  ints beyond 64 bits are rejected by the native VM, `str`/`repr` of
+  WrappedCallable/PythonClassWrapper render a stable form instead of a
+  memory address, wrapper-attribute caching is not observable, and values
+  with no Python-side representation pass through as empty tuples (as the
+  reference VM's raw values do when Python cannot use them).
 
 ## Ported subsystems (supported since the Stage 2 parity pass)
 
@@ -77,8 +95,11 @@ dialect with output parity against the Python VM (`runtime/src/vm.py`)._
 `tests/test_rust_vm_parity.py` runs every `examples/*.vak` and
 `tests/master_test.vak` through both VMs and diffs stdout; the differential
 harness (`scripts/parity_check.py` in the workspace) covers all 33 files.
-Current acceptance: 27/33 corpus programs run byte-identically — the 6
-excluded files use the out-of-dialect subsystems above (codex, rupantar,
-python bridge) or are non-deterministic in the Python VM itself
-(`py_bridge_udaharan`, `kootlekh_udaharan` use random/timestamps), so
-byte-parity is not achievable for them even between two Python runs.
+Current acceptance: 27/33 corpus programs run byte-identically. Of the 6
+excluded files, 4 (ecosystem_full_stack, tooling_diagnostics, vak_self_check,
+mission_control) need the codex/rupantar Vak front-end above, and 2
+(`py_bridge_udaharan`, `kootlekh_udaharan`) are non-deterministic in the
+Python VM itself (random/timestamps/subprocess output), so byte-parity is
+not achievable for them even between two Python runs. The bridge itself is
+verified by four dedicated parity units (math/json values, error paths,
+consent gate, consented exec/eval).

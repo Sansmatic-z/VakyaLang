@@ -434,6 +434,514 @@ struct ResumeState {
     handlers: Vec<usize>,
 }
 
+/// Persistent Python session behind the native VM's `पायथन_*` bridge
+/// (`native/vakvm-rs/pybridge_driver.py` over JSON lines). The Python VM's
+/// bridge lives in-process; the native VM needs Python for the same calls,
+/// so it drives a child interpreter — same contract, one process boundary.
+#[derive(Debug)]
+struct PySession {
+    child: Option<std::process::Child>,
+    stdin: Option<std::process::ChildStdin>,
+    /// BufReader over the child's stdout: one JSON response per request line.
+    stdout: Option<std::io::BufReader<std::process::ChildStdout>>,
+}
+
+impl PySession {
+    fn spawn() -> Result<Rc<RefCell<Self>>, VmError> {
+        let project_root = find_project_root().ok_or(VmError::ProjectRootNotFound)?;
+        let driver = project_root
+            .join("native")
+            .join("vakvm-rs")
+            .join("pybridge_driver.py");
+        if !driver.exists() {
+            return Err(VmError::ImportBridgeFailed(format!(
+                "pybridge driver missing: {}",
+                driver.display()
+            )));
+        }
+        let mut errors: Vec<String> = Vec::new();
+        for (program, prefix_args) in python_command_candidates() {
+            let mut command = Command::new(&program);
+            for arg in &prefix_args {
+                command.arg(arg);
+            }
+            command.arg(&driver);
+            command.current_dir(&project_root);
+            command.stdin(std::process::Stdio::piped());
+            command.stdout(std::process::Stdio::piped());
+            command.stderr(std::process::Stdio::null());
+            match command.spawn() {
+                Ok(mut child) => {
+                    let stdin = child.stdin.take();
+                    let stdout = child.stdout.take().map(std::io::BufReader::new);
+                    return Ok(Rc::new(RefCell::new(Self {
+                        child: Some(child),
+                        stdin,
+                        stdout,
+                    })));
+                }
+                Err(error) => errors.push(format!("{program}: {error}")),
+            }
+        }
+        Err(VmError::PythonNotFound)
+    }
+
+    /// Send one request line and read its response. The driver answers
+    /// strictly one line per request, so a blocking `read_line` is the
+    /// synchronous equivalent of the Python VM's in-process call.
+    fn request(&mut self, payload: serde_json::Value) -> Result<serde_json::Value, String> {
+        use std::io::{BufRead, Write};
+        // The protocol is strictly synchronous — one request line, then one
+        // response line — so no request counter is needed. Note `id` on the
+        // wire is the OBJECT id the op targets (getattr/call/str), never a
+        // sequence number.
+        let body = payload;
+        let stdin = self
+            .stdin
+            .as_mut()
+            .ok_or_else(|| "python session closed".to_string())?;
+        writeln!(stdin, "{body}").map_err(|error| error.to_string())?;
+        stdin.flush().map_err(|error| error.to_string())?;
+        let stdout = self
+            .stdout
+            .as_mut()
+            .ok_or_else(|| "python session closed".to_string())?;
+        let mut line = String::new();
+        let read = stdout.read_line(&mut line).map_err(|error| error.to_string())?;
+        if read == 0 {
+            return Err("python session ended unexpectedly".to_string());
+        }
+        serde_json::from_str(&line).map_err(|error| error.to_string())
+    }
+}
+
+impl Drop for PySession {
+    fn drop(&mut self) {
+        if let Some(child) = self.child.as_mut() {
+            let _ = child.kill();
+            let _ = child.wait();
+        }
+    }
+}
+
+/// Which `py_bridge` wrapper semantics a `PyObjectHandle` carries. The
+/// reference VM wraps values at different sites with different classes, and
+/// each class has its own call/error/repr behavior:
+/// - `PythonObjectWrapper` (modules, opaque objects): call errors are
+///   `"Error calling {module}: …"`, repr is `PythonObject({module}.{type})`.
+/// - `WrappedCallable` (functions/methods): call errors are
+///   `"Error in {module}.{name}: …"`, repr is `PythonFunction({module}.{name})`.
+/// - `PythonClassWrapper` (types from convert_to_vak): calling instantiates,
+///   errors are `"Error creating {cls}: …"`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PyWrapperKind {
+    Object,
+    Callable,
+    Class,
+}
+
+/// Opaque handle onto a live Python object in the bridge session (Python
+/// VM: `PythonObjectWrapper` / `WrappedCallable` / `PythonClassWrapper`).
+#[derive(Debug, Clone)]
+pub struct PyObjectHandle {
+    pub id: u64,
+    pub session: Rc<RefCell<PySession>>,
+    /// py_bridge wrapper module name — every error string carries it.
+    pub module_name: String,
+    /// `type(obj).__name__` as reported by the driver.
+    pub type_name: String,
+    /// Which wrapper semantics this handle has (see `PyWrapperKind`).
+    pub kind: PyWrapperKind,
+    /// `func.__name__` for callables (`WrappedCallable.__name__`, used in
+    /// `"Error in {module}.{name}: …"` messages).
+    pub func_name: Option<String>,
+}
+
+impl PyObjectHandle {
+    /// Send one bridge request and return the raw response object — error
+    /// interpretation is per-call-site because the reference VM swallows raw
+    /// AttributeErrors at its ATTR_GET opcode (`get_attr`) while every other
+    /// py_bridge exception surfaces with its own message (`call`).
+    fn send(&self, payload: serde_json::Value) -> Result<serde_json::Value, VmError> {
+        let response = self
+            .session
+            .borrow_mut()
+            .request(payload)
+            .map_err(|error| {
+                VmError::ImportBridgeFailed(format!("python bridge session failed: {error}"))
+            })?;
+        if response.get("ok").and_then(serde_json::Value::as_bool) == Some(true) {
+            return Ok(response);
+        }
+        let error = response
+            .get("error")
+            .and_then(serde_json::Value::as_str)
+            .unwrap_or("unknown python bridge error")
+            .to_string();
+        let is_attribute_error = response
+            .get("error_kind")
+            .and_then(serde_json::Value::as_str)
+            == Some("attribute_error");
+        Err(if is_attribute_error {
+            // The driver's raw-AttributeError marker. The reference VM's
+            // ATTR_GET opcode converts any such error into its own
+            // "Object has no attribute …" message, discarding the wrapper's
+            // text — get_attr rebuilds that message from the attr name.
+            VmError::PyObjectAttributeError(error)
+        } else {
+            VmError::PythonBridge(error)
+        })
+    }
+
+    fn response_value(
+        &self,
+        response: serde_json::Value,
+        what: &str,
+    ) -> Result<serde_json::Value, VmError> {
+        response
+            .get("value")
+            .cloned()
+            .ok_or_else(|| VmError::ImportBridgeFailed(format!("{what} response missing value")))
+    }
+
+    /// py_bridge `PythonObjectWrapper.__getattr__`:
+    /// - private names raise a raw AttributeError (which the reference VM's
+    ///   ATTR_GET opcode swallows into "Object has no attribute '<name>'");
+    /// - missing names raise PythonBridgeError("Attribute '<name>' not found
+    ///   in <module>") — the module name inherited by the wrapper;
+    /// - `WrappedCallable.__getattr__` has no module in its message
+    ///   ("Attribute '<name>' not found") and treats its own internals
+    ///   (`_func`, `_module_name`, `__name__`, `__class__`) as private.
+    pub fn get_attr(&self, attr_name: &str) -> Result<Value, VmError> {
+        let private = match self.kind {
+            PyWrapperKind::Object => attr_name.starts_with('_'),
+            // WrappedCallable.__getattr__ blocks exactly these four names
+            // with a raw AttributeError; every other name goes to the
+            // wrapped function's getattr (bridge-level errors).
+            PyWrapperKind::Callable => {
+                matches!(attr_name, "_func" | "_module_name" | "__name__" | "__class__")
+            }
+            // PythonClassWrapper has no __getattr__ override and no public
+            // members: every attribute access raises a raw AttributeError →
+            // swallowed by the VM. (The wrapper's own `_cls`/`_module_name`
+            // internals would be reachable in Python — documented divergence.)
+            PyWrapperKind::Class => true,
+        };
+        if private {
+            return Err(VmError::PyObjectAttributeError(format!(
+                "Object has no attribute '{attr_name}'"
+            )));
+        }
+        let response = self.send(serde_json::json!({
+            "op": "getattr",
+            "id": self.id,
+            "name": attr_name,
+            "module": self.module_name,
+            "kind": match self.kind {
+                PyWrapperKind::Object => "object",
+                PyWrapperKind::Callable => "callable",
+                PyWrapperKind::Class => "class",
+            },
+        }))?;
+        let encoded = self.response_value(response, "getattr")?;
+        decode_py_value(&encoded, &self.session, &self.module_name)
+    }
+
+    /// py_bridge call semantics. `convert_to_python` unwraps bridge handles
+    /// back to their raw Python objects before the call.
+    pub fn call(
+        &self,
+        args: Vec<Value>,
+        kwargs: BTreeMap<String, Value>,
+    ) -> Result<Value, VmError> {
+        let encoded_args = args
+            .iter()
+            .map(encode_py_arg)
+            .collect::<Result<Vec<_>, VmError>>()?;
+        let encoded_kwargs = kwargs
+            .iter()
+            .map(|(key, value)| encode_py_arg(value).map(|encoded| (key.clone(), encoded)))
+            .collect::<Result<Vec<(String, _)>, VmError>>()?;
+        let response = self.send(serde_json::json!({
+            "op": "call",
+            "id": self.id,
+            "module": self.module_name,
+            "name": self.func_name.clone().unwrap_or_else(|| "unknown".into()),
+            "kind": match self.kind {
+                PyWrapperKind::Object => "object",
+                PyWrapperKind::Callable => "callable",
+                PyWrapperKind::Class => "class",
+            },
+            "args": encoded_args,
+            "kwargs": encoded_kwargs,
+        }))?;
+        let encoded = self.response_value(response, "call")?;
+        // convert_to_vak at the call boundary: wrappers created from a plain
+        // call result are named "python"; instances created by calling a
+        // class wrapper keep that class wrapper's module name
+        // (PythonClassWrapper.__call__ → PythonObjectWrapper(instance, self.module_name)).
+        let wrapper_module = match self.kind {
+            PyWrapperKind::Class => self.module_name.clone(),
+            _ => "python".to_string(),
+        };
+        decode_py_value(&encoded, &self.session, &wrapper_module)
+    }
+
+    /// Python `str(wrapper)`: `PythonObjectWrapper.__str__` is
+    /// `str(self._obj)` (a real round-trip); `WrappedCallable` and
+    /// `PythonClassWrapper` have no `__str__`, so Python would show the
+    /// default object repr with a memory address — inherently
+    /// non-deterministic, so the native VM renders the deterministic
+    /// py_bridge repr form instead (documented divergence).
+    pub fn py_str(&self) -> Result<String, String> {
+        if self.kind == PyWrapperKind::Object {
+            let response = self
+                .send(serde_json::json!({ "op": "str", "id": self.id }))
+                .map_err(|error| error.to_string())?;
+            return response
+                .get("value")
+                .and_then(|value| value.get("v"))
+                .and_then(serde_json::Value::as_str)
+                .map(str::to_string)
+                .ok_or_else(|| "python bridge str response missing value".to_string());
+        }
+        Ok(self.py_repr())
+    }
+
+    /// Python `repr(wrapper)`:
+    /// - `PythonObjectWrapper.__repr__` → `PythonObject({module}.{type})`;
+    /// - `WrappedCallable.__repr__` → `PythonFunction({module}.{name})`;
+    /// - `PythonClassWrapper` has no `__repr__` (Python shows a memory
+    ///   address) → the native VM renders a stable descriptive form.
+    pub fn py_repr(&self) -> String {
+        match self.kind {
+            PyWrapperKind::Object => {
+                format!("PythonObject({}.{})", self.module_name, self.type_name)
+            }
+            PyWrapperKind::Callable => format!(
+                "PythonFunction({}.{})",
+                self.module_name,
+                self.func_name.as_deref().unwrap_or("unknown")
+            ),
+            PyWrapperKind::Class => {
+                format!("<PythonClassWrapper {}.{}>", self.module_name, self.type_name)
+            }
+        }
+    }
+}
+
+/// Encode a native value for the bridge driver (mirror of
+/// `py_bridge.convert_to_python`). Values with no Python-side
+/// representation become an `"unsupported"` marker, which the driver
+/// decodes to an empty tuple — the same thing the reference VM does when a
+/// Vak function value (a Python tuple there) is passed straight through to
+/// Python code.
+fn encode_py_arg(value: &Value) -> Result<serde_json::Value, VmError> {
+    match value {
+        Value::Null => Ok(serde_json::json!({ "t": "none" })),
+        Value::Bool(flag) => Ok(serde_json::json!({ "t": "bool", "v": flag })),
+        Value::Int(raw) => Ok(serde_json::json!({ "t": "int", "v": raw })),
+        Value::Float(raw) => {
+            // JSON cannot carry NaN/Infinity; ship them as tagged strings so
+            // the driver can reconstruct the exact f64s.
+            if raw.is_finite() {
+                Ok(serde_json::json!({ "t": "float", "v": raw }))
+            } else {
+                Ok(serde_json::json!({ "t": "float_str", "v": format!("{raw}") }))
+            }
+        }
+        Value::Str(text) => Ok(serde_json::json!({ "t": "str", "v": text })),
+        Value::List(items) => {
+            let encoded = items
+                .borrow()
+                .iter()
+                .map(encode_py_arg)
+                .collect::<Result<Vec<_>, VmError>>()?;
+            Ok(serde_json::json!({ "t": "list", "v": encoded }))
+        }
+        // The reference VM passes Vak tuples through as Python tuples.
+        Value::Tuple(items) => {
+            let encoded = items
+                .iter()
+                .map(encode_py_arg)
+                .collect::<Result<Vec<_>, VmError>>()?;
+            Ok(serde_json::json!({ "t": "tuple", "v": encoded }))
+        }
+        Value::Dict(items) => {
+            let encoded = items
+                .borrow()
+                .iter()
+                .map(|(key, value)| {
+                    encode_py_arg(key).and_then(|k| encode_py_arg(value).map(|v| vec![k, v]))
+                })
+                .collect::<Result<Vec<_>, VmError>>()?;
+            Ok(serde_json::json!({ "t": "dict", "v": encoded }))
+        }
+        Value::PyObject(handle) => Ok(serde_json::json!({ "t": "obj", "id": handle.id })),
+        other => Ok(serde_json::json!({
+            "t": "unsupported",
+            "kind": other.type_name(),
+        })),
+    }
+}
+
+/// Decode a driver-encoded value into a native one (mirror of
+/// `py_bridge.convert_to_vak`). `wrapper_module` is the module name new
+/// object handles carry (see `PyObjectHandle::call` for the rules).
+fn decode_py_value(
+    encoded: &serde_json::Value,
+    session: &Rc<RefCell<PySession>>,
+    wrapper_module: &str,
+) -> Result<Value, VmError> {
+    let kind = encoded
+        .get("t")
+        .and_then(serde_json::Value::as_str)
+        .ok_or_else(|| VmError::ImportBridgeFailed("bridge value missing kind tag".into()))?;
+    match kind {
+        "none" => Ok(Value::Null),
+        "bool" => Ok(Value::Bool(
+            encoded
+                .get("v")
+                .and_then(serde_json::Value::as_bool)
+                .ok_or_else(|| VmError::ImportBridgeFailed("bad bool payload".into()))?,
+        )),
+        "int" => {
+            let number = encoded
+                .get("v")
+                .and_then(serde_json::Value::as_i64)
+                .ok_or_else(|| {
+                    VmError::PythonBridge(
+                        "Python int too large for the native VM's 64-bit integers".into(),
+                    )
+                })?;
+            Ok(Value::Int(number))
+        }
+        "float" => Ok(Value::Float(
+            encoded
+                .get("v")
+                .and_then(serde_json::Value::as_f64)
+                .ok_or_else(|| VmError::ImportBridgeFailed("bad float payload".into()))?,
+        )),
+        "float_str" => {
+            let text = encoded
+                .get("v")
+                .and_then(serde_json::Value::as_str)
+                .ok_or_else(|| VmError::ImportBridgeFailed("bad float_str payload".into()))?;
+            let parsed: f64 = text
+                .parse()
+                .map_err(|_| VmError::ImportBridgeFailed(format!("bad float_str value {text}")))?;
+            Ok(Value::Float(parsed))
+        }
+        "str" => Ok(Value::Str(
+            encoded
+                .get("v")
+                .and_then(serde_json::Value::as_str)
+                .ok_or_else(|| VmError::ImportBridgeFailed("bad str payload".into()))?
+                .to_string(),
+        )),
+        "list" => {
+            let mut items = Vec::new();
+            for entry in encoded
+                .get("v")
+                .and_then(serde_json::Value::as_array)
+                .ok_or_else(|| VmError::ImportBridgeFailed("bad list payload".into()))?
+            {
+                items.push(decode_py_value(entry, session, wrapper_module)?);
+            }
+            Ok(Value::List(Rc::new(RefCell::new(items))))
+        }
+        "tuple" => {
+            let mut items = Vec::new();
+            for entry in encoded
+                .get("v")
+                .and_then(serde_json::Value::as_array)
+                .ok_or_else(|| VmError::ImportBridgeFailed("bad tuple payload".into()))?
+            {
+                items.push(decode_py_value(entry, session, wrapper_module)?);
+            }
+            Ok(Value::Tuple(items))
+        }
+        "dict" => {
+            let mut items = Vec::new();
+            for pair in encoded
+                .get("v")
+                .and_then(serde_json::Value::as_array)
+                .ok_or_else(|| VmError::ImportBridgeFailed("bad dict payload".into()))?
+            {
+                let key_value = pair
+                    .as_array()
+                    .filter(|pair| pair.len() == 2)
+                    .ok_or_else(|| VmError::ImportBridgeFailed("bad dict pair payload".into()))?;
+                let key = decode_py_value(&key_value[0], session, wrapper_module)?;
+                let value = decode_py_value(&key_value[1], session, wrapper_module)?;
+                items.push((key, value));
+            }
+            Ok(Value::Dict(Rc::new(RefCell::new(items))))
+        }
+        "obj" => {
+            let id = encoded
+                .get("id")
+                .and_then(serde_json::Value::as_u64)
+                .ok_or_else(|| VmError::ImportBridgeFailed("bad obj payload".into()))?;
+            let type_name = encoded
+                .get("type")
+                .and_then(serde_json::Value::as_str)
+                .unwrap_or("object")
+                .to_string();
+            let is_type = encoded
+                .get("is_type")
+                .and_then(serde_json::Value::as_bool)
+                .unwrap_or(false);
+            let callable = encoded
+                .get("callable")
+                .and_then(serde_json::Value::as_bool)
+                .unwrap_or(false);
+            let func_name = encoded
+                .get("name")
+                .and_then(serde_json::Value::as_str)
+                .filter(|_| callable && !is_type)
+                .map(str::to_string);
+            let kind = if is_type {
+                PyWrapperKind::Class
+            } else if callable {
+                PyWrapperKind::Callable
+            } else {
+                PyWrapperKind::Object
+            };
+            Ok(Value::PyObject(PyObjectHandle {
+                id,
+                session: Rc::clone(session),
+                module_name: wrapper_module.to_string(),
+                type_name,
+                kind,
+                func_name,
+            }))
+        }
+        other => Err(VmError::ImportBridgeFailed(format!(
+            "unknown bridge value kind {other}"
+        ))),
+    }
+}
+
+/// Consent gate mirroring `py_bridge._require_python_exec_consent` (the
+/// gate itself lives on the VM side so the driver never sees gated ops).
+fn require_python_exec_consent(feature: &str) -> Result<(), VmError> {
+    let granted = env::var("VAK_ALLOW_PYTHON_EXEC")
+        .map(|value| {
+            matches!(
+                value.trim().to_ascii_lowercase().as_str(),
+                "1" | "true" | "yes" | "on"
+            )
+        })
+        .unwrap_or(false);
+    if granted {
+        return Ok(());
+    }
+    Err(VmError::PythonBridge(format!(
+        "{feature} executes arbitrary Python code and is disabled by default for safety. Set VAK_ALLOW_PYTHON_EXEC=1 to enable it. ({feature} स्वैच्छिक Python कोड चलाता है; सहमति देने के लिए VAK_ALLOW_PYTHON_EXEC=1 सेट करें।)"
+    )))
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Builtin {
     VakStr,
@@ -590,6 +1098,10 @@ pub enum Builtin {
     SetInterval,
     ClearTimeout,
     AsyncSleep,
+    // Python bridge (runtime/stdlib/py_bridge.py in the reference VM).
+    PythonImport,
+    PythonRun,
+    PythonEval,
     Unsupported(String),
 }
 
@@ -739,6 +1251,9 @@ impl Builtin {
             "सेट_इंटरवल" => Self::SetInterval,
             "क्लियर_टाइमआउट" => Self::ClearTimeout,
             "async_sleep" => Self::AsyncSleep,
+            "पायथन_आयात" => Self::PythonImport,
+            "पायथन_चलाओ" => Self::PythonRun,
+            "पायथन_मूल्यांकन" => Self::PythonEval,
             other if BUILTIN_NAMES.contains(&other) => Self::Unsupported(other.to_string()),
             _ => return None,
         };
@@ -814,6 +1329,9 @@ pub enum Value {
     SleepRequestV(SleepRef),
     /// Timer handle (Python `Timer`, from `सेट_टाइमआउट` / `सेट_इंटरवल`).
     Timer(TimerRef),
+    /// Opaque Python-object handle from the पायथन_* bridge
+    /// (`PythonObjectWrapper` / `WrappedCallable` in the reference VM).
+    PyObject(PyObjectHandle),
 }
 
 impl Value {
@@ -894,7 +1412,8 @@ impl Value {
             | Self::Atma(_)
             | Self::Coroutine(_)
             | Self::SleepRequestV(_)
-            | Self::Timer(_) => true,
+            | Self::Timer(_)
+            | Self::PyObject(_) => true,
         }
     }
 
@@ -1214,6 +1733,13 @@ impl Value {
             Self::Coroutine(_) => "VakCoroutine",
             Self::SleepRequestV(_) => "SleepRequest",
             Self::Timer(_) => "Timer",
+            Self::PyObject(handle) => match handle.type_name.as_str() {
+                "module" => "module",
+                "function" | "builtin_function_or_method" | "method" => "function",
+                // Non-static type names collapse to "object" (type_name
+                // returns &'static str; exotic Python types are rare here).
+                _ => "object",
+            },
         }
     }
 
@@ -1243,6 +1769,7 @@ impl Value {
             Self::Color(_) => "अज्ञात".to_string(),
             Self::Atma(_) => "अज्ञात".to_string(),
             Self::Coroutine(_) | Self::SleepRequestV(_) | Self::Timer(_) => "अज्ञात".to_string(),
+            Self::PyObject(_) => "अज्ञात".to_string(),
         }
     }
 
@@ -1334,6 +1861,8 @@ impl Value {
             Self::Coroutine(coro) => coro.borrow().status_repr(),
             Self::SleepRequestV(sleep) => sleep.borrow().repr(),
             Self::Timer(timer) => timer.borrow().repr(),
+            // Python str(PythonObjectWrapper) → str(wrapped object).
+            Self::PyObject(handle) => handle.py_str().unwrap_or_else(|error| error),
         }
     }
 
@@ -1385,6 +1914,10 @@ impl Value {
                     .join(", ");
                 format!("{{{inner}}}")
             }
+            // Python repr(py_bridge wrappers): PythonObjectWrapper and
+            // WrappedCallable define __repr__; PythonClassWrapper falls back
+            // to a memory address (rendered as a stable descriptive form).
+            Self::PyObject(handle) => handle.py_repr(),
             other => other.stringify(),
         }
     }
@@ -1403,6 +1936,17 @@ impl VmError {
         match self {
             VmError::GreenThreadPark(_) => VmError::GreenThreadPark(resume_pc),
             other => other,
+        }
+    }
+
+    /// Python's CALL opcode wraps any exception escaping a Python-callable
+    /// callee (`Error calling builtin: …`), re-raising VakYieldSignal
+    /// untouched. `GreenThreadPark` is this VM's scheduler control flow and
+    /// must pass through the same way.
+    fn into_builtin_call_error(self) -> Self {
+        match self {
+            err @ Self::GreenThreadPark(_) => err,
+            other => Self::BuiltinCallFailed(other.to_string()),
         }
     }
 }
@@ -1449,6 +1993,13 @@ pub enum VmError {
     UnsupportedBuiltin(String),
     #[error("object not callable: {0}")]
     NotCallable(&'static str),
+    /// Python's CALL opcode wraps every exception from a Python-callable
+    /// callee: `except Exception as e: raise VMError(f"Error calling
+    /// builtin: {e}")`. Vak function frames, classes and bound methods take
+    /// separate branches and are NOT wrapped — the same distinction applies
+    /// here (`call_value` wraps only Builtin and py_bridge PyObject calls).
+    #[error("Error calling builtin: {0}")]
+    BuiltinCallFailed(String),
     #[error("keyword argument keys must be strings, got {0}")]
     InvalidKeywordKey(&'static str),
     #[error("invalid index type: {0}")]
@@ -1465,6 +2016,16 @@ pub enum VmError {
     PythonNotFound,
     #[error("native import bridge failed: {0}")]
     ImportBridgeFailed(String),
+    /// Errors surfaced by the पायथन_* bridge with the exact string the
+    /// reference VM would raise (py_bridge's PythonBridgeError / plain
+    /// Exception carry no prefix, and Vak try/except binds `str(e)`).
+    #[error("{0}")]
+    PythonBridge(String),
+    /// A wrapped Python object raised a raw AttributeError (private name,
+    /// missing attr on an unwrapped wrapper): the reference VM's ATTR_GET
+    /// opcode swallows it and re-raises this exact message.
+    #[error("{0}")]
+    PyObjectAttributeError(String),
     #[error("Unhandled exception: {0}")]
     UnhandledException(String),
     #[error("nonlocal binding not found: {0}")]
@@ -1514,6 +2075,9 @@ pub struct Vm {
     /// sleeps and parked-thread wakes share it (Python threads experience
     /// the same real timeline; the GIL serializes their observable order).
     green_clock: f64,
+    /// Persistent Python interpreter behind the पायथन_* bridge, spawned
+    /// lazily on the first bridge call (Python VM: py_bridge in-process).
+    py_session: Option<Rc<RefCell<PySession>>>,
 }
 
 impl Vm {
@@ -1530,6 +2094,7 @@ impl Vm {
             thread_counter: 0,
             active_green_thread: None,
             green_clock: 0.0,
+            py_session: None,
         }
     }
 
@@ -3080,7 +3645,14 @@ impl Vm {
             }
             Value::Builtin(builtin) => {
                 self.call_builtin(builtin, args, kwargs, root, in_thread_top)
+                    .map_err(VmError::into_builtin_call_error)
             }
+            // Wrapped Python callables/modules from the पायथन_* bridge. A
+            // direct call takes Python's `callable(func)` branch, so its
+            // errors carry the same "Error calling builtin: …" wrap.
+            Value::PyObject(handle) => handle
+                .call(args, kwargs)
+                .map_err(VmError::into_builtin_call_error),
             other => Err(VmError::NotCallable(other.type_name())),
         }
     }
@@ -3279,6 +3851,28 @@ impl Vm {
                     attribute: method_name.to_string(),
                 })?;
                 self.call_value(value, args, kwargs, module.root.as_ref(), false)
+            }
+            // CALL_METHOD on a py_bridge wrapper mirrors Python's generic
+            // branch: `hasattr(obj, name)` then `getattr(obj, name)(...)`.
+            // hasattr swallows raw AttributeErrors (private names → the
+            // "Object <wrapper> has no method …" VMError) while py_bridge
+            // exceptions propagate with their own message.
+            Value::PyObject(handle) => {
+                let attribute = match handle.get_attr(method_name) {
+                    Ok(value) => value,
+                    Err(VmError::PyObjectAttributeError(_)) => {
+                        let wrapper_class = match handle.kind {
+                            PyWrapperKind::Object => "PythonObjectWrapper",
+                            PyWrapperKind::Callable => "WrappedCallable",
+                            PyWrapperKind::Class => "PythonClassWrapper",
+                        };
+                        return Err(VmError::PythonBridge(format!(
+                            "Object {wrapper_class} has no method {method_name}"
+                        )));
+                    }
+                    Err(other) => return Err(other),
+                };
+                self.call_value(attribute, args, kwargs, fallback_root, false)
             }
             Value::List(items) => self.call_list_method(items, method_name, args, kwargs),
             Value::Dict(items) => self.call_dict_method(items, method_name, args, kwargs),
@@ -3557,6 +4151,18 @@ impl Vm {
         }
 
         Err(VmError::PythonNotFound)
+    }
+
+    /// Lazily spawn the persistent Python interpreter backing the पायथन_*
+    /// bridge (the reference VM imports py_bridge in-process; the native VM
+    /// pays one child process per VM run, created on first use).
+    fn ensure_py_session(&mut self) -> Result<Rc<RefCell<PySession>>, VmError> {
+        if let Some(session) = &self.py_session {
+            return Ok(Rc::clone(session));
+        }
+        let session = PySession::spawn()?;
+        self.py_session = Some(Rc::clone(&session));
+        Ok(session)
     }
 
     fn call_builtin(
@@ -4318,7 +4924,150 @@ impl Vm {
                     .timers
                     .retain(|t| !Rc::ptr_eq(t, &timer_ref));
                 Ok(Value::Null)
- }
+            }
+            // ── पायथन_* bridge (runtime/stdlib/py_bridge.py) ──────────────
+            Builtin::PythonImport => {
+                reject_kwargs("पायथन_आयात", &kwargs)?;
+                // py_bridge पायथन_आयात(*args) reads args[-1]; an empty call
+                // raises IndexError("tuple index out of range") there.
+                let module_value = args.last().ok_or_else(|| {
+                    VmError::PythonBridge("tuple index out of range".to_string())
+                })?;
+                let Value::Str(module_name) = module_value else {
+                    return Err(VmError::PythonBridge(format!(
+                        "Error importing '{}': the 'name' parameter must be an str, not {}",
+                        module_value.stringify(),
+                        py_type_name(module_value)
+                    )));
+                };
+                let session = self.ensure_py_session()?;
+                let response = match session.borrow_mut().request(serde_json::json!({
+                    "op": "import",
+                    "module": module_name,
+                })) {
+                    Ok(response) => response,
+                    Err(error) => {
+                        return Err(VmError::ImportBridgeFailed(format!(
+                            "python bridge session failed: {error}"
+                        )));
+                    }
+                };
+                if response.get("ok").and_then(serde_json::Value::as_bool) != Some(true) {
+                    let message = response
+                        .get("error")
+                        .and_then(serde_json::Value::as_str)
+                        .unwrap_or("unknown python bridge error")
+                        .to_string();
+                    return Err(VmError::PythonBridge(message));
+                }
+                let encoded = response
+                    .get("value")
+                    .cloned()
+                    .ok_or_else(|| {
+                        VmError::ImportBridgeFailed("import response missing value".into())
+                    })?;
+                // py_bridge wraps the module as PythonObjectWrapper(module,
+                // module_name) — the requested name rides along in errors.
+                decode_py_value(&encoded, &session, &module_name)
+            }
+            Builtin::PythonRun => {
+                reject_kwargs("पायथन_चलाओ", &kwargs)?;
+                require_python_exec_consent("पायथन_चलाओ")?;
+                // py_bridge पायथन_चलाओ(*args): code = args[0] (IndexError on
+                // empty), optional globals dict as args[1].
+                let code_value = args.first().ok_or_else(|| {
+                    VmError::PythonBridge("tuple index out of range".to_string())
+                })?;
+                let Value::Str(code) = code_value else {
+                    return Err(VmError::PythonBridge(
+                        "Error executing Python code: exec() arg 1 must be a string, bytes or code object"
+                            .to_string(),
+                    ));
+                };
+                let globals_id = match args.get(1) {
+                    None | Some(Value::Null) => None,
+                    Some(Value::PyObject(handle)) => Some(handle.id),
+                    Some(other) => {
+                        return Err(VmError::PythonBridge(format!(
+                            "Error executing Python code: globals must be a dict, not {}",
+                            py_type_name(other)
+                        )));
+                    }
+                };
+                let session = self.ensure_py_session()?;
+                let response = match session.borrow_mut().request(serde_json::json!({
+                    "op": "exec",
+                    "code": code,
+                    "globals": globals_id,
+                })) {
+                    Ok(response) => response,
+                    Err(error) => {
+                        return Err(VmError::ImportBridgeFailed(format!(
+                            "python bridge session failed: {error}"
+                        )));
+                    }
+                };
+                if response.get("ok").and_then(serde_json::Value::as_bool) != Some(true) {
+                    let message = response
+                        .get("error")
+                        .and_then(serde_json::Value::as_str)
+                        .unwrap_or("unknown python bridge error")
+                        .to_string();
+                    return Err(VmError::PythonBridge(message));
+                }
+                let encoded = response
+                    .get("value")
+                    .cloned()
+                    .ok_or_else(|| {
+                        VmError::ImportBridgeFailed("exec response missing value".into())
+                    })?;
+                // py_bridge returns PythonObjectWrapper(globals_dict, "exec").
+                decode_py_value(&encoded, &session, "exec")
+            }
+            Builtin::PythonEval => {
+                reject_kwargs("पायथन_मूल्यांकन", &kwargs)?;
+                require_python_exec_consent("पायथन_मूल्यांकन")?;
+                // py_bridge पायथन_मूल्यांकन(*args) reads args[-1]; eval runs
+                // in the bridge module's own globals (not exec's), matching
+                // the reference VM.
+                let expression_value = args.last().ok_or_else(|| {
+                    VmError::PythonBridge("tuple index out of range".to_string())
+                })?;
+                let Value::Str(expression) = expression_value else {
+                    return Err(VmError::PythonBridge(format!(
+                        "Error evaluating '{}': eval() arg 1 must be a string, bytes or code object",
+                        expression_value.stringify()
+                    )));
+                };
+                let session = self.ensure_py_session()?;
+                let response = match session.borrow_mut().request(serde_json::json!({
+                    "op": "eval",
+                    "expr": expression,
+                })) {
+                    Ok(response) => response,
+                    Err(error) => {
+                        return Err(VmError::ImportBridgeFailed(format!(
+                            "python bridge session failed: {error}"
+                        )));
+                    }
+                };
+                if response.get("ok").and_then(serde_json::Value::as_bool) != Some(true) {
+                    let message = response
+                        .get("error")
+                        .and_then(serde_json::Value::as_str)
+                        .unwrap_or("unknown python bridge error")
+                        .to_string();
+                    return Err(VmError::PythonBridge(message));
+                }
+                let encoded = response
+                    .get("value")
+                    .cloned()
+                    .ok_or_else(|| {
+                        VmError::ImportBridgeFailed("eval response missing value".into())
+                    })?;
+                // convert_to_vak names wrappers from a bare eval "python".
+                decode_py_value(&encoded, &session, "python")
+            }
             Builtin::Platform => {
                 reject_kwargs("मंच", &kwargs)?;
                 // Python platform.system(): Linux / Darwin / Windows / ....
@@ -5512,6 +6261,24 @@ fn reject_kwargs(name: &str, kwargs: &BTreeMap<String, Value>) -> Result<(), VmE
     }
 }
 
+/// Python type name of a native value (used in bridge TypeError strings —
+/// the reference VM passes raw values across, so Python's own type names
+/// appear in the resulting error messages).
+fn py_type_name(value: &Value) -> &'static str {
+    match value {
+        Value::Null => "NoneType",
+        Value::Bool(_) => "bool",
+        Value::Int(_) => "int",
+        Value::Float(_) => "float",
+        Value::Str(_) => "str",
+        Value::List(_) => "list",
+        Value::Tuple(_) => "tuple",
+        Value::Dict(_) => "dict",
+        Value::Set(_) => "set",
+        _ => "object",
+    }
+}
+
 /// Python `_lookup_imported_module_attr`: scan the frame's locals (last
 /// assigned first) for module objects and read the named attribute from them.
 /// Bare imported names (`आयात गणित` + `निरपेक्ष(...)`) resolve through this
@@ -5700,6 +6467,7 @@ fn python_command_candidates() -> Vec<(String, Vec<String>)> {
         }
     }
     candidates.push(("python".to_string(), Vec::new()));
+    candidates.push(("python3".to_string(), Vec::new()));
     candidates.push(("py".to_string(), vec!["-3".to_string()]));
     candidates
 }
@@ -5743,6 +6511,9 @@ fn adopt_module_value(
 
 fn get_attr(object: Value, attr_name: &str) -> Result<Value, VmError> {
     match object {
+        // py_bridge wrappers resolve attributes through the bridge session
+        // (PythonObjectWrapper.__getattr__ semantics).
+        Value::PyObject(handle) => handle.get_attr(attr_name),
         Value::Instance(instance) => {
             let instance_ref = instance.borrow();
             if let Some(value) = instance_ref.attrs.get(attr_name) {
@@ -5792,6 +6563,10 @@ fn set_attr(object: &Value, attr_name: &str, value: Value) -> Result<(), VmError
             instance.borrow_mut().attrs.insert(attr_name.to_string(), value);
             Ok(())
         }
+        // setattr on a py_bridge wrapper mutates the wrapper object itself
+        // (its real __dict__), silently succeeding while the wrapped Python
+        // object stays untouched — exactly what the reference VM does.
+        Value::PyObject(_) => Ok(()),
         other => Err(VmError::AttributeNotFound {
             target: other.type_name().to_string(),
             attribute: attr_name.to_string(),
@@ -6294,5 +7069,141 @@ mod tests {
         // Python `print([1, True, "vak"])` renders string elements quoted:
         // "[1, True, 'vak']".
         assert_eq!(list.to_string(), "[1, True, 'vak']");
+    }
+
+    // ── पायथन_* bridge value protocol ──────────────────────────────────────
+
+    use std::cell::RefCell;
+    use super::{decode_py_value, encode_py_arg, py_type_name, Builtin};
+
+    fn idle_py_session() -> Rc<RefCell<super::PySession>> {
+        // A session with no child process: scalar encode/decode never
+        // touches the transport, so this is safe for protocol tests.
+        Rc::new(RefCell::new(super::PySession {
+            child: None,
+            stdin: None,
+            stdout: None,
+        }))
+    }
+
+    #[test]
+    fn pybridge_encode_matches_convert_to_python() {
+        use serde_json::json;
+        assert_eq!(encode_py_arg(&Value::Null).unwrap(), json!({"t": "none"}));
+        assert_eq!(encode_py_arg(&Value::Int(5)).unwrap(), json!({"t": "int", "v": 5}));
+        assert_eq!(
+            encode_py_arg(&Value::Str("हि".into())).unwrap(),
+            json!({"t": "str", "v": "हि"})
+        );
+        // JSON cannot carry non-finite floats; they ship as tagged strings.
+        assert_eq!(
+            encode_py_arg(&Value::Float(f64::NAN)).unwrap(),
+            json!({"t": "float_str", "v": "NaN"})
+        );
+        // Vak tuples stay tuples on the Python side.
+        assert_eq!(
+            encode_py_arg(&Value::Tuple(vec![Value::Int(1), Value::Bool(true)])).unwrap(),
+            json!({"t": "tuple", "v": [{"t": "int", "v": 1}, {"t": "bool", "v": true}]})
+        );
+        // Dict pairs keep insertion order (the driver rebuilds a dict).
+        let dict = Value::Dict(Rc::new(RefCell::new(vec![
+            (Value::Str("b".into()), Value::Int(1)),
+            (Value::Str("a".into()), Value::Int(2)),
+        ])));
+        assert_eq!(
+            encode_py_arg(&dict).unwrap(),
+            json!({"t": "dict", "v": [[{"t": "str", "v": "b"}, {"t": "int", "v": 1}],
+                [{"t": "str", "v": "a"}, {"t": "int", "v": 2}]]})
+        );
+        // Values with no Python-side representation become "unsupported"
+        // (the reference VM passes them through raw).
+        let encoded = encode_py_arg(&Value::Builtin(Builtin::VakStr)).unwrap();
+        assert_eq!(encoded["t"], "unsupported");
+    }
+
+    #[test]
+    fn pybridge_decode_matches_convert_to_vak() {
+        use serde_json::json;
+        let session = idle_py_session();
+        assert!(matches!(
+            decode_py_value(&json!({"t": "none"}), &session, "math").unwrap(),
+            Value::Null
+        ));
+        assert!(matches!(
+            decode_py_value(&json!({"t": "int", "v": 42}), &session, "math").unwrap(),
+            Value::Int(42)
+        ));
+        assert!(matches!(
+            decode_py_value(&json!({"t": "float_str", "v": "inf"}), &session, "math")
+                .unwrap(),
+            Value::Float(value) if value == f64::INFINITY
+        ));
+        // int payload beyond i64 → explicit bridge error (native ints are
+        // 64-bit; the reference VM keeps Python bigints).
+        let huge = json!({"t": "int", "v": 9_223_372_036_854_775_808_u64});
+        assert!(decode_py_value(&huge, &session, "math").is_err());
+        // list/tuple decode recursively.
+        let list = decode_py_value(
+            &json!({"t": "list", "v": [{"t": "int", "v": 1}, {"t": "str", "v": "अ"}]}),
+            &session,
+            "math",
+        )
+        .unwrap();
+        let Value::List(items) = list else {
+            panic!("expected list");
+        };
+        assert_eq!(items.borrow().len(), 2);
+        // obj → handle: callables are WrappedCallable-like with func names,
+        // types are PythonClassWrapper-like, the rest PythonObjectWrapper-like.
+        let function = decode_py_value(
+            &json!({"t": "obj", "id": 7, "type": "builtin_function_or_method",
+                "is_type": false, "callable": true, "name": "sqrt"}),
+            &session,
+            "math",
+        )
+        .unwrap();
+        let Value::PyObject(handle) = function else {
+            panic!("expected PyObject");
+        };
+        assert_eq!(handle.id, 7);
+        assert_eq!(handle.kind, super::PyWrapperKind::Callable);
+        assert_eq!(handle.module_name, "math");
+        assert_eq!(handle.func_name.as_deref(), Some("sqrt"));
+        assert_eq!(handle.py_repr(), "PythonFunction(math.sqrt)");
+        let class = decode_py_value(
+            &json!({"t": "obj", "id": 8, "type": "type", "is_type": true, "callable": true}),
+            &session,
+            "python",
+        )
+        .unwrap();
+        let Value::PyObject(class_handle) = class else {
+            panic!("expected PyObject");
+        };
+        assert_eq!(class_handle.kind, super::PyWrapperKind::Class);
+        assert_eq!(class_handle.py_repr(), "<PythonClassWrapper python.type>");
+        let plain = decode_py_value(
+            &json!({"t": "obj", "id": 9, "type": "module", "is_type": false, "callable": false}),
+            &session,
+            "math",
+        )
+        .unwrap();
+        let Value::PyObject(plain_handle) = plain else {
+            panic!("expected PyObject");
+        };
+        assert_eq!(plain_handle.kind, super::PyWrapperKind::Object);
+        assert_eq!(plain_handle.py_repr(), "PythonObject(math.module)");
+    }
+
+    #[test]
+    fn pybridge_py_type_name_matches_python() {
+        assert_eq!(py_type_name(&Value::Null), "NoneType");
+        assert_eq!(py_type_name(&Value::Bool(true)), "bool");
+        assert_eq!(py_type_name(&Value::Int(1)), "int");
+        assert_eq!(py_type_name(&Value::List(Rc::new(RefCell::new(Vec::new())))), "list");
+        assert_eq!(py_type_name(&Value::Tuple(Vec::new())), "tuple");
+        assert_eq!(
+            py_type_name(&Value::Dict(Rc::new(RefCell::new(Vec::new())))),
+            "dict"
+        );
     }
 }
