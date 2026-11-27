@@ -7,7 +7,11 @@ in Vak and compiles itself (fixed point). Maintainer: Tamal Mitra._
 - [x] Full audit; 488 tests green; verified determinism harness works.
 - [x] Verified correctness bugs fixed (JIT CONTAINS), dead VM code removed.
 - [x] vpm hardening pass 1 (name validation, timeouts, HTTPS warning).
-- [x] CI enabled + hardened; docs gaps filled; project memory established.
+- [x] CI hardened (permissions/concurrency/skip logic); **enablement pending**
+      — forks ship with Actions disabled and the maintainer's token lacks
+      Administration scope, so the one-click enable must be done in the UI:
+      https://github.com/math-logic-test/VakyaLang/actions
+- [x] Docs gaps filled; project memory established; v2.17.1 tagged.
 
 ## Stage 1 — JSON-ABI-only serialization (NEXT)
 Replace pickle as the primary `.vakc` format (pickle = arbitrary-code-

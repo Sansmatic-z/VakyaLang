@@ -50,19 +50,25 @@ project memory for continuity, push after every task, road to full bootstrap.
     overview, inventory, roadmap (6 bootstrap stages with acceptance
     criteria), decisions, and this log.
 
-**Verification:** full unittest suite re-run green (488 tests); targeted new
-tests (5) green individually; `vm.py` AST-parse + VakVM instantiation OK.
+**Verification:** full unittest suite re-run green (**493 tests**, was 488 +
+5 new); targeted new tests (5) green individually; master_test.py 100%;
+`vm.py` AST-parse + VakVM instantiation OK.
+
+**Pushed:**
+- `1095f37..5493a50` main — 7 conventional commits: fix(jit), fix(vpm),
+  refactor(vm), chore(artifacts), ci, docs, chore(memory).
+- Tag `v2.17.1` pushed (setuptools_scm will now version builds 2.17.1).
+- Push cooldown ≥25 s respected (2 pushes + tag).
 
 **Not done / open (honest):**
-- Stage 1 (JSON-ABI-only, kills pickle) NOT started — next session.
-- Rust VM parity work not started.
-- vpm checksum verification + constraint resolver not implemented (version
-  pins remain decorative for remote packages).
-- `पायथन_*` builtins still ungated (needs breaking-change consent).
-- HTTP builtins still return error strings instead of raising.
-- CI runs: enabled but unverified until the first push triggers them —
-  check `.github/workflows` status after push.
+- **GitHub Actions is still DISABLED on the fork.** API enable needs
+  Administration scope the token lacks (403 verified). One-click enable by
+  maintainer: https://github.com/math-logic-test/VakyaLang/actions →
+  "Enable workflows on this fork". Workflows are pushed and will run on the
+  next push after enablement.
+
+- CI runs: blocked on maintainer one-click Actions enablement (see above).
 - Committed `.pnbook`, `packages/*.tar.gz`, `compiler/compiler.vakc` kept
   intentionally (see DECISIONS).
-
-**Next agent: start at ROADMAP Stage 1.**
+- **Next agent: start at ROADMAP Stage 1 (JSON-ABI-only serialization).**
+  Read ROADMAP acceptance criteria first; keep the 493-test suite green.
