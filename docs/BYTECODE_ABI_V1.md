@@ -74,9 +74,30 @@ Callable references are encoded by symbolic name:
 
 The runtime reconstructs closure state dynamically at execution time.
 
+## On-disk Containers
+
+Since 2.17.2 the canonical `.vakc` container **is** this ABI JSON document
+(UTF-8, `indent=2`, sorted keys). `Bytecode.to_bytes()` writes it and
+`Bytecode.from_bytes()` auto-detects it (a leading `{` after an optional
+BOM). Consequences:
+
+- loading a `.vakc` cannot execute code — JSON parsing has no code paths;
+- the nested `functions` map ships inside the container, so a compiled file
+  runs with no source and no sidecar;
+- the legacy pickle container (used before 2.17.2) is still read for one
+  release, with a `DeprecationWarning`; recompile to migrate.
+
+The `.vakc.meta.json` sidecar continues to be written for compatibility; it
+is byte-identical to the `.vakc` payload and will be dropped in the next
+release.
+
 ## Why This Exists
 
-The previous `Bytecode.to_bytes()` format used Python `pickle` and did not serialize nested functions. That is fine for local Python-only experiments and unusable for a native runtime.
+The pre-2.17.2 `Bytecode.to_bytes()` format used Python `pickle`, did not
+serialize nested functions, and — because `pickle.loads` can run arbitrary
+constructors — made every `.vakc` file a potential code-execution vector.
+That is fine for local Python-only experiments and unusable for a native
+runtime.
 
 ABI v1 fixes that by being:
 

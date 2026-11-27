@@ -162,31 +162,42 @@ class Bytecode:
         return self.var_names
         
     def to_bytes(self) -> bytes:
-        """Serialize to bytes."""
-        # Simple serialization format
-        import pickle
-        return pickle.dumps({
-            'name': self.name,
-            'code': bytes(self.code),
-            'constants': self.constants,
-            'var_names': self.var_names,
-            'param_names': self.param_names,
-            'defaults': self.defaults,
-            'varargs_name': self.varargs_name,
-            'num_params': self.num_params,
-            'global_names': self.global_names,
-            'nonlocal_names': self.nonlocal_names,
-            'local_names': self.local_names,
-            'closure_names': self.closure_names,
-            'type_hints': self.type_hints,
-            'source_path': self.source_path,
-        })
+        """Serialize to bytes as a JSON-ABI container (UTF-8).
+
+        Since 2.17.2 the canonical on-disk ``.vakc`` container is the JSON
+        bytecode ABI (same payload as the ``.meta.json`` sidecar). The old
+        pickle container is no longer written; it stays readable through
+        ``from_bytes`` for one release so existing artifacts can be migrated
+        by recompiling with ``vak.py --compile``. Unlike pickle, this format
+        is safe to parse (no code execution on load) and carries the nested
+        ``functions`` map, so a compiled file is standalone-complete.
+        """
+        return self.to_abi_json(indent=2).encode("utf-8")
         
     @classmethod
     def from_bytes(cls, data: bytes) -> 'Bytecode':
-        """Deserialize from bytes."""
+        """Deserialize from bytes, auto-detecting the container format.
+
+        JSON-ABI containers (canonical since 2.17.2) are parsed safely.
+        Legacy pickle containers are accepted for one release for
+        compatibility; recompile the originating ``.vak`` source to migrate.
+        """
+        payload = data[3:] if data.startswith(b"\xef\xbb\xbf") else data
+        if payload.lstrip().startswith(b"{"):
+            return cls.from_abi_json(payload.decode("utf-8"))
+
+        # Legacy pickle container (write path removed in 2.17.2).
         import pickle
-        obj = pickle.loads(data)
+        import warnings
+
+        warnings.warn(
+            "This .vakc artifact uses the deprecated pickle container; "
+            "recompile the source with `vak.py --compile` to migrate to "
+            "the JSON-ABI container.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        obj = pickle.loads(payload)
         bc = cls(obj['name'])
         bc.code = list(obj['code'])
         bc.constants = obj['constants']
