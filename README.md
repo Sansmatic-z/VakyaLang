@@ -1,6 +1,12 @@
 ![3XZXa](https://github.com/user-attachments/assets/180ff2ab-d2c0-4f84-bf64-068c80e1fc77)
 # VakyaLang and Sansmatic
 
+> **Maintained fork:** this repository is a fork of
+> [Sansmatic-z/VakyaLang](https://github.com/Sansmatic-z/VakyaLang),
+> maintained by **Tamal Mitra**. Original language design and implementation
+> credit belongs to Raj Mitra (Visionary RM). Engineering continuity, agent
+> memory, and the bootstrap roadmap live in [`project-memory/`](project-memory/).
+
 VakyaLang is a Sanskrit/Devanagari programming language with a real parser,
 compiler, bytecode VM, stdlib, repair engine, Codex translation system, TUI,
 and proof subsystem. Sansmatic is the proof engine that powers theorem-style
@@ -394,9 +400,10 @@ Run `python vpm.py init` to create a manifest.
 
 ## 📚 Related Documentation
 
-- [VakyaLang Language Reference](../docs/language-reference.md)
-- [VakyaLang VM Architecture](../runtime/docs/vm.md)
-- [Creating VakyaLang Packages](../docs/packages.md)
+- [VakyaLang Language Reference](docs/language-reference.md)
+- [VM Architecture & Rust runtime](native/vakvm-rs/README.md)
+- [Creating VakyaLang Packages](docs/packages.md)
+- [Bytecode ABI v1](docs/BYTECODE_ABI_V1.md)
 
 ---
 
