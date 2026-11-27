@@ -328,3 +328,83 @@ designed (persistent JSON-lines session, object ids) — 2 corpus files
 (random/timestamps), so byte-parity is impossible for them even Python-vs-
 Python. Coroutines (MAKE_COROUTINE/AWAIT), threads (needs Arc refactor),
 HTTPS (needs TLS) — same classification.
+
+---
+
+## [2026-11-27 18:05 IST] — Session 6: Stage 2 leftovers complete — coroutines/threads pushed, पायथन_* bridge landed (AI agent, Z.ai)
+
+**Context:** Continued from Session 5's "honest leftovers" list under the
+maintainer's full-permission "improve and upgrade, fix any issue" directive.
+Session 5's unpushed coroutine/threads commit (`cc75570`) was found in the
+working tree together with a half-wired पायथन_* bridge (PySession existed;
+`py_str`, builtin dispatch, get_attr/call_value wiring, error enum variant,
+Vm field, driver contract and tests were all missing — the tree did not
+compile).
+
+**What was done:**
+
+1. **Pushed `cc75570`** (coroutines + cooperative threads, from the prior
+   session) together with this session's work — remote verified
+   `faccb03..bdc32e3` via `git ls-remote` AND the GitHub commits API.
+2. **पायथन_* bridge completed end-to-end (real, no stubs):**
+   - `PySession`: persistent child Python interpreter
+     (`native/vakvm-rs/pybridge_driver.py`, JSON lines over stdio), spawned
+     lazily on the first bridge call, strictly synchronous one-request/one-
+     response protocol (wire `id` = OBJECT id — the request counter was
+     removed after it was found clobbering object ids), BufReader'd stdout,
+     child killed+waited on drop, interpreter candidates VAK_PYTHON/python/
+     python3/py -3.
+   - `PyObjectHandle` with a wrapper-kind model mirroring py_bridge's three
+     wrapper classes: Object (`PythonObjectWrapper`), Callable
+     (`WrappedCallable`), Class (`PythonClassWrapper`). getattr with per-kind
+     private-name rules, call with convert_to_python/convert_to_vak value
+     mirrors (tuples stay tuples, dicts ordered, floats via float_str tags
+     for NaN/Inf, >64-bit ints rejected honestly), module-name propagation
+     (import → requested name; attrs → parent name; call/eval results →
+     "python"; class instances → class wrapper's name), str = str(obj) via
+     the driver, repr composed VM-side (PythonObject/PythonFunction forms).
+   - Builtins पायथन_आयात/चलाओ/मूल्यांकन in `call_builtin` with the
+     VAK_ALLOW_PYTHON_EXEC consent gate on the VM side; every error string
+     matches py_bridge byte-for-byte (verified against CPython), including
+     the AttributeError-swallowing rule of the reference VM's ATTR_GET
+     opcode ("Object has no attribute '<name>'").
+   - CALL_METHOD on wrappers mirrors the generic hasattr/getattr branch
+     (bridge errors propagate raw; swallowed AttributeErrors become
+     "Object <wrapper> has no method …").
+3. **CALL parity bug fixed at the root (found by the new bridge tests):**
+   the Python VM's CALL opcode wraps every exception escaping a
+   Python-callable callee as `Error calling builtin: …`; the native VM did
+   not wrap at all, so caught builtin errors differed between VMs (this was
+   a pre-existing corpus-invisible divergence, not bridge-specific). Native
+   VM now wraps Builtin + PyObject call errors (`VmError::BuiltinCallFailed`)
+   while Vak function frames/classes/bound methods stay unwrapped, exactly
+   like Python's branches; GreenThreadPark scheduler flow passes untouched.
+4. **Tests:** 3 new Rust protocol units (encode/convert_to_python mirror,
+   decode/convert_to_vak mirror incl. wrapper kinds and repr forms, python
+   type names) + 4 new Python parity units (math/json values incl. module
+   str, error paths incl. import/attr/private/not-callable, consent gate
+   without env, consented exec/eval incl. `dict_keys` ordering with
+   `__builtins__`). Env-controlled via `unittest.mock.patch.dict` so gate
+   tests are order-independent.
+5. **Docs:** `docs/compiler-dialect.md` — coroutines/threads/python-bridge
+   moved out of "outside the dialect" into a new "Bridge and scheduler
+   subsystems" section with the documented divergences; corpus exclusion
+   list narrowed (4 codex/rupantar files + 2 non-deterministic files).
+   CHANGELOG 2.17.3 entry.
+
+**Verification (all green before push):** parity suite 19/19 (incl. the
+27-file dialect+subsystem corpus), cargo test 22/22, `python master_test.py`
+5/5 suites ("100% PRODUCTION READY"), `python runtime/run_tests.py` all
+passed, JIT suite 10/10. Test artifact `runtime/kaarya_soochi.txt` restored
+before commit. Commit `bdc32e3` pushed and double-verified.
+
+**Honest leftovers (next pass):**
+- कोडेक्स/रूपान्तर (4 corpus files) still need the Rust-side Vak front-end
+  (lexer/parser/compiler, Stage-3 scale).
+- 2 corpus files (py_bridge_udaharan, kootlekh_udaharan) are
+  non-deterministic in the Python VM itself — byte-parity impossible.
+- https:// in जाल_* still needs TLS (no-deps policy = true hard blocker).
+- Bridge divergences documented in docs/compiler-dialect.md: >64-bit ints,
+  wrapper str/repr addresses, wrapper-attr caching, unsupported-value
+  pass-through as empty tuples.
+- Stage 3 (compiler.vak emitter growth) → Stage 4 per ROADMAP.md.
