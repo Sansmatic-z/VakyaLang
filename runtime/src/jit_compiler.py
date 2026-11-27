@@ -608,7 +608,7 @@ class JITCompiler:
         if op_value == OpCode.GTE.value:
             return ["b = stack.pop()", "a = stack.pop()", "stack.append(a >= b)", f"pc = {next_pc}", "continue"]
         if op_value == OpCode.CONTAINS.value:
-            return ["b = stack.pop()", "a = stack.pop()", "stack.append(b in a)", f"pc = {next_pc}", "continue"]
+            return ["b = stack.pop()", "a = stack.pop()", "stack.append(a in b)", f"pc = {next_pc}", "continue"]
         if op_value == OpCode.AND.value:
             return ["b = stack.pop()", "a = stack.pop()", "stack.append(a and b)", f"pc = {next_pc}", "continue"]
         if op_value == OpCode.OR.value:
