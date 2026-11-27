@@ -67,14 +67,17 @@ The native VM executes everything the self-hosted compiler needs.
       (python-reference-runtime workflow); harness builds the host
       toolchain, skips gracefully without cargo; differential corpus
       runner kept in the workspace (`scripts/parity_check.py`).
-- **Acceptance:** every dialect-only corpus program runs byte-identically
-  on Python VM and Rust VM: 13/33 corpus files PASS fully
-  (`master_test.vak`, `vyapak.vak` incl. closures/recursion/inheritance,
-  `tasks.vak`, `webgen.vak`, ...); the other 20 corpus files use
-  documented out-of-dialect subsystems (graphics, python bridge,
-  sansmatic, codex, dharma, async, tagged unions) and are excluded until
-  those subsystems are ported. Full compiler.vak parity additionally
-  needs the Python-bridge driver split (Stage 3+).
+- **Acceptance:** 27/33 corpus programs run byte-identically on Python VM
+  and Rust VM (2026-11-27, session 5 completion pass): the whole pure
+  dialect + the ported subsystems — graphics `_chitra_*` (incl. PNG with a
+  hand-rolled inflate), sansmatic proof engine, AtmaLipi, dharma/nyaya/
+  karaka/padartha, tagged unions + `__match_pattern__`, result tuples, the
+  pure-Vak event loop, macros, HTTP (`http://`), regex subset, JSON, the
+  `_math_*` family. The 6 excluded files need the codex/rupantar subsystems
+  (which require a Rust-side Vak front-end for output validation — Stage-3
+  scale) or are non-deterministic in the Python VM itself (py_bridge,
+  kootlekh use random/timestamps; byte-parity impossible even Python-vs-
+  Python). See AGENT_LOG session 5 for the complete list.
 - Known native limitation: i64 ints (no bigint); overflow raises instead
   of silently wrapping. Documented in `docs/compiler-dialect.md`.
 

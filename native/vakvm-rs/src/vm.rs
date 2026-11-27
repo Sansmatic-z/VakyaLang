@@ -311,6 +311,114 @@ pub enum Builtin {
     WriteFile,
     RemovePath,
     ListDir,
+    // Chitrakala graphics (`branches/chitrakala/runtime.py`):
+    ChitraCanvas,
+    ChitraFill,
+    ChitraPoint,
+    ChitraLine,
+    ChitraCircle,
+    ChitraRect,
+    ChitraPolygon,
+    ChitraText,
+    ChitraSave,
+    ChitraLoad,
+    ChitraColor,
+    ChitraColors,
+    ChitraWidth,
+    ChitraHeight,
+    ChitraPixelGet,
+    ChitraPixelSet,
+    ChitraClear,
+    ChitraTextCentered,
+    ChitraGradient,
+    ChitraRotate,
+    ChitraMandala,
+    ChitraKaleidoscope,
+    // Extra math helpers (`_math_*` in the Python VM's builtin table):
+    MathCos,
+    MathSin,
+    MathTan,
+    MathFloor,
+    MathCeil,
+    MathDegrees,
+    MathRadians,
+    // Result tuples (सिद्ध/असिद्ध/फल_*).
+    ResultOk,
+    ResultErr,
+    ResultIsOk,
+    ResultIsErr,
+    ResultUnwrap,
+    ResultError,
+    // Time, platform, environment, process.
+    Time,
+    Sleep,
+    Platform,
+    GetCwd,
+    GetEnv,
+    SetEnv,
+    SystemCommand,
+    // Iteration helpers.
+    Enumerate,
+    Zip,
+    Map,
+    Filter,
+    // JSON.
+    JsonEncode,
+    JsonDecode,
+    // Pattern matching (प्रत्यभिज्ञा) and term machinery.
+    MatchPattern,
+    // AtmaLipi (आत्मलिपि).
+    AtmaWrap,
+    AtmaReadBhav,
+    AtmaReadAvastha,
+    AtmaAllBhav,
+    AtmaAllAvastha,
+    AtmaHistory,
+    AtmaIs,
+    AtmaBhav,
+    AtmaAvastha,
+    AtmaRoot,
+    // गूढार्थ semantic guards.
+    DharmaCreate,
+    DharmaCheck,
+    DharmaValid,
+    KarakaSignature,
+    KarakaCheck,
+    NyayaReport,
+    NyayaValid,
+    PadarthaClassify,
+    // सान्समैटिक proof engine.
+    SansmaticDefine,
+    SansmaticAssert,
+    SansmaticRule,
+    SansmaticEvaluate,
+    SansmaticIsProvable,
+    SansmaticBackwardChain,
+    ProofLog,
+    ProofSummary,
+    ProofSummaryText,
+    ProofSnapshot,
+    ProofRestore,
+    ProofReset,
+    TheoremList,
+    TheoremDetails,
+    TheoremRegister,
+    TheoremRegisterRule,
+    ProofTrace,
+    ProofTraceText,
+    ProofTree,
+    ProofTreeText,
+    ProofExplain,
+    ProofExplainText,
+    // HTTP client family (Python urllib-backed in the reference VM).
+    HttpGet,
+    HttpPost,
+    HttpPut,
+    HttpDelete,
+    HttpDownload,
+    // Regex family (Python `re` in the reference VM).
+    RegexMatch,
+    RegexReplace,
     Unsupported(String),
 }
 
@@ -356,6 +464,102 @@ impl Builtin {
             "लेखन" => Self::WriteFile,
             "मिटाओ" => Self::RemovePath,
             "सूची_निर्देशिका" => Self::ListDir,
+            "_chitra_canvas" => Self::ChitraCanvas,
+            "_chitra_fill" => Self::ChitraFill,
+            "_chitra_point" => Self::ChitraPoint,
+            "_chitra_line" => Self::ChitraLine,
+            "_chitra_circle" => Self::ChitraCircle,
+            "_chitra_rect" => Self::ChitraRect,
+            "_chitra_polygon" => Self::ChitraPolygon,
+            "_chitra_text" => Self::ChitraText,
+            "_chitra_save" => Self::ChitraSave,
+            "_chitra_load" => Self::ChitraLoad,
+            "_chitra_color" => Self::ChitraColor,
+            "_chitra_colors" => Self::ChitraColors,
+            "_chitra_width" => Self::ChitraWidth,
+            "_chitra_height" => Self::ChitraHeight,
+            "_chitra_pixel_get" => Self::ChitraPixelGet,
+            "_chitra_pixel_set" => Self::ChitraPixelSet,
+            "_chitra_clear" => Self::ChitraClear,
+            "_chitra_text_centered" => Self::ChitraTextCentered,
+            "_chitra_gradient" => Self::ChitraGradient,
+            "_chitra_rotate" => Self::ChitraRotate,
+            "_chitra_mandala" => Self::ChitraMandala,
+            "_chitra_kaleidoscope" => Self::ChitraKaleidoscope,
+            "_math_cos" => Self::MathCos,
+            "_math_sin" => Self::MathSin,
+            "_math_tan" => Self::MathTan,
+            "_math_floor" => Self::MathFloor,
+            "_math_ceil" => Self::MathCeil,
+            "_math_degrees" => Self::MathDegrees,
+            "_math_radians" => Self::MathRadians,
+            "सिद्ध" => Self::ResultOk,
+            "असिद्ध" => Self::ResultErr,
+            "फल_सफल_है" => Self::ResultIsOk,
+            "फल_विफल_है" => Self::ResultIsErr,
+            "फल_खोलो" => Self::ResultUnwrap,
+            "फल_त्रुटि" => Self::ResultError,
+            "समय" => Self::Time,
+            "निद्रा" => Self::Sleep,
+            "मंच" => Self::Platform,
+            "कार्य_निर्देशिका" => Self::GetCwd,
+            "परिवेश_प्राप्त" => Self::GetEnv,
+            "परिवेश_सेट" => Self::SetEnv,
+            "प्रणाली_कमांड" => Self::SystemCommand,
+            "enumerate" => Self::Enumerate,
+            "zip" => Self::Zip,
+            "map" => Self::Map,
+            "filter" => Self::Filter,
+            "जेसन_लिखो" => Self::JsonEncode,
+            "जेसन_पढ़ो" => Self::JsonDecode,
+            "__match_pattern__" => Self::MatchPattern,
+            "आत्म_मूल्य" => Self::AtmaWrap,
+            "भाव_पढ़ो" => Self::AtmaReadBhav,
+            "अवस्था_पढ़ो" => Self::AtmaReadAvastha,
+            "सभी_भाव" => Self::AtmaAllBhav,
+            "सभी_अवस्था" => Self::AtmaAllAvastha,
+            "आत्म_इतिहास" => Self::AtmaHistory,
+            "आत्म_है" => Self::AtmaIs,
+            "आत्म_भाव" => Self::AtmaBhav,
+            "आत्म_अवस्था" => Self::AtmaAvastha,
+            "आत्म_मूल" => Self::AtmaRoot,
+            "धर्म_निर्माण" => Self::DharmaCreate,
+            "धर्म_जाँच" => Self::DharmaCheck,
+            "धर्म_मान्य_है" => Self::DharmaValid,
+            "कारक_हस्ताक्षर" => Self::KarakaSignature,
+            "कारक_जाँच" => Self::KarakaCheck,
+            "न्याय_सिद्धि_रिपोर्ट" => Self::NyayaReport,
+            "न्याय_सिद्धि_मान्य_है" => Self::NyayaValid,
+            "पदार्थ_वर्गीकरण" => Self::PadarthaClassify,
+            "परिभाषय" => Self::SansmaticDefine,
+            "दावा" => Self::SansmaticAssert,
+            "नियम" => Self::SansmaticRule,
+            "मूल्यांकन" => Self::SansmaticEvaluate,
+            "सिद्ध_है" => Self::SansmaticIsProvable,
+            "पश्च_सिद्ध_है" => Self::SansmaticBackwardChain,
+            "प्रमाण_लॉग" => Self::ProofLog,
+            "प्रमाण_सारांश" => Self::ProofSummary,
+            "प्रमाण_सारांश_पाठ" => Self::ProofSummaryText,
+            "प्रमाण_स्नैपशॉट" => Self::ProofSnapshot,
+            "प्रमाण_पुनर्स्थापय" => Self::ProofRestore,
+            "प्रमाण_रीसेट" => Self::ProofReset,
+            "प्रमेय_सूची" => Self::TheoremList,
+            "प्रमेय_विवरण" => Self::TheoremDetails,
+            "प्रमेय_तथ्य" => Self::TheoremRegister,
+            "प्रमेय_नियम" => Self::TheoremRegisterRule,
+            "प्रमाण_अनुक्रम" => Self::ProofTrace,
+            "प्रमाण_अनुक्रम_पाठ" => Self::ProofTraceText,
+            "प्रमाण_वृक्ष" => Self::ProofTree,
+            "प्रमाण_वृक्ष_पाठ" => Self::ProofTreeText,
+            "प्रमाण_व्याख्या" => Self::ProofExplain,
+            "प्रमाण_व्याख्या_पाठ" => Self::ProofExplainText,
+            "जाल_लाओ" => Self::HttpGet,
+            "जाल_भेजो" => Self::HttpPost,
+            "जाल_पुट" => Self::HttpPut,
+            "जाल_हटाओ" => Self::HttpDelete,
+            "जाल_डाउनलोड" => Self::HttpDownload,
+            "रेगेक्स_खोज" => Self::RegexMatch,
+            "रेगेक्स_बदलो" => Self::RegexReplace,
             other if BUILTIN_NAMES.contains(&other) => Self::Unsupported(other.to_string()),
             _ => return None,
         };
@@ -418,6 +622,12 @@ pub enum Value {
     },
     Builtin(Builtin),
     Iterator(Rc<RefCell<IterState>>),
+    /// Chitrakala canvas (`branches/chitrakala` / `runtime/src/bridge/chitrakala`).
+    Canvas(crate::chitrakala::CanvasHandle),
+    /// Chitrakala color value (returned by `_chitra_color` / `_chitra_pixel_get`).
+    Color(crate::chitrakala::ChitraColor),
+    /// AtmaLipi consciousness metadata value (आत्मलिपि `AtmaValue`).
+    Atma(crate::atmalipi::AtmaHandle),
 }
 
 impl Value {
@@ -473,7 +683,7 @@ impl Value {
         matches!(self, Self::Null)
     }
 
-    fn truthy(&self) -> bool {
+    pub(crate) fn truthy(&self) -> bool {
         match self {
             Self::MissingDefault => true,
             Self::Null => false,
@@ -492,7 +702,10 @@ impl Value {
             | Self::Module(_)
             | Self::BoundMethod { .. }
             | Self::Builtin(_)
-            | Self::Iterator(_) => true,
+            | Self::Iterator(_)
+            | Self::Canvas(_)
+            | Self::Color(_)
+            | Self::Atma(_) => true,
         }
     }
 
@@ -508,6 +721,8 @@ impl Value {
         match self {
             Self::Int(value) => Ok(*value as f64),
             Self::Float(value) => Ok(*value),
+            // Python bools are an int subclass: True + 0.5 == 1.5.
+            Self::Bool(value) => Ok(if *value { 1.0 } else { 0.0 }),
             _ => Err(VmError::TypeMismatch {
                 expected: "numeric",
                 actual: self.numeric_kind(),
@@ -528,7 +743,11 @@ impl Value {
     }
 
     fn add(self, other: Self) -> Result<Self, VmError> {
-        match (self, other) {
+        // Python bools are int subclasses: normalize to 0/1 ints up front so
+        // every mixed bool/int/float pair flows through the standard arms.
+        let left = normalize_bool(&self);
+        let right = normalize_bool(&other);
+        match (left, right) {
             (Self::Int(a), Self::Int(b)) => a
                 .checked_add(b)
                 .map(Self::Int)
@@ -548,7 +767,9 @@ impl Value {
     }
 
     fn sub(self, other: Self) -> Result<Self, VmError> {
-        match (self, other) {
+        let left = normalize_bool(&self);
+        let right = normalize_bool(&other);
+        match (left, right) {
             (Self::Int(a), Self::Int(b)) => a
                 .checked_sub(b)
                 .map(Self::Int)
@@ -558,7 +779,9 @@ impl Value {
     }
 
     fn mul(self, other: Self) -> Result<Self, VmError> {
-        match (self, other) {
+        let left = normalize_bool(&self);
+        let right = normalize_bool(&other);
+        match (left, right) {
             (Self::Int(a), Self::Int(b)) => a
                 .checked_mul(b)
                 .map(Self::Int)
@@ -591,7 +814,10 @@ impl Value {
     }
 
     fn idiv(self, other: Self) -> Result<Self, VmError> {
-        match (self, other) {
+        // Python bools floor-divide as 0/1 ints (True // 1 == 1, an int).
+        let left = normalize_bool(&self);
+        let right = normalize_bool(&other);
+        match (left, right) {
             (Self::Int(a), Self::Int(b)) => {
                 if b == 0 {
                     return Err(VmError::DivisionByZero);
@@ -616,7 +842,10 @@ impl Value {
     }
 
     fn modulo(self, other: Self) -> Result<Self, VmError> {
-        match (self, other) {
+        // Python bools modulo as 0/1 ints (True % 2 == 1, an int).
+        let left = normalize_bool(&self);
+        let right = normalize_bool(&other);
+        match (left, right) {
             (Self::Int(a), Self::Int(b)) => {
                 if b == 0 {
                     return Err(VmError::DivisionByZero);
@@ -647,7 +876,10 @@ impl Value {
     }
 
     fn pow(self, other: Self) -> Result<Self, VmError> {
-        match (self, other) {
+        // Python bools exponentiate as 0/1 ints (True ** 3 == 1, an int).
+        let left = normalize_bool(&self);
+        let right = normalize_bool(&other);
+        match (left, right) {
             (Self::Int(a), Self::Int(b)) if b >= 0 => {
                 // Python uses arbitrary-precision ints; saturate at i64 bounds
                 // and surface an explicit error instead of panicking.
@@ -663,6 +895,8 @@ impl Value {
         match self {
             Self::Int(value) => Ok(Self::Int(-value)),
             Self::Float(value) => Ok(Self::Float(-value)),
+            // Python -True == -1 (an int).
+            Self::Bool(value) => Ok(Self::Int(-(value as i64))),
             other => Err(VmError::UnsupportedUnary {
                 op: "NEG",
                 actual: other.type_name(),
@@ -670,7 +904,7 @@ impl Value {
         }
     }
 
-    fn cmp_eq(&self, other: &Self) -> bool {
+    pub(crate) fn cmp_eq(&self, other: &Self) -> bool {
         match (self, other) {
             (Self::Null, Self::Null) => true,
             (Self::Bool(a), Self::Bool(b)) => a == b,
@@ -735,6 +969,12 @@ impl Value {
                 },
             ) => a_name == b_name && a_obj.cmp_eq(b_obj),
             (Self::Builtin(a), Self::Builtin(b)) => a == b,
+            // Python canvases have no __eq__, so identity comparison.
+            (Self::Canvas(a), Self::Canvas(b)) => Rc::ptr_eq(a, b),
+            // Python ChitraColor.__eq__ compares the (r, g, b, a) tuple.
+            (Self::Color(a), Self::Color(b)) => a == b,
+            // AtmaValue has no __eq__ → identity comparison.
+            (Self::Atma(a), Self::Atma(b)) => Rc::ptr_eq(a, b),
             _ => false,
         }
     }
@@ -758,7 +998,7 @@ impl Value {
         }
     }
 
-    fn type_name(&self) -> &'static str {
+    pub(crate) fn type_name(&self) -> &'static str {
         match self {
             Self::MissingDefault => "missing_default",
             Self::Null => "null",
@@ -778,10 +1018,13 @@ impl Value {
             Self::BoundMethod { .. } => "bound_method",
             Self::Builtin(_) => "builtin",
             Self::Iterator(_) => "iterator",
+            Self::Canvas(_) => "ChitraCanvas",
+            Self::Color(_) => "ChitraColor",
+            Self::Atma(_) => "AtmaValue",
         }
     }
 
-    fn classify(&self) -> String {
+    pub(crate) fn classify(&self) -> String {
         match self {
             Self::MissingDefault => "आन्तरिक".to_string(),
             Self::Null => "शून्य".to_string(),
@@ -802,10 +1045,14 @@ impl Value {
             Self::BoundMethod { .. } => "कार्य".to_string(),
             Self::FunctionRef { .. } | Self::Builtin(_) => "कार्य".to_string(),
             Self::Iterator(_) => "पुनरावर्तक".to_string(),
+            // Python `_vak_type` falls through to "अज्ञात" for foreign objects.
+            Self::Canvas(_) => "अज्ञात".to_string(),
+            Self::Color(_) => "अज्ञात".to_string(),
+            Self::Atma(_) => "अज्ञात".to_string(),
         }
     }
 
-    fn iter_items(&self) -> Result<Vec<Value>, VmError> {
+    pub(crate) fn iter_items(&self) -> Result<Vec<Value>, VmError> {
         match self {
             Self::List(items) => Ok(items.borrow().clone()),
             Self::Set(items) => Ok(items.borrow().clone()),
@@ -819,7 +1066,7 @@ impl Value {
         }
     }
 
-    fn stringify(&self) -> String {
+    pub(crate) fn stringify(&self) -> String {
         match self {
             Self::MissingDefault => "<missing-default>".to_string(),
             Self::Null => "None".to_string(),
@@ -883,13 +1130,19 @@ impl Value {
             Self::BoundMethod { method_name, .. } => format!("<bound_method {method_name}>"),
             Self::Builtin(_) => "<builtin>".to_string(),
             Self::Iterator(_) => "<iterator>".to_string(),
+            // Python str(canvas) falls back to the default object repr.
+            Self::Canvas(canvas) => canvas.borrow().repr(),
+            // Python repr(ChitraColor) → "ChitraColor(r, g, b, a)".
+            Self::Color(color) => color.repr(),
+            // Python str(AtmaValue) → "value {BHAV} [AVASTHA]".
+            Self::Atma(atma) => atma.borrow().to_display(),
         }
     }
 
     /// Python `repr()` semantics: containers render their elements through
     /// `repr` (strings get quotes and escapes), a bare string is quoted, and
     /// everything else matches `stringify`.
-    fn repr(&self) -> String {
+    pub(crate) fn repr(&self) -> String {
         match self {
             Self::Str(value) => {
                 let escaped = value
@@ -1020,6 +1273,17 @@ pub struct Vm {
     output: String,
     globals: BTreeMap<String, Value>,
     module_cache: BTreeMap<String, Rc<VakModule>>,
+    /// Per-VM AtmaLipi engine history (Python `AtmaLipiEngine.history`).
+    pub atma_history: Vec<crate::atmalipi::AtmaHandle>,
+    /// Per-VM सान्समैटिक proof engine (Python module-level `_sansmatic`).
+    pub sansmatic: crate::sansmatic::SansmaticEngine,
+    /// The top-level program ABI. Python resolves a function tuple by
+    /// scanning the current frame's bytecode first and then `frames[0]`
+    /// (the root program bytecode) — `_resolve_function_bytecode`. A
+    /// program-defined function passed into an imported module (e.g. a
+    /// callback handed to `event_loop`) carries `root: None`, so the call
+    /// site inside the module must fall back to this root to find it.
+    program_root: Option<Rc<BytecodeAbi>>,
 }
 
 impl Vm {
@@ -1028,12 +1292,15 @@ impl Vm {
             output: String::new(),
             globals: BTreeMap::new(),
             module_cache: BTreeMap::new(),
+            program_root: None,
+            atma_history: Vec::new(),
+            sansmatic: crate::sansmatic::SansmaticEngine::new(),
         }
     }
 
     pub fn run_envelope(envelope: &AbiEnvelope) -> Result<ExecutionResult, VmError> {
         let mut vm = Self::new();
-        vm.run(&envelope.bytecode)
+        vm.run(Rc::new(envelope.bytecode.clone()))
     }
 
     /// Output emitted so far (also populated when execution ends in an error),
@@ -1043,10 +1310,11 @@ impl Vm {
         &self.output
     }
 
-    pub fn run(&mut self, bytecode: &BytecodeAbi) -> Result<ExecutionResult, VmError> {
+    pub fn run(&mut self, bytecode: Rc<BytecodeAbi>) -> Result<ExecutionResult, VmError> {
+        self.program_root = Some(Rc::clone(&bytecode));
         let top = self.execute_bytecode(
-            bytecode,
-            bytecode,
+            &bytecode,
+            &bytecode,
             vec![Value::Null; bytecode.var_names.len()],
             true,
             None,
@@ -1774,7 +2042,7 @@ impl Vm {
                         .ok_or_else(|| VmError::UnsupportedBuiltin(format!("index {idx}")))?;
                     let builtin = Builtin::from_name(builtin_name)
                         .unwrap_or_else(|| Builtin::Unsupported((*builtin_name).to_string()));
-                    let result = trap!(self.call_builtin(builtin, args, BTreeMap::new()));
+                    let result = trap!(self.call_builtin(builtin, args, BTreeMap::new(), root));
                     stack.push(result);
                     pc += 4;
                 }
@@ -1816,6 +2084,44 @@ impl Vm {
         Ok(stack.last().cloned())
     }
 
+    fn invoke_function_ref(
+        &mut self,
+        function: &BytecodeAbi,
+        function_root: &BytecodeAbi,
+        module_env: Option<ModuleEnv>,
+        env: Option<ClosureEnv>,
+        args: Vec<Value>,
+        kwargs: BTreeMap<String, Value>,
+    ) -> Result<Value, VmError> {
+        let locals = self.bind_call_arguments_with_receiver(function, args, kwargs, None)?;
+        // Hydrate: slots named in the function's closure/nonlocal sets
+        // read and write through the captured shared cells.
+        let mut frame_cells: BTreeMap<usize, CellHandle> = BTreeMap::new();
+        if let Some(env) = &env {
+            let mut required: BTreeSet<String> = function.closure_names.clone();
+            required.extend(function.nonlocal_names.iter().cloned());
+            let env_ref = env.borrow();
+            for (index, local_name) in function.var_names.iter().enumerate() {
+                if required.contains(local_name) {
+                    if let Some(cell) = env_ref.get(local_name) {
+                        frame_cells.insert(index, cell.clone());
+                    }
+                }
+            }
+        }
+        Ok(self
+            .execute_bytecode(
+                function,
+                function_root,
+                locals,
+                false,
+                module_env,
+                env,
+                frame_cells,
+            )?
+            .unwrap_or(Value::Null))
+    }
+
     fn call_value(
         &mut self,
         callee: Value,
@@ -1835,41 +2141,42 @@ impl Vm {
                     return Err(VmError::UnsupportedAsyncFunction(name));
                 }
                 let function_root_ref = function_root.as_deref().unwrap_or(root);
-                let function = find_function(function_root_ref, &name)
-                    .ok_or_else(|| VmError::UnknownFunction(name.clone()))?;
-                let locals = self.bind_call_arguments_with_receiver(function, args, kwargs, None)?;
-                // Hydrate: slots named in the function's closure/nonlocal sets
-                // read and write through the captured shared cells.
-                let mut frame_cells: BTreeMap<usize, CellHandle> = BTreeMap::new();
-                if let Some(env) = &env {
-                    let mut required: BTreeSet<String> = function.closure_names.clone();
-                    required.extend(function.nonlocal_names.iter().cloned());
-                    let env_ref = env.borrow();
-                    for (index, local_name) in function.var_names.iter().enumerate() {
-                        if required.contains(local_name) {
-                            if let Some(cell) = env_ref.get(local_name) {
-                                frame_cells.insert(index, cell.clone());
-                            }
-                        }
-                    }
-                }
-                Ok(self
-                    .execute_bytecode(
+                if let Some(function) = find_function(function_root_ref, &name) {
+                    return self.invoke_function_ref(
                         function,
                         function_root_ref,
-                        locals,
-                        false,
                         module_env,
-                        env,
-                        frame_cells,
-                    )?
-                    .unwrap_or(Value::Null))
+                        env.clone(),
+                        args,
+                        kwargs,
+                    );
+                }
+                // Python resolution order (`_resolve_function_bytecode`):
+                // current frame's bytecode, then the root program bytecode
+                // (`frames[0]`). A program-defined function passed into an
+                // imported module (e.g. a callback handed to `event_loop`)
+                // carries no defining root, so the module's call site falls
+                // back to the VM's stored program ABI. The Rc handle is kept
+                // in a local so the found reference never borrows `self`.
+                let program_root = self.program_root.clone();
+                let function = program_root
+                    .as_deref()
+                    .and_then(|program| find_function(program, &name))
+                    .ok_or_else(|| VmError::UnknownFunction(name.clone()))?;
+                self.invoke_function_ref(
+                    function,
+                    function_root_ref,
+                    module_env,
+                    env,
+                    args,
+                    kwargs,
+                )
             }
             Value::Class(class) => self.instantiate_class(class, args, kwargs, root),
             Value::BoundMethod { object, method_name } => {
                 self.call_method_named(*object, &method_name, args, kwargs, root)
             }
-            Value::Builtin(builtin) => self.call_builtin(builtin, args, kwargs),
+            Value::Builtin(builtin) => self.call_builtin(builtin, args, kwargs, root),
             other => Err(VmError::NotCallable(other.type_name())),
         }
     }
@@ -2241,7 +2548,7 @@ impl Vm {
         let module_root = Rc::new(envelope.bytecode.clone());
         let mut child_vm = Vm::new();
         child_vm.module_cache = self.module_cache.clone();
-        let _ = child_vm.run(&envelope.bytecode)?;
+        let _ = child_vm.run(Rc::clone(&module_root))?;
         // Python runs imported modules with `module_vm.suppress_output = True`
         // (import-time prints never reach the host program's stdout), so the
         // native VM drops the child output here as well.
@@ -2349,8 +2656,63 @@ impl Vm {
         builtin: Builtin,
         args: Vec<Value>,
         kwargs: BTreeMap<String, Value>,
+        root: &BytecodeAbi,
     ) -> Result<Value, VmError> {
+        use Builtin::*;
+        if matches!(
+            builtin,
+            ChitraCanvas
+                | ChitraFill
+                | ChitraPoint
+                | ChitraLine
+                | ChitraCircle
+                | ChitraRect
+                | ChitraPolygon
+                | ChitraText
+                | ChitraSave
+                | ChitraLoad
+                | ChitraColor
+                | ChitraColors
+                | ChitraWidth
+                | ChitraHeight
+                | ChitraPixelGet
+                | ChitraPixelSet
+                | ChitraClear
+                | ChitraTextCentered
+                | ChitraGradient
+                | ChitraRotate
+                | ChitraMandala
+                | ChitraKaleidoscope
+        ) {
+            return self.call_chitra_builtin(builtin, args, kwargs);
+        }
         match builtin {
+            Builtin::ChitraCanvas
+            | Builtin::ChitraFill
+            | Builtin::ChitraPoint
+            | Builtin::ChitraLine
+            | Builtin::ChitraCircle
+            | Builtin::ChitraRect
+            | Builtin::ChitraPolygon
+            | Builtin::ChitraText
+            | Builtin::ChitraSave
+            | Builtin::ChitraLoad
+            | Builtin::ChitraColor
+            | Builtin::ChitraColors
+            | Builtin::ChitraWidth
+            | Builtin::ChitraHeight
+            | Builtin::ChitraPixelGet
+            | Builtin::ChitraPixelSet
+            | Builtin::ChitraClear
+            | Builtin::ChitraTextCentered
+            | Builtin::ChitraGradient
+            | Builtin::ChitraRotate
+            | Builtin::ChitraMandala
+            | Builtin::ChitraKaleidoscope => {
+                // Routed to the chitrakala helper above; kept here so the
+                // match stays exhaustive over the Builtin enum.
+                self.call_chitra_builtin(builtin, args, kwargs)
+            }
             Builtin::VakStr => {
                 reject_kwargs("str", &kwargs)?;
                 Ok(Value::Str(
@@ -2850,9 +3212,1289 @@ impl Vm {
                 }
                 Ok(Value::List(Rc::new(RefCell::new(names))))
             }
+            Builtin::MathCos => {
+                reject_kwargs("_math_cos", &kwargs)?;
+                Ok(Value::Float(args.first().cloned().unwrap_or(Value::Int(0)).to_f64()?.cos()))
+            }
+            Builtin::MathSin => {
+                reject_kwargs("_math_sin", &kwargs)?;
+                Ok(Value::Float(args.first().cloned().unwrap_or(Value::Int(0)).to_f64()?.sin()))
+            }
+            Builtin::MathTan => {
+                reject_kwargs("_math_tan", &kwargs)?;
+                Ok(Value::Float(args.first().cloned().unwrap_or(Value::Int(0)).to_f64()?.tan()))
+            }
+            Builtin::MathFloor => {
+                reject_kwargs("_math_floor", &kwargs)?;
+                // Python math.floor returns an int.
+                Ok(Value::Int(args.first().cloned().unwrap_or(Value::Int(0)).to_f64()?.floor() as i64))
+            }
+            Builtin::MathCeil => {
+                reject_kwargs("_math_ceil", &kwargs)?;
+                Ok(Value::Int(args.first().cloned().unwrap_or(Value::Int(0)).to_f64()?.ceil() as i64))
+            }
+            Builtin::MathDegrees => {
+                reject_kwargs("_math_degrees", &kwargs)?;
+                Ok(Value::Float(args.first().cloned().unwrap_or(Value::Int(0)).to_f64()?.to_degrees()))
+            }
+            Builtin::MathRadians => {
+                reject_kwargs("_math_radians", &kwargs)?;
+                Ok(Value::Float(args.first().cloned().unwrap_or(Value::Int(0)).to_f64()?.to_radians()))
+            }
+            Builtin::ResultOk => {
+                reject_kwargs("सिद्ध", &kwargs)?;
+                Ok(Value::Tuple(vec![
+                    Value::Str("सिद्ध".to_string()),
+                    args.first().cloned().unwrap_or(Value::Null),
+                ]))
+            }
+            Builtin::ResultErr => {
+                reject_kwargs("असिद्ध", &kwargs)?;
+                Ok(Value::Tuple(vec![
+                    Value::Str("असिद्ध".to_string()),
+                    args.first().cloned().unwrap_or(Value::Null),
+                ]))
+            }
+            Builtin::ResultIsOk => {
+                reject_kwargs("फल_सफल_है", &kwargs)?;
+                Ok(Value::Bool(Self::result_tuple_has_tag(
+                    args.first(),
+                    "सिद्ध",
+                )))
+            }
+            Builtin::ResultIsErr => {
+                reject_kwargs("फल_विफल_है", &kwargs)?;
+                Ok(Value::Bool(Self::result_tuple_has_tag(
+                    args.first(),
+                    "असिद्ध",
+                )))
+            }
+            Builtin::ResultUnwrap => {
+                reject_kwargs("फल_खोलो", &kwargs)?;
+                match args.first() {
+                    Some(value) if Self::result_tuple_has_tag(Some(value), "सिद्ध") => {
+                        match value {
+                            Value::Tuple(items) => Ok(items.get(1).cloned().unwrap_or(Value::Null)),
+                            _ => Ok(Value::Null),
+                        }
+                    }
+                    other => Err(VmError::UnsupportedBuiltin(format!(
+                        "फल unwrap असफल: {}",
+                        other.cloned().unwrap_or(Value::Null).stringify()
+                    ))),
+                }
+            }
+            Builtin::ResultError => {
+                reject_kwargs("फल_त्रुटि", &kwargs)?;
+                match args.first() {
+                    Some(value) if Self::result_tuple_has_tag(Some(value), "असिद्ध") => {
+                        match value {
+                            Value::Tuple(items) => Ok(items.get(1).cloned().unwrap_or(Value::Null)),
+                            _ => Ok(Value::Null),
+                        }
+                    }
+                    other => Err(VmError::UnsupportedBuiltin(format!(
+                        "फल error access असफल: {}",
+                        other.cloned().unwrap_or(Value::Null).stringify()
+                    ))),
+                }
+            }
+            Builtin::Time => {
+                reject_kwargs("समय", &kwargs)?;
+                let now = std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .unwrap_or_default();
+                Ok(Value::Float(now.as_secs_f64()))
+            }
+            Builtin::Sleep => {
+                reject_kwargs("निद्रा", &kwargs)?;
+                let seconds = args.first().cloned().unwrap_or(Value::Int(0)).to_f64()?;
+                std::thread::sleep(std::time::Duration::from_secs_f64(seconds.max(0.0)));
+                Ok(Value::Null)
+            }
+            Builtin::Platform => {
+                reject_kwargs("मंच", &kwargs)?;
+                // Python platform.system(): Linux / Darwin / Windows / ....
+                let system = match std::env::consts::OS {
+                    "linux" => "Linux",
+                    "macos" => "Darwin",
+                    "windows" => "Windows",
+                    "freebsd" => "FreeBSD",
+                    "netbsd" => "NetBSD",
+                    "openbsd" => "OpenBSD",
+                    other => other,
+                };
+                Ok(Value::Str(system.to_string()))
+            }
+            Builtin::GetCwd => {
+                reject_kwargs("कार्य_निर्देशिका", &kwargs)?;
+                let cwd = std::env::current_dir()?;
+                Ok(Value::Str(cwd.to_string_lossy().into_owned()))
+            }
+            Builtin::GetEnv => {
+                reject_kwargs("परिवेश_प्राप्त", &kwargs)?;
+                let name = args.first().cloned().unwrap_or(Value::Null).stringify();
+                match std::env::var(&name) {
+                    Ok(value) => Ok(Value::Str(value)),
+                    Err(_) => Ok(args.get(1).cloned().unwrap_or(Value::Null)),
+                }
+            }
+            Builtin::SetEnv => {
+                reject_kwargs("परिवेश_सेट", &kwargs)?;
+                let name = args.first().cloned().unwrap_or(Value::Null).stringify();
+                let value = args.get(1).cloned().unwrap_or(Value::Null).stringify();
+                // Python os.putenv writes into the process environment.
+                std::env::set_var(&name, &value);
+                Ok(Value::Null)
+            }
+            Builtin::SystemCommand => {
+                reject_kwargs("प्रणाली_कमांड", &kwargs)?;
+                let command = args.first().cloned().unwrap_or(Value::Null).stringify();
+                // Python os.system runs through the platform shell.
+                let status = std::process::Command::new("sh")
+                    .arg("-c")
+                    .arg(&command)
+                    .status();
+                match status {
+                    Ok(status) => Ok(Value::Int(status.code().unwrap_or(-1) as i64)),
+                    Err(_) => Ok(Value::Int(32512)), // sh: command not found (0x7f00)
+                }
+            }
+            Builtin::Enumerate => {
+                reject_kwargs("enumerate", &kwargs)?;
+                let start = match args.get(1) {
+                    Some(value) => value.to_i64()?,
+                    None => 0,
+                };
+                let items = args
+                    .first()
+                    .cloned()
+                    .unwrap_or(Value::Null)
+                    .iter_items()?;
+                let pairs = items
+                    .into_iter()
+                    .enumerate()
+                    .map(|(index, item)| {
+                        Value::Tuple(vec![Value::Int(start + index as i64), item])
+                    })
+                    .collect::<Vec<_>>();
+                Ok(Value::List(Rc::new(RefCell::new(pairs))))
+            }
+            Builtin::Zip => {
+                reject_kwargs("zip", &kwargs)?;
+                let mut columns = Vec::with_capacity(args.len());
+                for arg in &args {
+                    columns.push(arg.iter_items()?);
+                }
+                let shortest = columns.iter().map(Vec::len).min().unwrap_or(0);
+                let rows = (0..shortest)
+                    .map(|index| {
+                        Value::Tuple(
+                            columns
+                                .iter()
+                                .map(|column| column[index].clone())
+                                .collect::<Vec<_>>(),
+                        )
+                    })
+                    .collect::<Vec<_>>();
+                Ok(Value::List(Rc::new(RefCell::new(rows))))
+            }
+            Builtin::Map => {
+                reject_kwargs("map", &kwargs)?;
+                let callee = args.first().cloned().ok_or(VmError::StackUnderflow)?;
+                let items = args
+                    .get(1)
+                    .cloned()
+                    .unwrap_or(Value::Null)
+                    .iter_items()?;
+                let mut mapped = Vec::with_capacity(items.len());
+                for item in items {
+                    mapped.push(self.call_value(callee.clone(), vec![item], BTreeMap::new(), root)?);
+                }
+                Ok(Value::List(Rc::new(RefCell::new(mapped))))
+            }
+            Builtin::Filter => {
+                reject_kwargs("filter", &kwargs)?;
+                let callee = args.first().cloned().ok_or(VmError::StackUnderflow)?;
+                let items = args
+                    .get(1)
+                    .cloned()
+                    .unwrap_or(Value::Null)
+                    .iter_items()?;
+                let mut filtered = Vec::new();
+                for item in items {
+                    let keep = self.call_value(callee.clone(), vec![item.clone()], BTreeMap::new(), root)?;
+                    if keep.truthy() {
+                        filtered.push(item);
+                    }
+                }
+                Ok(Value::List(Rc::new(RefCell::new(filtered))))
+            }
+            Builtin::JsonEncode => {
+                reject_kwargs("जेसन_लिखो", &kwargs)?;
+                let value = args.first().cloned().unwrap_or(Value::Null);
+                Ok(Value::Str(json_encode(&value)?))
+            }
+            Builtin::JsonDecode => {
+                reject_kwargs("जेसन_पढ़ो", &kwargs)?;
+                let text = args.first().cloned().unwrap_or(Value::Null).stringify();
+                let parsed: serde_json::Value = serde_json::from_str(&text)
+                    .map_err(|error| VmError::UnsupportedBuiltin(format!("जेसन_पढ़ो: {error}")))?;
+                Ok(json_to_value(&parsed))
+            }
+            Builtin::HttpGet => {
+                reject_kwargs("जाल_लाओ", &kwargs)?;
+                let url = args.first().cloned().unwrap_or(Value::Null).stringify();
+                let headers = args.get(1).cloned().unwrap_or(Value::Null);
+                Ok(crate::http_client::request("GET", &url, &headers, None))
+            }
+            Builtin::HttpPost => {
+                reject_kwargs("जाल_भेजो", &kwargs)?;
+                let url = args.first().cloned().unwrap_or(Value::Null).stringify();
+                let body = args.get(1).cloned().unwrap_or(Value::Null);
+                let headers = args.get(2).cloned().unwrap_or(Value::Null);
+                Ok(crate::http_client::request("POST", &url, &headers, Some(body.stringify())))
+            }
+            Builtin::HttpPut => {
+                reject_kwargs("जाल_पुट", &kwargs)?;
+                let url = args.first().cloned().unwrap_or(Value::Null).stringify();
+                let body = args.get(1).cloned().unwrap_or(Value::Null);
+                let headers = args.get(2).cloned().unwrap_or(Value::Null);
+                Ok(crate::http_client::request("PUT", &url, &headers, Some(body.stringify())))
+            }
+            Builtin::HttpDelete => {
+                reject_kwargs("जाल_हटाओ", &kwargs)?;
+                let url = args.first().cloned().unwrap_or(Value::Null).stringify();
+                let headers = args.get(1).cloned().unwrap_or(Value::Null);
+                Ok(crate::http_client::request("DELETE", &url, &headers, None))
+            }
+            Builtin::HttpDownload => {
+                reject_kwargs("जाल_डाउनलोड", &kwargs)?;
+                let url = args.first().cloned().unwrap_or(Value::Null).stringify();
+                let path = args.get(1).cloned().unwrap_or(Value::Null).stringify();
+                let headers = args.get(2).cloned().unwrap_or(Value::Null);
+                let body = crate::http_client::request("GET", &url, &headers, None);
+                let resolved = normalize_path(&path);
+                if let Some(parent) = std::path::Path::new(&resolved).parent() {
+                    let _ = fs::create_dir_all(parent);
+                }
+                match &body {
+                    Value::Str(text) => match fs::write(&resolved, text.as_bytes()) {
+                        Ok(()) => Ok(Value::Str(resolved.to_string_lossy().into_owned())),
+                        Err(error) => Ok(Value::Str(format!("HTTP Error: {error}"))),
+                    },
+                    error_string => Ok(error_string.clone()),
+                }
+            }
+            Builtin::RegexMatch => {
+                reject_kwargs("रेगेक्स_खोज", &kwargs)?;
+                let pattern = args.first().cloned().unwrap_or(Value::Null).stringify();
+                let text = args.get(1).cloned().unwrap_or(Value::Null).stringify();
+                Ok(Value::Bool(crate::regex_engine::matches(&pattern, &text)))
+            }
+            Builtin::RegexReplace => {
+                reject_kwargs("रेगेक्स_बदलो", &kwargs)?;
+                let pattern = args.first().cloned().unwrap_or(Value::Null).stringify();
+                let replacement = args.get(1).cloned().unwrap_or(Value::Null).stringify();
+                let text = args.get(2).cloned().unwrap_or(Value::Null).stringify();
+                Ok(Value::Str(crate::regex_engine::replace(&pattern, &replacement, &text)))
+            }
+            Builtin::MatchPattern => {
+                reject_kwargs("__match_pattern__", &kwargs)?;
+                let value = args.first().cloned().unwrap_or(Value::Null);
+                let spec = args.get(1).cloned().unwrap_or(Value::Null);
+                Ok(match match_pattern_spec(&value, &spec) {
+                    Some(bindings) => Value::Dict(Rc::new(RefCell::new(
+                        bindings
+                            .into_iter()
+                            .map(|(name, bound)| (Value::Str(name), bound))
+                            .collect::<Vec<_>>(),
+                    ))),
+                    None => Value::Null,
+                })
+            }
+            Builtin::AtmaWrap => {
+                reject_kwargs("आत्म_मूल्य", &kwargs)?;
+                crate::atmalipi::wrap_ignoring_note(self, &args)
+            }
+            Builtin::AtmaReadBhav => {
+                reject_kwargs("भाव_पढ़ो", &kwargs)?;
+                let tag = args.first().cloned().unwrap_or(Value::Null).stringify();
+                Ok(Value::Str(crate::atmalipi::read_bhav(&tag)))
+            }
+            Builtin::AtmaReadAvastha => {
+                reject_kwargs("अवस्था_पढ़ो", &kwargs)?;
+                let tag = args.first().cloned().unwrap_or(Value::Null).stringify();
+                Ok(Value::Str(crate::atmalipi::read_avastha(&tag)))
+            }
+            Builtin::AtmaAllBhav => {
+                reject_kwargs("सभी_भाव", &kwargs)?;
+                Ok(Value::List(Rc::new(RefCell::new(crate::atmalipi::all_bhav()))))
+            }
+            Builtin::AtmaAllAvastha => {
+                reject_kwargs("सभी_अवस्था", &kwargs)?;
+                Ok(Value::List(Rc::new(RefCell::new(crate::atmalipi::all_avastha()))))
+            }
+            Builtin::AtmaHistory => {
+                reject_kwargs("आत्म_इतिहास", &kwargs)?;
+                let records: Vec<Value> = self
+                    .atma_history
+                    .iter()
+                    .map(|handle| Value::Dict(Rc::new(RefCell::new(handle.borrow().to_dict_pairs()))))
+                    .collect();
+                Ok(Value::List(Rc::new(RefCell::new(records))))
+            }
+            Builtin::AtmaIs => {
+                reject_kwargs("आत्म_है", &kwargs)?;
+                Ok(Value::Bool(matches!(args.first(), Some(Value::Atma(_)))))
+            }
+            Builtin::AtmaBhav => {
+                reject_kwargs("आत्म_भाव", &kwargs)?;
+                let value = match args.first() {
+                    Some(Value::Atma(handle)) => handle
+                        .borrow()
+                        .bhav
+                        .clone()
+                        .filter(|text| !text.is_empty())
+                        .unwrap_or_else(|| "शून्य".to_string()),
+                    _ => "शून्य".to_string(),
+                };
+                Ok(Value::Str(value))
+            }
+            Builtin::AtmaAvastha => {
+                reject_kwargs("आत्म_अवस्था", &kwargs)?;
+                let value = match args.first() {
+                    Some(Value::Atma(handle)) => handle
+                        .borrow()
+                        .avastha
+                        .clone()
+                        .filter(|text| !text.is_empty())
+                        .unwrap_or_else(|| "शून्य".to_string()),
+                    _ => "शून्य".to_string(),
+                };
+                Ok(Value::Str(value))
+            }
+            Builtin::AtmaRoot => {
+                reject_kwargs("आत्म_मूल", &kwargs)?;
+                match args.first() {
+                    Some(Value::Atma(handle)) => Ok(handle.borrow().value.clone()),
+                    Some(other) => Ok(other.clone()),
+                    None => Ok(Value::Null),
+                }
+            }
+            Builtin::DharmaCreate => {
+                if args.len() < 2 {
+                    return Err(VmError::UnsupportedBuiltin("धर्म_निर्माण: नाम और सार चाहिए".to_string()));
+                }
+                crate::semantic::create_dharma_spec(
+                    &args[0],
+                    &args[1],
+                    args.get(2),
+                    args.get(3),
+                    args.get(4).unwrap_or(&Value::Str(String::new())),
+                )
+                .map_err(|error| VmError::UnsupportedBuiltin(format!("धर्म_निर्माण: {error}")))
+            }
+            Builtin::DharmaCheck => {
+                if args.len() < 2 {
+                    return Err(VmError::UnsupportedBuiltin("धर्म_जाँच: धर्म और मूल्य चाहिए".to_string()));
+                }
+                crate::semantic::validate_dharma_value(&args[0], &args[1])
+                    .map_err(|error| VmError::UnsupportedBuiltin(format!("धर्म_जाँच: {error}")))
+            }
+            Builtin::DharmaValid => {
+                if args.len() < 2 {
+                    return Err(VmError::UnsupportedBuiltin("धर्म_जाँच: धर्म और मूल्य चाहिए".to_string()));
+                }
+                let report = crate::semantic::validate_dharma_value(&args[0], &args[1])
+                    .map_err(|error| VmError::UnsupportedBuiltin(format!("धर्म_जाँच: {error}")))?;
+                Ok(Value::Bool(dict_field_truthy(&report, "valid")))
+            }
+            Builtin::KarakaSignature => {
+                if args.len() < 2 {
+                    return Err(VmError::UnsupportedBuiltin(
+                        "कारक_हस्ताक्षर: क्रिया और पैरामीटर_सूची चाहिए".to_string(),
+                    ));
+                }
+                crate::semantic::build_karaka_signature(&args[0], &args[1])
+                    .map_err(|error| VmError::UnsupportedBuiltin(format!("कारक_हस्ताक्षर: {error}")))
+            }
+            Builtin::KarakaCheck => {
+                if args.len() < 2 {
+                    return Err(VmError::UnsupportedBuiltin(
+                        "कारक_जाँच: हस्ताक्षर और प्रदत्त_भूमिकाएँ चाहिए".to_string(),
+                    ));
+                }
+                crate::semantic::validate_karaka_roles(&args[0], &args[1])
+                    .map_err(|error| VmError::UnsupportedBuiltin(format!("कारक_जाँच: {error}")))
+            }
+            Builtin::NyayaReport => {
+                if args.len() < 5 {
+                    return Err(VmError::UnsupportedBuiltin(
+                        "न्याय_सिद्धि_रिपोर्ट: प्रतिज्ञा, हेतु, उदाहरण, उपनय, निगमन चाहिए".to_string(),
+                    ));
+                }
+                Ok(crate::semantic::validate_nyaya_syllogism(&args[0], &args[1], &args[2], &args[3], &args[4]))
+            }
+            Builtin::NyayaValid => {
+                if args.len() < 5 {
+                    return Err(VmError::UnsupportedBuiltin(
+                        "न्याय_सिद्धि_रिपोर्ट: प्रतिज्ञा, हेतु, उदाहरण, उपनय, निगमन चाहिए".to_string(),
+                    ));
+                }
+                let report = crate::semantic::validate_nyaya_syllogism(&args[0], &args[1], &args[2], &args[3], &args[4]);
+                Ok(Value::Bool(dict_field_truthy(&report, "valid")))
+            }
+            Builtin::PadarthaClassify => {
+                if args.is_empty() {
+                    return Ok(Value::Str("अभाव".to_string()));
+                }
+                Ok(Value::Str(
+                    crate::semantic::classify_padartha(&args[0]).to_string(),
+                ))
+            }
+            Builtin::SansmaticDefine => {
+                let name = args.first().cloned().unwrap_or(Value::Null).stringify();
+                let properties = args.get(1).cloned().unwrap_or(Value::Null);
+                let mut logs = Vec::new();
+                let value = self.sansmatic.define(&name, &properties, &mut logs)?;
+                self.emit_sansmatic_logs(logs);
+                Ok(value)
+            }
+            Builtin::SansmaticAssert => {
+                if args.len() < 3 {
+                    return Err(VmError::UnsupportedBuiltin(
+                        "दावा इकाई संबंध गुण [प्रमाण] — three arguments required".to_string(),
+                    ));
+                }
+                let entity = args[0].stringify();
+                let relation = args[1].stringify();
+                let property = args[2].stringify();
+                let proof_id = args.get(3).map(|value| value.stringify()).filter(|text| !text.is_empty() && text != "None");
+                let mut logs = Vec::new();
+                let value = self.sansmatic.assert_fact(&entity, &relation, &property, proof_id, &mut logs)?;
+                self.emit_sansmatic_logs(logs);
+                Ok(value)
+            }
+            Builtin::SansmaticRule => {
+                if args.len() < 6 {
+                    return Err(VmError::UnsupportedBuiltin(
+                        "नियम: premise and conclusion triples required".to_string(),
+                    ));
+                }
+                let mut logs = Vec::new();
+                let value = self.sansmatic.rule(
+                    (&args[0].stringify(), &args[1].stringify(), &args[2].stringify()),
+                    (&args[3].stringify(), &args[4].stringify(), &args[5].stringify()),
+                    &mut logs,
+                )?;
+                self.emit_sansmatic_logs(logs);
+                Ok(value)
+            }
+            Builtin::SansmaticEvaluate => {
+                let entity = args.first().cloned().unwrap_or(Value::Null).stringify();
+                let relation = args.get(1).cloned().unwrap_or(Value::Null).stringify();
+                let property = args.get(2).cloned().unwrap_or(Value::Null).stringify();
+                let mut logs = Vec::new();
+                let value = self.sansmatic.evaluate(&entity, &relation, &property, &mut logs)?;
+                self.emit_sansmatic_logs(logs);
+                Ok(value)
+            }
+            Builtin::SansmaticIsProvable => {
+                let entity = args.first().cloned().unwrap_or(Value::Null).stringify();
+                let relation = args.get(1).cloned().unwrap_or(Value::Null).stringify();
+                let property = args.get(2).cloned().unwrap_or(Value::Null).stringify();
+                Ok(Value::Bool(self.sansmatic.is_provable(&entity, &relation, &property)))
+            }
+            Builtin::SansmaticBackwardChain => {
+                if args.len() < 3 {
+                    return Err(VmError::UnsupportedBuiltin(
+                        "पश्च_सिद्ध_है: three arguments required".to_string(),
+                    ));
+                }
+                let statement = Value::Tuple(vec![
+                    Value::Str(args[0].stringify()),
+                    Value::Str(args[1].stringify()),
+                    Value::Str(args[2].stringify()),
+                ]);
+                Ok(Value::Bool(self.sansmatic.backward_chain(&statement)))
+            }
+            Builtin::ProofLog => Ok(self.sansmatic.get_log()),
+            Builtin::ProofSummary => Ok(self.sansmatic.summary()),
+            Builtin::ProofSummaryText => Ok(self.sansmatic.summary_text()),
+            Builtin::ProofSnapshot => Ok(self.sansmatic.snapshot()),
+            Builtin::ProofRestore => Ok(self.sansmatic.restore(args.first())),
+            Builtin::ProofReset => {
+                self.sansmatic.reset();
+                Ok(Value::Null)
+            }
+            Builtin::TheoremList => {
+                let tag = args.first().map(|value| value.stringify());
+                Ok(self.sansmatic.list_theorems(tag.as_deref()))
+            }
+            Builtin::TheoremDetails => {
+                match args.first() {
+                    Some(name) => Ok(self.sansmatic.theorem_details(&name.stringify())),
+                    None => Ok(Value::Null),
+                }
+            }
+            Builtin::TheoremRegister => {
+                if args.len() < 4 {
+                    return Err(VmError::UnsupportedBuiltin(
+                        "प्रमेय_तथ्य: name and fact triple required".to_string(),
+                    ));
+                }
+                let statement = Value::Tuple(vec![
+                    Value::Str(args[1].stringify()),
+                    Value::Str(args[2].stringify()),
+                    Value::Str(args[3].stringify()),
+                ]);
+                self.sansmatic.register_theorem(&args[0].stringify(), &statement)
+            }
+            Builtin::TheoremRegisterRule => {
+                if args.len() < 7 {
+                    return Err(VmError::UnsupportedBuiltin(
+                        "प्रमेय_नियम: name, premise triple, conclusion triple required".to_string(),
+                    ));
+                }
+                let premise = Value::Tuple(vec![
+                    Value::Str(args[1].stringify()),
+                    Value::Str(args[2].stringify()),
+                    Value::Str(args[3].stringify()),
+                ]);
+                let conclusion = Value::Tuple(vec![
+                    Value::Str(args[4].stringify()),
+                    Value::Str(args[5].stringify()),
+                    Value::Str(args[6].stringify()),
+                ]);
+                self.sansmatic.register_rule_theorem(&args[0].stringify(), &premise, &conclusion)
+            }
+            Builtin::ProofTrace => {
+                let limit = args.first().map(|value| value.stringify().trim().parse::<usize>().ok()).unwrap_or(None);
+                Ok(self.sansmatic.trace_events(limit))
+            }
+            Builtin::ProofTraceText => {
+                let limit = args.first().map(|value| value.stringify().trim().parse::<usize>().ok()).unwrap_or(None);
+                Ok(self.sansmatic.trace_text(limit))
+            }
+            Builtin::ProofTree => {
+                if args.len() < 3 {
+                    return Err(VmError::UnsupportedBuiltin(
+                        "प्रमाण_वृक्ष: three arguments required".to_string(),
+                    ));
+                }
+                let statement = Value::Tuple(vec![
+                    Value::Str(args[0].stringify()),
+                    Value::Str(args[1].stringify()),
+                    Value::Str(args[2].stringify()),
+                ]);
+                Ok(self.sansmatic.proof_tree(&statement, 20))
+            }
+            Builtin::ProofTreeText => {
+                if args.len() < 3 {
+                    return Err(VmError::UnsupportedBuiltin(
+                        "प्रमाण_वृक्ष_पाठ: three arguments required".to_string(),
+                    ));
+                }
+                let statement = Value::Tuple(vec![
+                    Value::Str(args[0].stringify()),
+                    Value::Str(args[1].stringify()),
+                    Value::Str(args[2].stringify()),
+                ]);
+                Ok(self.sansmatic.proof_tree_text(&statement, 20))
+            }
+            Builtin::ProofExplain => {
+                if args.len() < 3 {
+                    return Err(VmError::UnsupportedBuiltin(
+                        "प्रमाण_व्याख्या: three arguments required".to_string(),
+                    ));
+                }
+                let statement = Value::Tuple(vec![
+                    Value::Str(args[0].stringify()),
+                    Value::Str(args[1].stringify()),
+                    Value::Str(args[2].stringify()),
+                ]);
+                Ok(self.sansmatic.explain(&statement, 20).value)
+            }
+            Builtin::ProofExplainText => {
+                if args.len() < 3 {
+                    return Err(VmError::UnsupportedBuiltin(
+                        "प्रमाण_व्याख्या_पाठ: three arguments required".to_string(),
+                    ));
+                }
+                let statement = Value::Tuple(vec![
+                    Value::Str(args[0].stringify()),
+                    Value::Str(args[1].stringify()),
+                    Value::Str(args[2].stringify()),
+                ]);
+                Ok(self.sansmatic.explain_text(&statement, 20))
+            }
             Builtin::Unsupported(name) => Err(VmError::UnsupportedBuiltin(name)),
         }
     }
+
+    /// `_resolve_chitra_color` from the branch runtime: strings resolve
+    /// through the color tables; existing ChitraColor values pass through.
+    fn chitra_color(value: &Value) -> Result<crate::chitrakala::ChitraColor, VmError> {
+        match value {
+            Value::Str(name) => crate::chitrakala::get_color(name),
+            Value::Color(color) => Ok(color.clone()),
+            other => Err(VmError::UnsupportedBuiltin(format!(
+                "chitra color must be a name, got {}",
+                other.type_name()
+            ))),
+        }
+    }
+
+    #[allow(clippy::too_many_lines)]
+    fn call_chitra_builtin(
+        &mut self,
+        builtin: Builtin,
+        args: Vec<Value>,
+        kwargs: BTreeMap<String, Value>,
+    ) -> Result<Value, VmError> {
+        use crate::chitrakala::{self as ch, ChitraColor};
+
+        // Python int() coercion for coordinates/sizes.
+        let int_arg = |value: Option<&Value>| -> Result<i64, VmError> {
+            let value = value.cloned().unwrap_or(Value::Int(0));
+            match value {
+                Value::Int(v) => Ok(v),
+                Value::Float(v) => Ok(v.trunc() as i64),
+                Value::Bool(v) => Ok(if v { 1 } else { 0 }),
+                Value::Str(ref text) => text.trim().parse::<i64>().map_err(|_| VmError::TypeMismatch {
+                    expected: "int-compatible string",
+                    actual: "str",
+                }),
+                other => Err(VmError::TypeMismatch {
+                    expected: "int-compatible",
+                    actual: other.type_name(),
+                }),
+            }
+        };
+        // Python bool() coercion for fill flags.
+        let bool_arg = |value: Option<&Value>| -> bool { value.map(|v| v.truthy()).unwrap_or(false) };
+        let canvas_arg = |value: Option<&Value>| -> Result<Rc<RefCell<ch::ChitraCanvas>>, VmError> {
+            match value {
+                Some(Value::Canvas(canvas)) => Ok(canvas.clone()),
+                Some(other) => Err(VmError::TypeMismatch {
+                    expected: "ChitraCanvas",
+                    actual: other.type_name(),
+                }),
+                None => Err(VmError::StackUnderflow),
+            }
+        };
+
+        match builtin {
+            Builtin::ChitraCanvas => {
+                reject_kwargs("_chitra_canvas", &kwargs)?;
+                let w = int_arg(args.first())?;
+                let h = int_arg(args.get(1))?;
+                let background = match args.get(2) {
+                    Some(color) => Some(Self::chitra_color(color)?),
+                    None => None,
+                };
+                let canvas = ch::ChitraCanvas::new(w, h, background)?;
+                Ok(Value::Canvas(Rc::new(RefCell::new(canvas))))
+            }
+            Builtin::ChitraFill => {
+                reject_kwargs("_chitra_fill", &kwargs)?;
+                let canvas = canvas_arg(args.first())?;
+                let color = Self::chitra_color(args.get(1).unwrap_or(&Value::Str("black".into())))?;
+                canvas.borrow_mut().fill(color);
+                Ok(Value::Null)
+            }
+            Builtin::ChitraPoint => {
+                reject_kwargs("_chitra_point", &kwargs)?;
+                let canvas = canvas_arg(args.first())?;
+                let x = int_arg(args.get(1))?;
+                let y = int_arg(args.get(2))?;
+                let color = match args.get(3) {
+                    Some(color) => Self::chitra_color(color)?,
+                    None => ch::get_color("black")?,
+                };
+                ch::draw_point(&mut canvas.borrow_mut(), x, y, color);
+                Ok(Value::Null)
+            }
+            Builtin::ChitraLine => {
+                reject_kwargs("_chitra_line", &kwargs)?;
+                let canvas = canvas_arg(args.first())?;
+                let x0 = int_arg(args.get(1))?;
+                let y0 = int_arg(args.get(2))?;
+                let x1 = int_arg(args.get(3))?;
+                let y1 = int_arg(args.get(4))?;
+                let color = match args.get(5) {
+                    Some(color) => Self::chitra_color(color)?,
+                    None => ch::get_color("black")?,
+                };
+                ch::draw_line(&mut canvas.borrow_mut(), x0, y0, x1, y1, color);
+                Ok(Value::Null)
+            }
+            Builtin::ChitraCircle => {
+                reject_kwargs("_chitra_circle", &kwargs)?;
+                let canvas = canvas_arg(args.first())?;
+                let x = int_arg(args.get(1))?;
+                let y = int_arg(args.get(2))?;
+                let r = int_arg(args.get(3))?;
+                let color = match args.get(4) {
+                    Some(color) => Self::chitra_color(color)?,
+                    None => ch::get_color("black")?,
+                };
+                let fill = bool_arg(args.get(5));
+                ch::draw_circle(&mut canvas.borrow_mut(), x, y, r, color, fill);
+                Ok(Value::Null)
+            }
+            Builtin::ChitraRect => {
+                reject_kwargs("_chitra_rect", &kwargs)?;
+                let canvas = canvas_arg(args.first())?;
+                let x = int_arg(args.get(1))?;
+                let y = int_arg(args.get(2))?;
+                let w = int_arg(args.get(3))?;
+                let h = int_arg(args.get(4))?;
+                let color = match args.get(5) {
+                    Some(color) => Self::chitra_color(color)?,
+                    None => ch::get_color("black")?,
+                };
+                let fill = bool_arg(args.get(6));
+                ch::draw_rectangle(&mut canvas.borrow_mut(), x, y, w, h, color, fill);
+                Ok(Value::Null)
+            }
+            Builtin::ChitraPolygon => {
+                reject_kwargs("_chitra_polygon", &kwargs)?;
+                let canvas = canvas_arg(args.first())?;
+                let points = match args.get(1) {
+                    Some(Value::List(items)) => items.borrow().clone(),
+                    Some(Value::Tuple(items)) => items.clone(),
+                    Some(other) => {
+                        return Err(VmError::TypeMismatch {
+                            expected: "polygon point list",
+                            actual: other.type_name(),
+                        })
+                    }
+                    None => return Err(VmError::StackUnderflow),
+                };
+                let mut coords: Vec<(i64, i64)> = Vec::with_capacity(points.len());
+                for point in &points {
+                    let xy = match point {
+                        Value::List(items) => items.borrow().clone(),
+                        Value::Tuple(items) => items.clone(),
+                        other => {
+                            return Err(VmError::TypeMismatch {
+                                expected: "polygon point",
+                                actual: other.type_name(),
+                            })
+                        }
+                    };
+                    let x = match xy.first() {
+                        Some(v) => int_arg(Some(v))?,
+                        None => 0,
+                    };
+                    let y = match xy.get(1) {
+                        Some(v) => int_arg(Some(v))?,
+                        None => 0,
+                    };
+                    coords.push((x, y));
+                }
+                let color = match args.get(2) {
+                    Some(color) => Self::chitra_color(color)?,
+                    None => ch::get_color("black")?,
+                };
+                let fill = bool_arg(args.get(3));
+                ch::draw_polygon(&mut canvas.borrow_mut(), &coords, color, fill)?;
+                Ok(Value::Null)
+            }
+            Builtin::ChitraText => {
+                reject_kwargs("_chitra_text", &kwargs)?;
+                let canvas = canvas_arg(args.first())?;
+                let x = int_arg(args.get(1))?;
+                let y = int_arg(args.get(2))?;
+                let text = args.get(3).cloned().unwrap_or(Value::Null).stringify();
+                // Python: `font = None if isinstance(font_arg, str) else font_arg`
+                // — every runtime call ends up with the default 8x8 font.
+                let size = int_arg(args.get(5)).unwrap_or(1);
+                let color = match args.get(6) {
+                    Some(color) => Self::chitra_color(color)?,
+                    None => ch::get_color("black")?,
+                };
+                ch::draw_text(&mut canvas.borrow_mut(), x, y, &text, color, size);
+                Ok(args.first().cloned().unwrap_or(Value::Null))
+            }
+            Builtin::ChitraTextCentered => {
+                reject_kwargs("_chitra_text_centered", &kwargs)?;
+                let canvas = canvas_arg(args.first())?;
+                let y = int_arg(args.get(1))?;
+                let text = args.get(2).cloned().unwrap_or(Value::Null).stringify();
+                let color = match args.get(3) {
+                    Some(color) => Self::chitra_color(color)?,
+                    None => ch::get_color("black")?,
+                };
+                let scale = int_arg(args.get(4)).unwrap_or(1);
+                ch::draw_text_centered(&mut canvas.borrow_mut(), y, &text, color, scale);
+                Ok(args.first().cloned().unwrap_or(Value::Null))
+            }
+            Builtin::ChitraSave => {
+                reject_kwargs("_chitra_save", &kwargs)?;
+                let canvas = canvas_arg(args.first())?;
+                let path = args.get(1).cloned().unwrap_or(Value::Null).stringify();
+                ch::save_png(&canvas.borrow(), &normalize_path(&path).to_string_lossy())?;
+                Ok(Value::Null)
+            }
+            Builtin::ChitraLoad => {
+                reject_kwargs("_chitra_load", &kwargs)?;
+                let path = args.first().cloned().unwrap_or(Value::Null).stringify();
+                let canvas = ch::load_png(&normalize_path(&path).to_string_lossy())?;
+                Ok(Value::Canvas(Rc::new(RefCell::new(canvas))))
+            }
+            Builtin::ChitraColor => {
+                reject_kwargs("_chitra_color", &kwargs)?;
+                let name = args.first().cloned().unwrap_or(Value::Null).stringify();
+                Ok(Value::Color(ch::get_color(&name)?))
+            }
+            Builtin::ChitraColors => {
+                reject_kwargs("_chitra_colors", &kwargs)?;
+                let names = ch::list_colors()
+                    .into_iter()
+                    .map(Value::Str)
+                    .collect::<Vec<_>>();
+                Ok(Value::List(Rc::new(RefCell::new(names))))
+            }
+            Builtin::ChitraWidth => {
+                reject_kwargs("_chitra_width", &kwargs)?;
+                let canvas = canvas_arg(args.first())?;
+                let width = canvas.borrow().width;
+                Ok(Value::Int(width))
+            }
+            Builtin::ChitraHeight => {
+                reject_kwargs("_chitra_height", &kwargs)?;
+                let canvas = canvas_arg(args.first())?;
+                let height = canvas.borrow().height;
+                Ok(Value::Int(height))
+            }
+            Builtin::ChitraPixelGet => {
+                reject_kwargs("_chitra_pixel_get", &kwargs)?;
+                let canvas = canvas_arg(args.first())?;
+                let x = int_arg(args.get(1))?;
+                let y = int_arg(args.get(2))?;
+                let color = canvas.borrow().get_pixel(x, y)?;
+                Ok(Value::Color(color))
+            }
+            Builtin::ChitraPixelSet => {
+                reject_kwargs("_chitra_pixel_set", &kwargs)?;
+                let canvas = canvas_arg(args.first())?;
+                let x = int_arg(args.get(1))?;
+                let y = int_arg(args.get(2))?;
+                let color = Self::chitra_color(args.get(3).unwrap_or(&Value::Str("black".into())))?;
+                canvas.borrow_mut().set_pixel(x, y, color);
+                Ok(args.first().cloned().unwrap_or(Value::Null))
+            }
+            Builtin::ChitraClear => {
+                reject_kwargs("_chitra_clear", &kwargs)?;
+                let canvas = canvas_arg(args.first())?;
+                let color = match args.get(1) {
+                    Some(color) => Self::chitra_color(color)?,
+                    None => ch::get_color("white")?,
+                };
+                canvas.borrow_mut().fill(color);
+                Ok(args.first().cloned().unwrap_or(Value::Null))
+            }
+            Builtin::ChitraGradient => {
+                reject_kwargs("_chitra_gradient", &kwargs)?;
+                let canvas = canvas_arg(args.first())?;
+                let c1 = Self::chitra_color(args.get(1).unwrap_or(&Value::Str("black".into())))?;
+                let c2 = Self::chitra_color(args.get(2).unwrap_or(&Value::Str("white".into())))?;
+                ch::gradient_builtin(&mut canvas.borrow_mut(), c1, c2);
+                Ok(args.first().cloned().unwrap_or(Value::Null))
+            }
+            Builtin::ChitraRotate => {
+                reject_kwargs("_chitra_rotate", &kwargs)?;
+                let canvas = canvas_arg(args.first())?;
+                let angle = match args.get(1) {
+                    Some(Value::Float(v)) => *v,
+                    Some(Value::Int(v)) => *v as f64,
+                    Some(Value::Bool(v)) => {
+                        if *v {
+                            1.0
+                        } else {
+                            0.0
+                        }
+                    }
+                    Some(_) | None => 0.0,
+                };
+                let borrowed = canvas.borrow();
+                let center_x = match args.get(2) {
+                    Some(v) => int_arg(Some(v))?,
+                    None => borrowed.width / 2,
+                };
+                let center_y = match args.get(3) {
+                    Some(v) => int_arg(Some(v))?,
+                    None => borrowed.height / 2,
+                };
+                let rotated = ch::effects::rotate(&borrowed, angle, center_x, center_y);
+                drop(borrowed);
+                Ok(Value::Canvas(Rc::new(RefCell::new(rotated))))
+            }
+            Builtin::ChitraMandala => {
+                reject_kwargs("_chitra_mandala", &kwargs)?;
+                let canvas = canvas_arg(args.first())?;
+                let center_x = match args.get(1) {
+                    Some(v) => int_arg(Some(v))?,
+                    None => canvas.borrow().width / 2,
+                };
+                let center_y = match args.get(2) {
+                    Some(v) => int_arg(Some(v))?,
+                    None => canvas.borrow().height / 2,
+                };
+                let radius = match args.get(3) {
+                    Some(v) => int_arg(Some(v))?,
+                    None => canvas.borrow().width.min(canvas.borrow().height) / 3,
+                };
+                let petals = match args.get(4) {
+                    Some(v) => int_arg(Some(v))?.max(1),
+                    None => 12,
+                };
+                let palette: Vec<ChitraColor> = match args.get(5) {
+                    Some(Value::List(items)) => items
+                        .borrow()
+                        .iter()
+                        .map(Self::chitra_color)
+                        .collect::<Result<Vec<_>, _>>()?,
+                    Some(Value::Tuple(items)) => items
+                        .iter()
+                        .map(Self::chitra_color)
+                        .collect::<Result<Vec<_>, _>>()?,
+                    Some(other) => vec![Self::chitra_color(other)?],
+                    None => vec![
+                        ch::get_color("red")?,
+                        ch::get_color("green")?,
+                        ch::get_color("blue")?,
+                        ch::get_color("yellow")?,
+                    ],
+                };
+                ch::effects::mandala_pattern(&mut canvas.borrow_mut(), center_x, center_y, radius, petals, &palette);
+                Ok(args.first().cloned().unwrap_or(Value::Null))
+            }
+            Builtin::ChitraKaleidoscope => {
+                reject_kwargs("_chitra_kaleidoscope", &kwargs)?;
+                let canvas = canvas_arg(args.first())?;
+                // Python: segments = max(2, int(args[1])) if len(args) > 1 else 8.
+                let segments = match args.get(1) {
+                    Some(v) => int_arg(Some(v))?.max(2),
+                    None => 8,
+                };
+                let result = ch::effects::kaleidoscope(&canvas.borrow(), segments);
+                Ok(Value::Canvas(Rc::new(RefCell::new(result))))
+            }
+            Builtin::Unsupported(name) => Err(VmError::UnsupportedBuiltin(name)),
+            other_builtin => {
+                // Non-chitra builtins must never reach this helper.
+                let _ = other_builtin;
+                Err(VmError::UnsupportedBuiltin("chitra dispatch".to_string()))
+            }
+        }
+    }
+
+    /// Sansmatic verbose logging mirrors Python's `sys.stdout.write` inside
+    /// `_log` — messages interleave with program output in call order.
+    fn emit_sansmatic_logs(&mut self, logs: Vec<String>) {
+        for message in logs {
+            self.output.push_str(&message);
+            self.output.push('\n');
+        }
+    }
+
+    /// Python `_vak_result_is_ok` / `_vak_result_is_err`: a 2-tuple whose
+    /// first element equals the tag string.
+    fn result_tuple_has_tag(value: Option<&Value>, tag: &str) -> bool {
+        match value {
+            Some(Value::Tuple(items)) if items.len() == 2 => {
+                items.first().map(|head| head.cmp_eq(&Value::Str(tag.to_string()))).unwrap_or(false)
+            }
+            _ => false,
+        }
+    }
+}
+
+/// Python `json.dumps(obj, ensure_ascii=False)` — hand-rolled to preserve
+/// Vak dict insertion order and Python's key-coercion rules.
+fn json_encode(value: &Value) -> Result<String, VmError> {
+    let mut out = String::new();
+    json_encode_into(value, &mut out)?;
+    Ok(out)
+}
+
+fn json_encode_into(value: &Value, out: &mut String) -> Result<(), VmError> {
+    match value {
+        Value::Null => out.push_str("null"),
+        Value::Bool(true) => out.push_str("true"),
+        Value::Bool(false) => out.push_str("false"),
+        Value::Int(v) => out.push_str(&v.to_string()),
+        Value::Float(v) => {
+            if !v.is_finite() {
+                return Err(VmError::UnsupportedBuiltin(
+                    "जेसन_लिखो: Out of range float values are not JSON compliant".to_string(),
+                ));
+            }
+            let mut text = v.to_string();
+            if !text.contains('.') && !text.contains('e') && !text.contains('E') {
+                text.push_str(".0");
+            }
+            out.push_str(&text);
+        }
+        Value::Str(text) => json_encode_string(text, out),
+        Value::List(items) => {
+            out.push('[');
+            for (index, item) in items.borrow().iter().enumerate() {
+                if index > 0 {
+                    out.push_str(", ");
+                }
+                json_encode_into(item, out)?;
+            }
+            out.push(']');
+        }
+        // Python json serializes tuples as arrays too.
+        Value::Tuple(items) => {
+            out.push('[');
+            for (index, item) in items.iter().enumerate() {
+                if index > 0 {
+                    out.push_str(", ");
+                }
+                json_encode_into(item, out)?;
+            }
+            out.push(']');
+        }
+        Value::Dict(items) => {
+            out.push('{');
+            for (index, (key, entry)) in items.borrow().iter().enumerate() {
+                if index > 0 {
+                    out.push_str(", ");
+                }
+                json_encode_into(&Value::Str(json_dict_key(key)?), out)?;
+                out.push_str(": ");
+                json_encode_into(entry, out)?;
+            }
+            out.push('}');
+        }
+        other => {
+            return Err(VmError::UnsupportedBuiltin(format!(
+                "जेसन_लिखो: Object of type {} is not JSON serializable",
+                other.type_name()
+            )));
+        }
+    }
+    Ok(())
+}
+
+/// Python json.dumps dict-key coercion: str/int/float/bool/None become
+/// strings ("true"/"false"/"null"), everything else is a TypeError.
+fn json_dict_key(key: &Value) -> Result<String, VmError> {
+    match key {
+        Value::Str(text) => Ok(text.clone()),
+        Value::Int(v) => Ok(v.to_string()),
+        Value::Bool(true) => Ok("true".to_string()),
+        Value::Bool(false) => Ok("false".to_string()),
+        Value::Null => Ok("null".to_string()),
+        Value::Float(v) => {
+            let mut text = v.to_string();
+            if !text.contains('.') && !text.contains('e') && !text.contains('E') {
+                text.push_str(".0");
+            }
+            Ok(text)
+        }
+        other => Err(VmError::UnsupportedBuiltin(format!(
+            "जेसन_लिखो: keys must be str, int, float, bool or None, not {}",
+            other.type_name()
+        ))),
+    }
+}
+
+fn json_encode_string(text: &str, out: &mut String) {
+    out.push('"');
+    for ch in text.chars() {
+        match ch {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            '\u{08}' => out.push_str("\\b"),
+            '\u{0c}' => out.push_str("\\f"),
+            control if (control as u32) < 0x20 => {
+                out.push_str(&format!("\\u{:04x}", control as u32));
+            }
+            other => out.push(other),
+        }
+    }
+    out.push('"');
+}
+
+/// Python `json.loads` result mapping (with insertion-order objects).
+fn json_to_value(parsed: &serde_json::Value) -> Value {
+    match parsed {
+        serde_json::Value::Null => Value::Null,
+        serde_json::Value::Bool(flag) => Value::Bool(*flag),
+        serde_json::Value::Number(number) => {
+            if let Some(int) = number.as_i64() {
+                Value::Int(int)
+            } else if let Some(uint) = number.as_u64() {
+                Value::Int(uint as i64)
+            } else {
+                Value::Float(number.as_f64().unwrap_or(0.0))
+            }
+        }
+        serde_json::Value::String(text) => Value::Str(text.clone()),
+        serde_json::Value::Array(items) => {
+            Value::List(Rc::new(RefCell::new(items.iter().map(json_to_value).collect())))
+        }
+        serde_json::Value::Object(map) => {
+            let entries = map
+                .iter()
+                .map(|(key, value)| (Value::Str(key.clone()), json_to_value(value)))
+                .collect::<Vec<_>>();
+            Value::Dict(Rc::new(RefCell::new(entries)))
+        }
+    }
+}
+
+/// Read a "valid"-style boolean field out of a report dict.
+fn dict_field_truthy(report: &Value, key: &str) -> bool {
+    match report {
+        Value::Dict(items) => items
+            .borrow()
+            .iter()
+            .find(|(entry_key, _)| entry_key.cmp_eq(&Value::Str(key.to_string())))
+            .map(|(_, value)| value.truthy())
+            .unwrap_or(false),
+        _ => false,
+    }
+}
+
+/// Python `_match_pattern_spec` (runtime/src/vm.py): match `value` against a
+/// compiler-emitted pattern spec tuple. Returns the binding dict, or None
+/// when the pattern does not match.
+fn match_pattern_spec(value: &Value, spec: &Value) -> Option<BTreeMap<String, Value>> {
+    let items = match spec {
+        Value::Tuple(items) if !items.is_empty() => items,
+        _ => return None,
+    };
+    let kind = items.first()?.stringify();
+    match kind.as_str() {
+        "wildcard" => Some(BTreeMap::new()),
+        "bind" => {
+            let name = items.get(1)?.stringify();
+            let mut bindings = BTreeMap::new();
+            bindings.insert(name, value.clone());
+            Some(bindings)
+        }
+        "literal" => {
+            let expected = items.get(1)?;
+            if value.cmp_eq(expected) {
+                Some(BTreeMap::new())
+            } else {
+                None
+            }
+        }
+        "sequence" => {
+            let sequence_kind = items.get(1)?.stringify();
+            let element_specs = match items.get(2)? {
+                Value::List(items) => items.borrow().clone(),
+                Value::Tuple(items) => items.clone(),
+                _ => return None,
+            };
+            let rest_name = match items.get(3)? {
+                Value::Null => None,
+                other => Some(other.stringify()),
+            };
+            // Python: 'list' matches only lists, 'tuple' only tuples.
+            let elements: Vec<Value> = match (sequence_kind.as_str(), value) {
+                ("list", Value::List(items)) => items.borrow().clone(),
+                ("tuple", Value::Tuple(items)) => items.clone(),
+                _ => return None,
+            };
+            if rest_name.is_none() && elements.len() != element_specs.len() {
+                return None;
+            }
+            if rest_name.is_some() && elements.len() < element_specs.len() {
+                return None;
+            }
+            let mut bindings = BTreeMap::new();
+            for (index, element_spec) in element_specs.iter().enumerate() {
+                let matched = match_pattern_spec(&elements[index], element_spec)?;
+                bindings = merge_pattern_bindings(bindings, matched)?;
+            }
+            if let Some(rest) = rest_name {
+                let remainder: Vec<Value> = elements[element_specs.len()..].to_vec();
+                let rest_value = if sequence_kind == "list" {
+                    Value::List(Rc::new(RefCell::new(remainder)))
+                } else {
+                    Value::Tuple(remainder)
+                };
+                bindings.insert(rest, rest_value);
+            } else if elements.len() != element_specs.len() {
+                return None;
+            }
+            Some(bindings)
+        }
+        "call" => {
+            let callee_name = items.get(1)?.stringify();
+            let arg_specs = match items.get(2)? {
+                Value::List(items) => items.borrow().clone(),
+                Value::Tuple(items) => items.clone(),
+                _ => return None,
+            };
+            // Python: ('call', name, ...) matches a tagged-union tuple whose
+            // first element is the variant name, or a VakInstance of a class
+            // with the same name (attrs become the arguments in dict order).
+            let args: Vec<Value> = match value {
+                Value::Tuple(items)
+                    if !items.is_empty() && items[0].cmp_eq(&Value::Str(callee_name.clone())) =>
+                {
+                    items[1..].to_vec()
+                }
+                Value::List(items)
+                    if !items.borrow().is_empty()
+                        && items.borrow()[0].cmp_eq(&Value::Str(callee_name.clone())) =>
+                {
+                    items.borrow()[1..].to_vec()
+                }
+                Value::Instance(instance) => {
+                    let instance = instance.borrow();
+                    if instance.klass.name != callee_name {
+                        return None;
+                    }
+                    instance.attrs.values().cloned().collect::<Vec<_>>()
+                }
+                _ => return None,
+            };
+            if args.len() != arg_specs.len() {
+                return None;
+            }
+            let mut bindings = BTreeMap::new();
+            for (arg_value, arg_spec) in args.iter().zip(arg_specs.iter()) {
+                let matched = match_pattern_spec(arg_value, arg_spec)?;
+                bindings = merge_pattern_bindings(bindings, matched)?;
+            }
+            Some(bindings)
+        }
+        _ => None,
+    }
+}
+
+/// Python `_merge_pattern_bindings`: conflicting duplicate bindings mean the
+/// pattern does not match.
+fn merge_pattern_bindings(
+    left: BTreeMap<String, Value>,
+    right: BTreeMap<String, Value>,
+) -> Option<BTreeMap<String, Value>> {
+    let mut merged = left;
+    for (key, value) in right {
+        if let Some(existing) = merged.get(&key) {
+            if !existing.cmp_eq(&value) {
+                return None;
+            }
+        }
+        merged.insert(key, value);
+    }
+    Some(merged)
 }
 
 fn reject_kwargs(name: &str, kwargs: &BTreeMap<String, Value>) -> Result<(), VmError> {
@@ -3202,8 +4844,15 @@ fn pop_kwargs(stack: &mut Vec<Value>) -> Result<BTreeMap<String, Value>, VmError
     Ok(kwargs)
 }
 
-/// Python bitwise binary operator semantics: bools participate as 0/1
-/// (bool & bool stays bool), ints stay ints, everything else is a TypeError.
+/// Python bools are an int subclass, so arithmetic (`// % **`) treats them
+/// as 0/1 and returns ints. Normalize before numeric dispatch.
+fn normalize_bool(value: &Value) -> Value {
+    match value {
+        Value::Bool(flag) => Value::Int(if *flag { 1 } else { 0 }),
+        other => other.clone(),
+    }
+}
+
 fn bitwise(
     left: &Value,
     right: &Value,
@@ -3520,6 +5169,7 @@ fn jump_target(pc: usize, instruction_size: usize, offset: isize, code_len: usiz
 #[cfg(test)]
 mod tests {
     use std::collections::{BTreeMap, BTreeSet};
+    use std::rc::Rc;
 
     use crate::abi::{AbiEnvelope, AbiValue, BytecodeAbi};
 
@@ -3623,7 +5273,7 @@ mod tests {
         ];
 
         let mut vm = Vm::new();
-        let result = vm.run(&module).expect("function calls execute");
+        let result = vm.run(Rc::new(module)).expect("function calls execute");
         assert_eq!(result.output, "11\n13\n");
     }
 

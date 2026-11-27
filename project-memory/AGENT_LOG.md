@@ -251,3 +251,80 @@ python-reference-runtime CI workflow. Smoke test stays Windows-bound.
 **Honest limits:** compiler.vak itself still needs पायथन_आयात (bootstrap
 driver) so whole-file parity for it waits on the Stage 3+ bridge split;
 native ints are i64 (no bigint; overflow raises instead of wrapping).
+
+---
+
+## [2026-11-27 10:30 IST] — Session 5: Stage 2 completion pass — 27/33 corpus parity (AI agent, Z.ai)
+
+**Directive:** "Look at your Not Done / Shortcuts Taken list above and finish
+the remaining work" — no lazy deferrals; complete what can be built cleanly.
+
+**Corpus parity: 13/33 → 27/33 byte-identical.** Every fix driven by the
+differential harness (`scripts/parity_check.py` in the workspace), traced to
+the exact opcode/builtin, matched against the Python VM's actual behavior.
+
+**VM mechanics (found by tracing the 9 "object not callable: null" files):**
+1. Cross-module function resolution: program-defined callbacks passed into
+   imported modules (e.g. `दौड़_जीती` into `event_loop`) carried no defining
+   root. Added `Vm::program_root` + fallback in `call_value` mirroring
+   Python `_resolve_function_bytecode` (current frame → frames[0]). Fixes
+   async_library_demo (the Vak event_loop is pure Vak — no coroutines needed).
+2. Python bools are int subclasses: `2 * False`, `True + 1`, bool floor-div/
+   modulo/pow now normalize via `normalize_bool` (fixes macro_examples'
+   `x * (-1 + 2*(x >= 0))` macro expansion). `-True` handled; NOTE the Vak
+   type checker rejects `-bool`/`bool & bool` upstream, so checked bytecode
+   never exercises those arms.
+
+**Ported subsystems (new Rust modules, no stubs, each with unit tests):**
+- `chitrakala.rs` (~1500 ln): full port of runtime/src/bridge/chitrakala —
+  color tables (insertion order matters for `_chitra_colors`), pixel engine,
+  Bresenham/midpoint/scanline primitives, 8x8 bitmap font + Devanagari
+  attaching marks, effects (rotate/mandala/kaleidoscope/gradient), PNG
+  encoder (stored-block zlib + CRC32/Adler32) and a full DEFLATE inflate
+  (stored/fixed/dynamic Huffman) for `load_png`. `Value::Canvas`/`Color`.
+- `sansmatic.rs` (~1300 ln): full proof-engine port — define/assert/rule/
+  evaluate/is_provable/backward_chain, forward chaining to fixpoint,
+  proof obligations + contradictions, theorems (register/rule/list/details),
+  trace events with ordered fields, summaries, trees, explanations,
+  snapshots. Engine `_log` messages interleave with program output exactly
+  (verbose stdout parity). Engine state lives per-VM (`Vm::sansmatic`).
+- `atmalipi.rs`: भाव/अवस्था tables, read/all/历史, `Value::Atma` with the
+  exact `str(AtmaValue)` format; per-VM history.
+- `semantic.rs`: dharma specs/validation, karaka signatures/roles, nyaya
+  syllogism, पदार्थ classification — ordered report dicts match Python key
+  order exactly.
+- `http_client.rs`: HTTP/1.1 over std::net for `जाल_*` — status/header/
+  chunked parsing, byte-identical success bodies AND Python error shapes
+  (`<urlopen error [Errno 111] ...>`, `HTTP Error: HTTP Error 404: Not
+  Found`) — verified live against a local HTTP server via the harness.
+- `regex_engine.rs`: backtracking regex (classes/ranges/escapes/groups/
+  alternation/greedy quantifiers/`{m,n}`) for `रेगेक्स_खोज` (re.match) and
+  `रेगेक्स_बदलो` (re.sub with \1 refs) — verified against CPython
+  (including the zero-width `a*` sub semantics).
+
+**Builtins added:** 60+ (Atma ×10, semantic guards ×8, sansmatic ×22, HTTP
+×5, regex ×2, math helpers ×7, result tuples ×6, enumerate/zip/map/filter,
+json ×2, time/sleep/platform/cwd/env/system, `__match_pattern__`).
+
+**Tests:** tests/test_rust_vm_parity.py grew a SUBSYSTEM_CORPUS (14 files)
++ 7 new parity units (bool-arith, patterns+results, sansmatic, guards,
+atmalipi, chitrakala, iteration/json, regex) — 12 tests / 27 subtests, all
+byte-verified against the Python VM. cargo test: 19 units OK.
+
+**Docs:** docs/compiler-dialect.md rewritten — ported subsystems listed,
+exclusions narrowed to codex/rupantar/python-bridge/coroutines/threads/https
+with reasons.
+
+**Gates (all green):** master_test.py 5/5 ("100% PRODUCTION READY"),
+runtime/run_tests.py All PASSED, cargo test 19/19, parity suite 12/12,
+differential corpus 27/33.
+
+**Honest leftovers (doable next pass, not blockers):** कोडेक्स + रूपान्तर
+need a Rust-side Vak front-end (lexer/parser/compiler ≈ Stage-3 scale) for
+output validation — 4 corpus files (ecosystem_full_stack, tooling_diagnostics,
+vak_self_check, mission_control) blocked on it; पायथन_आयात subprocess bridge
+designed (persistent JSON-lines session, object ids) — 2 corpus files
+(kootlekh, py_bridge) additionally non-deterministic IN THE PYTHON VM
+(random/timestamps), so byte-parity is impossible for them even Python-vs-
+Python. Coroutines (MAKE_COROUTINE/AWAIT), threads (needs Arc refactor),
+HTTPS (needs TLS) — same classification.

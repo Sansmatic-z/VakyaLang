@@ -28,10 +28,13 @@ from runtime.src.interpreter import VakInterpreter  # noqa: E402
 
 CRATE_DIR = PROJECT_ROOT / "native" / "vakvm-rs"
 
-# Dialect programs with verified identical output on both VMs. Every entry
-# must avoid the out-of-dialect features documented in
-# docs/compiler-dialect.md (async, vibhakti, sansmatic, codex, graphics,
-# python bridge).
+# Programs with verified identical output on both VMs. The first block is the
+# pure compiler dialect (docs/compiler-dialect.md); the second block uses the
+# subsystems ported after Stage 2 (graphics, pattern matching / tagged
+# unions, the sansmatic proof engine, AtmaLipi, semantic guards, the pure-Vak
+# event loop, and macros). The remaining corpus files (codex, rupantar,
+# python bridge, non-deterministic demos) are documented exclusions in
+# docs/compiler-dialect.md.
 DIALECT_CORPUS = [
     "examples/data.vak",
     "examples/data_sangrah_udaharan.vak",
@@ -46,6 +49,23 @@ DIALECT_CORPUS = [
     "examples/vyapak.vak",
     "examples/webgen.vak",
     "tests/master_test.vak",
+]
+
+SUBSYSTEM_CORPUS = [
+    "examples/async_library_demo.vak",
+    "examples/chitrakala_example.vak",
+    "examples/chitrakala_flag.vak",
+    "examples/chitrakala_geometric_showcase.vak",
+    "examples/chitrakala_mandala.vak",
+    "examples/chitrakala_star_weave.vak",
+    "examples/chitrakala_yantra.vak",
+    "examples/gudhartha_semantic_demo.vak",
+    "examples/logical_inference_showcase.vak",
+    "examples/macro_examples.vak",
+    "examples/tier2_pratyabhijna_phala.vak",
+    "examples/tier3_data_types.vak",
+    "examples/type_system_v1.vak",
+    "examples/unified_test.vak",
 ]
 
 
@@ -119,7 +139,7 @@ class RustVmParityTests(unittest.TestCase):
             return completed.stdout
 
     def test_dialect_corpus_output_parity(self):
-        for relative in DIALECT_CORPUS:
+        for relative in DIALECT_CORPUS + SUBSYSTEM_CORPUS:
             with self.subTest(source=relative):
                 source_path = PROJECT_ROOT / relative
                 self.assertTrue(source_path.exists(), f"missing corpus file {relative}")
@@ -182,6 +202,177 @@ class RustVmParityTests(unittest.TestCase):
         expected = "True\nनमस्ते\nनमस्ते जगत्\nTrue\nFalse\n"
         with tempfile.TemporaryDirectory() as td:
             source_path = Path(td) / "fileio.vak"
+            source_path.write_text(source, encoding="utf-8")
+            self.assertEqual(self._run_rust_vak(source_path), expected)
+            self.assertEqual(_run_python_vak(source_path), expected)
+
+
+    def test_bool_arithmetic_matches_python(self):
+        # Python bools are int subclasses; macros like `x * (-1 + 2*(x>=0))`
+        # rely on it (Session 5 regression for macro_examples.vak).
+        source = (
+            "चर a = २ * (असत्य)\n"
+            "मुद्रय a\n"
+            "चर b = सत्य + १\n"
+            "मुद्रय b\n"
+            "चर c = (३ >= ५) * ७\n"
+            "मुद्रय c\n"
+            "मुद्रय सत्य == १\n"
+        )
+        expected = "0\n2\n0\nTrue\n"
+        with tempfile.TemporaryDirectory() as td:
+            source_path = Path(td) / "bool_arith.vak"
+            source_path.write_text(source, encoding="utf-8")
+            self.assertEqual(self._run_rust_vak(source_path), expected)
+            self.assertEqual(_run_python_vak(source_path), expected)
+
+    def test_pattern_matching_and_result_tuples(self):
+        # Tagged unions (डेटा), प्रत्यभिज्ञा patterns, सिद्ध/असिद्ध result
+        # tuples — tier2/tier3/type_system subsystem.
+        source = (
+            "डेटा विकल्प[T]:\n"
+            "    कुछ(T)\n"
+            "    रिक्त\n"
+            "कर्म भाग(क, ख):\n"
+            "    यदि ख == ०:\n"
+            "        वापस असिद्ध(\"शून्य\")\n"
+            "    वापस सिद्ध(क // ख)\n"
+            "कर्म शीर्ष_मान(मान: विकल्प[संख्या]) → संख्या:\n"
+            "    प्रत्यभिज्ञा मान:\n"
+            "        कुछ(x):\n"
+            "            वापस x\n"
+            "        रिक्त():\n"
+            "            वापस ०\n"
+            "मुद्रय शीर्ष_मान(कुछ(५))\n"
+            "मुद्रय शीर्ष_मान(रिक्त())\n"
+            "चर परिणाम = भाग(१०, २)\n"
+            "प्रत्यभिज्ञा परिणाम:\n"
+            "    सिद्ध(उत्तर):\n"
+            "        मुद्रय \"सफल:\"\n"
+            "        मुद्रय उत्तर\n"
+            "    असिद्ध(त्रुटि):\n"
+            "        मुद्रय \"विफल:\"\n"
+            "        मुद्रय त्रुटि\n"
+        )
+        expected = "5\n0\nसफल:\n5\n"
+        with tempfile.TemporaryDirectory() as td:
+            source_path = Path(td) / "patterns.vak"
+            source_path.write_text(source, encoding="utf-8")
+            self.assertEqual(self._run_rust_vak(source_path), expected)
+            self.assertEqual(_run_python_vak(source_path), expected)
+
+    def test_sansmatic_proof_engine_matches_python(self):
+        # परिभाषय / नियम / मूल्यांकन / सिद्ध_है — forward + backward chaining.
+        source = (
+            "परिभाषय(\"अग्नि\", {\"ताप\"})\n"
+            "नियम(\"*\", \"HAS\", \"ताप\", \"*\", \"IS\", \"तेज\")\n"
+            "मुद्रय मूल्यांकन(\"अग्नि\", \"IS\", \"तेज\")\n"
+            "मुद्रय सिद्ध_है(\"अग्नि\", \"IS\", \"तेज\")\n"
+            "मुद्रय मूल्यांकन(\"जल\", \"IS\", \"तेज\")\n"
+        )
+        # The engine's verbose log writes to stdout AND मुद्रय prints the
+        # returned message, so each मूल्यांकन line appears twice (Python-verified).
+        expected = (
+            "[परिभाषा] अग्नि = {ताप}\n"
+            "[नियम] * HAS ताप ⇒ * IS तेज\n"
+            "[मूल्यांकन✔] अग्नि IS तेज — सिद्ध (derivable) ✓\n"
+            "[मूल्यांकन✔] अग्नि IS तेज — सिद्ध (derivable) ✓\n"
+            "True\n"
+            "[मूल्यांकन✗] जल IS तेज — असिद्ध (not derivable)\n"
+            "[मूल्यांकन✗] जल IS तेज — असिद्ध (not derivable)\n"
+        )
+        with tempfile.TemporaryDirectory() as td:
+            source_path = Path(td) / "sansmatic.vak"
+            source_path.write_text(source, encoding="utf-8")
+            self.assertEqual(self._run_rust_vak(source_path), expected)
+            self.assertEqual(_run_python_vak(source_path), expected)
+
+    def test_dharma_karaka_nyaya_matches_python(self):
+        # गूढार्थ semantic guards (runtime/src/semantic_guards.py port).
+        source = (
+            "चर धर्म = धर्म_निर्माण(\"धनात्मक_संख्या\", \"संख्या\", [\"धनात्मक\", \"सम\"])\n"
+            "मुद्रय धर्म_मान्य_है(धर्म, ४२)\n"
+            "मुद्रय धर्म_मान्य_है(धर्म, -३)\n"
+            "मुद्रय पदार्थ_वर्गीकरण(\"है\")\n"
+            "मुद्रय पदार्थ_वर्गीकरण(शून्य)\n"
+            "चर रिपोर्ट = न्याय_सिद्धि_रिपोर्ट(\"प\", \"ह\", \"उ\", \"उप\", \"प\")\n"
+            "मुद्रय रिपोर्ट[\"valid\"]\n"
+        )
+        expected = "True\nFalse\nद्रव्य\nअभाव\nTrue\n"
+        with tempfile.TemporaryDirectory() as td:
+            source_path = Path(td) / "guards.vak"
+            source_path.write_text(source, encoding="utf-8")
+            self.assertEqual(self._run_rust_vak(source_path), expected)
+            self.assertEqual(_run_python_vak(source_path), expected)
+
+    def test_atmalipi_metadata_matches_python(self):
+        source = (
+            "चर मूल्य = आत्म_मूल्य(\"शांत है\", \"शान्त\", \"स्वयं_बोध\")\n"
+            "मुद्रय मूल्य\n"
+            "मुद्रय भाव_पढ़ो(\"शान्त\")\n"
+            "मुद्रय अवस्था_पढ़ो(\"LEARNING\")\n"
+            "मुद्रय आत्म_भाव(मूल्य)\n"
+            "मुद्रय आत्म_मूल(मूल्य)\n"
+            "मुद्रय आत्म_है(मूल्य)\n"
+            "मुद्रय दीर्घता(सभी_भाव())\n"
+        )
+        expected = "शांत है {शान्त} [स्वयं_बोध]\nशान्त (CALM)\nसीख_रहा (LEARNING)\nशान्त\nशांत है\nTrue\n16\n"
+        with tempfile.TemporaryDirectory() as td:
+            source_path = Path(td) / "atma.vak"
+            source_path.write_text(source, encoding="utf-8")
+            self.assertEqual(self._run_rust_vak(source_path), expected)
+            self.assertEqual(_run_python_vak(source_path), expected)
+
+    def test_chitrakala_canvas_matches_python(self):
+        # Graphics: pixel-level canvas operations + colors list parity.
+        source = (
+            "कैनवास = _chitra_canvas(४, ४, \"श्वेत\")\n"
+            "_chitra_line(कैनवास, ०, ०, ३, ३, \"rakta\")\n"
+            "_chitra_circle(कैनवास, २, २, १, \"nila\", सत्य)\n"
+            "मुद्रय _chitra_width(कैनवास)\n"
+            "मुद्रय _chitra_height(कैनवास)\n"
+            "मुद्रय कैनवास\n"
+            "मुद्रय दीर्घता(_chitra_colors())\n"
+            "मुद्रय _chitra_pixel_get(कैनवास, ०, ०)\n"
+            "_chitra_save(कैनवास, \"परीक्षा.png\")\n"
+            "मुद्रय अस्तित्व(\"परीक्षा.png\")\n"
+        )
+        expected = "4\n4\nChitraCanvas(4x4)\n50\nChitraColor(255, 0, 0, 255)\nTrue\n"
+        with tempfile.TemporaryDirectory() as td:
+            source_path = Path(td) / "chitra.vak"
+            source_path.write_text(source, encoding="utf-8")
+            self.assertEqual(self._run_rust_vak(source_path), expected)
+            self.assertEqual(_run_python_vak(source_path), expected)
+
+    def test_iteration_and_json_builtins_match_python(self):
+        source = (
+            "मुद्रय enumerate([\"a\", \"b\"])[०]\n"
+            "मुद्रय zip([१, २, ३], [४, ५])[१]\n"
+            "मुद्रय map(कर्म(x): x * २, [१, २, ३])\n"
+            "मुद्रय filter(कर्म(x): x > १, [१, २, ३])\n"
+            "मुद्रय जेसन_लिखो({\"नाम\": \"राज\", \"संख्या\": ७})\n"
+            "चर विश्लेषित = जेसन_पढ़ो('{\"अ\": 1, \"ब\": [2, 3]}')\n"
+            "मुद्रय विश्लेषित[\"अ\"] + विश्लेषित[\"ब\"][१]\n"
+            "मुद्रय _math_floor(३.७)\n"
+            "मुद्रय _math_degrees(३.१४१५९२६५३५८९७९३)\n"
+        )
+        expected = "(0, 'a')\n(2, 5)\n[2, 4, 6]\n[2, 3]\n{\"नाम\": \"राज\", \"संख्या\": 7}\n4\n3\n180.0\n"
+        with tempfile.TemporaryDirectory() as td:
+            source_path = Path(td) / "iter_json.vak"
+            source_path.write_text(source, encoding="utf-8")
+            self.assertEqual(self._run_rust_vak(source_path), expected)
+            self.assertEqual(_run_python_vak(source_path), expected)
+
+    def test_regex_builtins_match_python(self):
+        source = (
+            "मुद्रय रेगेक्स_खोज(\"\\\\d+\", \"123abc\")\n"
+            "मुद्रय रेगेक्स_खोज(\"^[a-z]+$\", \"Hello\")\n"
+            "मुद्रय रेगेक्स_बदलो(\"\\\\d+\", \"#\", \"a1b22\")\n"
+            "मुद्रय रेगेक्स_बदलो(\"\\\\s+\", \"_\", \"a b c\")\n"
+        )
+        expected = "True\nFalse\na#b#\na_b_c\n"
+        with tempfile.TemporaryDirectory() as td:
+            source_path = Path(td) / "regex.vak"
             source_path.write_text(source, encoding="utf-8")
             self.assertEqual(self._run_rust_vak(source_path), expected)
             self.assertEqual(_run_python_vak(source_path), expected)

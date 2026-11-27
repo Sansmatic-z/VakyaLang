@@ -19,7 +19,8 @@ fn main() -> ExitCode {
     };
 
     let mut vm = Vm::new();
-    match vm.run(&envelope.bytecode) {
+    let bytecode = std::rc::Rc::new(envelope.bytecode);
+    match vm.run(bytecode) {
         Ok(result) => {
             print!("{}", result.output);
             ExitCode::SUCCESS

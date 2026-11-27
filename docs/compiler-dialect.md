@@ -40,25 +40,45 @@ dialect with output parity against the Python VM (`runtime/src/vm.py`)._
 
 ## Explicitly outside the dialect (may error on the native VM)
 
-- **Async:** `धारा`, `प्रतीक्षा`, coroutines (`MAKE_COROUTINE`/`AWAIT`).
+- **Coroutines:** `धारा`, `प्रतीक्षा`, `MAKE_COROUTINE`/`AWAIT` opcodes. The
+  pure-Vak event loop (`runtime/stdlib/event_loop.vak`) IS supported — it
+  uses only callbacks and lists.
 - **Vibhakti semantic roles and proof opcodes** (`CHECK_VIBHAKTI`,
   `LOAD_VIBHAKTI`, `VERIFY_PROOF`, `LOAD_PROOF`).
 - **Python bridge:** `पायथन_आयात`, `पायथन_चलाओ`, `पायथन_मूल्यांकन` (a native
-  runtime must not depend on Python).
+  runtime must not embed Python; a subprocess-based bridge is planned).
+- **Codex subsystem:** `कोडेक्स*` — output validation needs a full Vak
+  lexer/parser/compiler inside the native VM (Stage-3-scale port).
+- **Rupantar subsystem:** `रूपान्तर*` — same front-end dependency.
+- **Threading:** `धागा_शुरू` — the VM's object graph is `Rc`-based, not
+  `Send`; live cross-thread sharing needs an `Arc` refactor.
+- **HTTPS in जाल_*:** `http://` URLs are fully supported by a hand-rolled
+  HTTP/1.1 client; `https://` returns the Python error-string shape (the
+  dependency-free VM has no TLS stack).
+
+## Ported subsystems (supported since the Stage 2 parity pass)
+
+- **Graphics:** `_chitra_*` (pixel engine, primitives, bitmap font with
+  Devanagari attaching marks, effects, PNG save/load with a full inflate).
 - **Sansmatic proof engine:** `परिभाषय`, `दावा`, `नियम`, `मूल्यांकन`,
-  `सिद्ध_है`, `पश्च_सिद्ध_है`, `प्रमाण_*`, `प्रमेय_*`.
-- **AtmaLipi/codex subsystems:** `कोडेक्स_*`, `आत्म_*`, `भाव_*`,
-  `अवस्था_*`.
-- **Dharma/inference subsystems:** `धर्म_*`, `न्याय_*`, `पदार्थ_*`,
-  `रूपान्तर*`.
-- **Graphics:** `_chitra_*` canvas builtins.
-- **HTTP/threading/timing builtins:** `जाल_*`, `धागा_शुरू`, `निद्रा`, `समय`.
+  `सिद्ध_है`, `पश्च_सिद्ध_है`, `प्रमाण_*`, `प्रमेय_*` — forward/backward
+  chaining, obligations, contradictions, theorems, traces, snapshots.
+- **AtmaLipi:** `आत्म_*`, `भाव_पढ़ो`, `अवस्था_पढ़ो`, `सभी_भाव`, `सभी_अवस्था`.
+- **Dharma/nyaya/karaka/padartha:** `धर्म_*`, `कारक_*`, `न्याय_*`,
+  `पदार्थ_वर्गीकरण`.
+- **Pattern matching / tagged unions:** `__match_pattern__` (sequence/call/
+  literal/bind/wildcard specs), `डेटा` constructors, result tuples
+  `सिद्ध/असिद्ध/फल_*`.
+- **HTTP (http://), regex subset, JSON, time/env/platform/cwd/system
+  builtins, enumerate/zip/map/filter, the `_math_*` family.**
 
 ## Parity corpus
 
-`python scripts under tests/` run every `examples/*.vak` and
-`tests/master_test.vak` through both VMs and diff stdout. The Stage 2
-acceptance line: every corpus program that uses only dialect features passes
-byte-identically; programs touching out-of-dialect features are expected to
-be unsupported on the native VM (explicit builtin error, never silent
-divergence) and are excluded until their subsystem is ported.
+`tests/test_rust_vm_parity.py` runs every `examples/*.vak` and
+`tests/master_test.vak` through both VMs and diffs stdout; the differential
+harness (`scripts/parity_check.py` in the workspace) covers all 33 files.
+Current acceptance: 27/33 corpus programs run byte-identically — the 6
+excluded files use the out-of-dialect subsystems above (codex, rupantar,
+python bridge) or are non-deterministic in the Python VM itself
+(`py_bridge_udaharan`, `kootlekh_udaharan` use random/timestamps), so
+byte-parity is not achievable for them even between two Python runs.
