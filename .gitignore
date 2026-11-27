@@ -6,3 +6,11 @@ __pycache__/
 .mypy_cache/
 *.egg-info/
 native/vakvm-rs/target/
+
+# Build artifacts and caches (do not commit)
+dist/
+native/vakvm-rs/dist/
+*.tmp
+.vak_cache/
+वाक्_ग्रंथालय/
+*.exe
