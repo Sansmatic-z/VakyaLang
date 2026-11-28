@@ -161,35 +161,101 @@ verified differentially the day it lands.
       method scope). Rust VM fix: "object not callable" → "Object not
       callable" (one-letter message parity, caught by the suite).
       Enforcement: scripts/b4_diff_test.py.
-- [ ] **B5 — Imports, nested bodies, and the remaining statement kinds.**
-      Multi-import forms, nested function bodies (the `.vakc` nested-body
-      registry), every statement kind in `compiler.py` that B1–B4 missed.
-      Done when: `compiler.py`'s opcode emission table and `compiler.vak`'s
-      are 1:1 (audited checklist, not spot checks). Size: ~1–2 sessions.
-      **IN PROGRESS (2026-11-28, Session 9).** Landed so far: break/
-      continue (विराम/अग्रे + तोड़ो/break/जारी/continue aliases) with the
-      reference loop_stack semantics (for-loop break = 1 cleanup POP,
-      continue jumps to FOR_ITER; while break = 0 POPs, continue jumps to
-      the condition); multi-value मुद्रय (reference-exact ' ' separator +
-      trailing newline); स्थिर ConstDecl (bind + STORE_VAR); नव dotted
-      constructor calls. **Audit table of reference kinds (55 total):**
-      native-complete = AssignExpr, BinaryExpr (subset: + - * / ==
-      != < > <= >= और अथवा अन्तर्गत not in), Block, BoolLiteral, BreakStmt,
-      CallExpr, ClassDecl, ConstDecl, ContinueStmt, DictLiteral, ExprStmt,
-      ForStmt, FuncDecl, GlobalStmt, IdentifierExpr, IfStmt, ImportStmt,
-      IndexExpr, ListLiteral, MemberExpr, NonlocalStmt, NullLiteral,
-      NumberLiteral, PrintStmt, ReturnStmt, SetLiteral, SliceExpr,
-      StringLiteral, ThrowStmt, TryStmt, TupleLiteral, UnaryExpr (subset:
-      -, न), VarDecl, WhileStmt, Program. Still missing natively:
-      ConditionalExpr (ternary), LambdaExpr, ListComp/DictComp/
-      GeneratorExpr (+ the hidden_function_expr machinery), FStringExpr,
-      MatchStmt, WithStmt/AsyncWithStmt, DataDecl, ParinamaDecl,
-      ProofDeclaration, AsyncForStmt/AwaitExpr/YieldStmt/YieldFromStmt
-      (the whole async family), and the remaining BinaryExpr/UnaryExpr
-      operators (% // ** & | ^ << >> ~). None of the missing kinds appear
-      in compiler.vak itself (self-hosting path is clear except the eager
-      और/अथवा note), but examples/ use डेटा (6 files), प्रत्यभिज्ञा (3),
-      नव (7), प्रतीक्षा (1) — B6's gate will need those.
+- [x] **B5 — Imports, nested bodies, and the remaining statement kinds.**
+      DONE 2026-11-28 (Session 10). The native emitter now covers the
+      reference `_compile_*` table 1:1 — all 52 node kinds. Landed this
+      session on top of Session 9's break/continue/multi-मुद्रय/स्थिर/नव:
+      BinaryExpr `// % ** & | ^ << >>` (IDIV/MOD/POW/BAND/BOR/BXOR/
+      LSHIFT/RSHIFT) + UnaryExpr `~` (BNOT) + walrus `:=` (emits like `=`);
+      ConditionalExpr (त्रिपदीय `then यदि cond अन्यथा else`, reference
+      operand order); pipe `|>` levels and the full reference precedence
+      chain (compare → bitwise-or/xor/and → shift → additive → mult →
+      power right-assoc → unary) with the न-guard token set; elif
+      (अन्यत्) chains with the reference end-jumps layout; LambdaExpr
+      (`lambda x: e` / `कार्य x: e` / `कर्म(x): e` — param_names/defaults
+      left empty like the reference, `<lambda_N>` global-counter names);
+      ListComp/DictComp (sync, inline loop, LIST_APPEND / hidden
+      `__dict_comp_N` var) and GeneratorExpr via the hidden_function_expr
+      machinery (LOAD_CONST fn-tuple + STORE_VAR + LOAD_VAR + CALL 0);
+      FStringExpr (f/трiple-quoted lexer, `{{` escapes, nested
+      lex-parse) → BUILD_STRING; MatchStmt (प्रत्यभिज्ञा: literal/bind/
+      wildcard/sequence+`...`-rest/call patterns, यदि-guards, pattern
+      specs `('wildcard',)/('bind',n)/('literal',v)/('sequence',k,specs,
+      rest)/('call',c,args)`, `__match_subject_N`/`__match_result_N`,
+      catchall-or-error, bindings via INDEX_GET); WithStmt/AsyncWithStmt
+      (DUP + `<ctx_N>` + __enter__/WITH_CLEANUP; async: __aenter__+
+      AWAIT, body in synthetic SETUP_EXCEPT lowering with __aexit__
+      cleanup on both paths); AsyncForStmt (`__async_iter_{offset}`/
+      `__async_done_{offset}`/`__async_value_{offset}` + AWAIT +
+      UNPACK_SEQUENCE 2 + JUMP_IF_TRUE); YieldStmt/YieldFromStmt
+      (`__vak_internal_yield__` CALL 1 / SWAP loop; generator flag
+      `__vak_is_generator__` via a function_contains_yield-equivalent
+      walker that stops at nested functions); DataDecl (metadata const +
+      variant functions with `__field_N` typed params); ParinamaDecl
+      (`__make_parinama__` CALL 3 with rules spec incl. `line`); known-
+      parinama CallExpr lowering (first arg via `__build_term__` + spec
+      const, propagated into nested function specs like the reference);
+      पद/term → term-builder; ProofDeclaration (सिद्धि) via the new
+      `compiler/legacy_backend.py::verify_nyaya_proof_payload` bridge —
+      evidence rebuilt as reference AST, real NyayaProofVerifier runs,
+      certificate payload embeds byte-identically (VERIFY_PROOF + POP);
+      decorators (@ → block of decl + reversed assignments); type hints
+      (params/return `->`/`→`/चर/स्थिर, unions, generics) into type_hints
+      in reference insertion order (generator flag → param hints →
+      __return__ → kwargs capture); coroutine const `('coroutine', …)`
+      for async functions; import temp names fixed to the real line
+      (`__imported_module_{line}` — the old slot-count scheme only
+      matched by coincidence); kwarg names accept keyword tokens
+      (reference NAME_LIKE) — `विराम="?"` used to parse as an assignment
+      expression and leak a module slot; keyword-token identifiers in
+      expression position (reference NAME_LIKE catch-all); ASCII digits
+      in numbers/identifiers (pre-existing native gap, exposed by the
+      new harness); single-quote + triple-quote strings (raw, multiline)
+      and f-string tokens; `टीका` comments; `;` as NEWLINE; `@`, `->`,
+      `→` tokens; vibhakti parameter markers (emission identical —
+      vibhakti_signature is not in the JSON ABI; reference-side
+      _validate_vibhakti_body validation not ported — documented
+      divergence); scope walkers (directives/bindings/used-names)
+      rewritten to reference-exact semantics incl. match/with/data/
+      parinama/block bodies, elif chains, comprehension var bindings,
+      `_record_local_binding` declaration errors, and the reference's
+      own used-name omissions (async-for/async-with bodies,
+      LambdaExpr/FStringExpr/GeneratorExpr); hidden-name counters made
+      compilation-global via a shared mutable dict (per-spec counters
+      collided across nested functions through the functions-dict
+      flatten); safety caps raised 1000 → 100000 tokens/statements
+      (examples exceed 1000 — needed for B6).
+      **Byte-parity note (B3 precedent):** the reference names several
+      hidden slots with CPython `id()` (`<lambda_*>`, `<ctx_*>`,
+      `<caught_exception_*>`, `__match_*`, `__dict_comp_*`,
+      `__generator_expr_*`, `__async_ctx_*`) and is therefore not
+      byte-stable run-to-run for those programs. Acceptance for them =
+      structural equivalence after normalizing id-shaped names (multiset
+      compare for id-keyed functions dicts) + identical run output.
+      **Documented pipeline gap (not an emission-table gap):** the native
+      pipeline has no Phase-1 MacroExpander — सूत्र (SutraDecl) programs
+      and top-level post-decl पारिणाम calls diverge (reference rewrites at
+      compile time; native lowers the call to the runtime object —
+      run-equivalent, byte-divergent). The reference compiler itself
+      never emits SutraDecl (expansion removes it), so the 52-kind
+      emission table is complete 1:1.
+      **Done-when exceeded:** `tests/test_native_emitter_differential.py`
+      (tracked, 22 probes) compiles every probe through BOTH compilers,
+      asserts byte-identical `.vakc`+`.meta.json` (deterministic kinds) or
+      normalized-structure + identical run output (id()-named kinds),
+      re-runs every probe through the COMPILED driver (compiler.vak
+      compiled by itself — self-hosting), and re-runs a construct-heavy
+      probe twice through the native emitter for reproducibility. Covers
+      ops/ternary/walrus/pipe/elif/lambda/comprehensions/fstring/match/
+      with/async-family/yield/data/parinama/proof/decorators/type-hints/
+      imports/strings/atmalipi/containers/exceptions/classes+closures.
+      All green: differential 22/22, bootstrap_compiler 20/20,
+      runtime_regressions 101/101, master 5/5, run_tests all-pass.
+      Rust VM spot-check (surviving target/debug binary): match/lambda/
+      with artifacts run correctly; generators/parinama/proof/async hit
+      PRE-EXISTING Rust-side subsystem gaps (no __make_parinama__/
+      VERIFY_PROOF opcode/yield-object support) — same gaps the Stage-2
+      corpus exclusions document; not emitter regressions.
 - [ ] **B6 — Stage 3 acceptance gate: all of `examples/`.**
       For every `examples/*.vak`: `compiler.vak` output runs identically to
       Python-compiler output (the ROADMAP acceptance criterion). Wire a

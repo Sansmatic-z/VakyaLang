@@ -745,3 +745,83 @@ async family (AsyncFor/Await/Yield/YieldFrom), operators % // ** & | ^
 **Verification:** b5smoke byte-identical + identical output; B1–B4
 suites green; master 5/5; run_tests all passed; bootstrap ✅; parity
 27/33 unchanged; cargo 22/22. kaarya_soochi restored.
+
+
+### Session 10 — B5 complete: the native emitter covers the full 52-kind table
+
+**Scope:** finish B5 ("imports, nested bodies, remaining statement kinds,
+1:1 opcode-table audit"). All 17 remaining node kinds + the missing
+operators landed in `compiler/compiler.vak` (now ~4,300 lines):
+
+- Operators: `// % ** & | ^ << >> ~` + walrus `:=`; reference precedence
+  chain restored (compare → bitwise-or/xor/and → shift → additive →
+  multiplicative → power right-assoc → unary), pipe `|>` levels,
+  ternary ConditionalExpr, न-guard token set.
+- Functions/async: lambda (3 spellings; param_names/defaults empty like
+  reference; `<lambda_N>` global counter), async कर्म (`('coroutine', …)`
+  const, `is_async`), yield/उपज से, प्रतीक्षा primary, अतुल्यकालिक प्रत्येक
+  (`__async_iter_{offset}` family), साथ + अतुल्यकालिक साथ (synthetic-try
+  lowering, `__aexit__` cleanup both paths).
+- Comprehensions: ListComp/DictComp inline loop lowering (LIST_APPEND /
+  hidden `__dict_comp_N`) + GeneratorExpr hidden-fn (LOAD_CONST fn-tuple
+  + STORE_VAR + LOAD_VAR + CALL 0 — the creation pair was missing and
+  caught by the harness).
+- Strings: f-strings (lexer + nested lex-parse + BUILD_STRING), single/
+  triple-quote strings, टीका comments, `;` NEWLINE, ASCII digits
+  (pre-existing gap), `@`/`->`/`→` tokens, keyword-token identifiers
+  (NAME_LIKE catch-all) and keyword-token kwarg names (`विराम="?"` used
+  to parse as an assignment expression and leak a module var slot).
+- Declarations: मिलान (MatchStmt with full pattern grammar + spec
+  encoder + binding-name walker), डेटा (DataDecl → metadata const +
+  variant fns with typed `__field_N` params), पारिणाम (rules spec with
+  lines; known-parinama propagation into nested specs), सिद्धि
+  (ProofDeclaration via new `verify_nyaya_proof_payload` bridge in
+  legacy_backend — real NyayaProofVerifier, payload embeds
+  byte-identically), decorators (@ → reversed-assignment block), elif
+  chains (reference end-jumps layout), type hints (params/return/चर/
+  स्थिर; type_hints insertion order = reference: generator flag → param
+  hints → __return__ → kwargs capture), vibhakti param markers.
+- Scope walkers (directives/bindings/used-names) rewritten to
+  reference-exact semantics — incl. the reference's own omissions
+  (async-for/async-with bodies, lambda/fstring/generator used-names)
+  and `_record_local_binding` declaration errors. Hidden-name counters
+  are now compilation-global (per-spec counters collided through the
+  functions-dict flatten). Import temp names use the real line
+  (`__imported_module_{line}`) instead of a coincidence-matching slot
+  count. Safety caps 1000 → 100000 (B6 needs >1000-token programs).
+
+**Key discoveries en route:**
+1. The reference expands top-level post-decl पारिणाम calls at COMPILE
+   time (Phase-1 MacroExpander) — the term-builder lowering only fires
+   for calls that survive expansion (e.g. bodies compiled before the
+   decl in the same sequence). The native pipeline has no macro phase →
+   सूत्र programs and top-level post-decl parinama calls are the one
+   documented byte-divergence (run-equivalent; emission table itself is
+   complete). Tracked as the pre-B6 pipeline gap.
+2. `param_names`/`defaults` stay EMPTY for lambdas in the reference
+   (only num_params + slots).
+3. The reference's used-name walker deliberately skips async-for/async-
+   with bodies, lambdas, f-strings and generator exprs — mirrored
+   exactly (closure detection depends on it).
+4. The type checker rejects `सूची += [5]` (list augmented assign) and
+   member attrs must lex IDENTIFIER (`क.बोलो()` fails — बोलो is a
+   मुद्रय alias) — probes adjusted to reference-legal grammar.
+5. Rust VM (surviving target/debug binary) runs the new match/lambda/
+   with artifacts correctly; generators/पारिणाम/सिद्धि/async hit
+   pre-existing Rust-side subsystem gaps (no __make_parinama__ builtin,
+   no VERIFY_PROOF opcode, no yield-object, coroutine CLI shape) — same
+   class as the documented Stage-2 corpus exclusions, not regressions.
+
+**Enforcement:** `tests/test_native_emitter_differential.py` (tracked for
+the first time — the B1–B4 ad-hoc harnesses had evaporated with the
+sandbox): 22 probes × both compilers × (byte-parity | normalized-multiset
++ run-output) × source-driver AND compiled-driver (self-hosting) +
+native reproducibility probe.
+
+**Gates:** differential 22/22; bootstrap_compiler 20/20;
+runtime_regressions 101/101; master 5/5; run_tests all-pass;
+compiler.vakc/.meta.json/kaarya_soochi.txt restored pre-commit.
+
+**Next:** **B6** — run every `examples/*.vak` through both compilers
+(harness extension), fix whatever falls out (the macro-expansion gap and
+the >1000-token cap were the known risks), then wire the harness into CI.

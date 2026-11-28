@@ -152,3 +152,94 @@ def assemble_spec_to_artifact(spec: dict[str, Any], output_path: str | Path) -> 
     )
     source_path = spec.get("source_path") or "<assembly>"
     return _artifact_report(source_path, output_path, bytecode)
+
+
+def verify_nyaya_proof_payload(
+    statement: str,
+    evidence_specs: list[Any],
+    statement_spec: Any,
+    kernel_spec: Any,
+    certificate_hint: str | None,
+) -> dict[str, Any]:
+    """B5: bridge for the native सिद्धि (ProofDeclaration) emitter.
+
+    The Vak-written compiler cannot build reference AST objects directly, so
+    it sends rewrite-node specs (the same ABI shape encode_rewrite_node
+    produces) plus tagged evidence statements; this side rebuilds the exact
+    reference nodes and runs the real NyayaProofVerifier. Returns a
+    JSON-safe report whose payload is byte-identical to what the reference
+    compiler embeds for the same proof.
+    """
+    from runtime.src.ast_nodes import (
+        AssignExpr,
+        Block,
+        ExprStmt,
+        PrintStmt,
+        ReturnStmt,
+        VarDecl,
+    )
+    from runtime.src.nyaya_verifier import NyayaProofVerifier
+    from runtime.src.rewrite_engine import decode_rewrite_node
+
+    evidence_stmts: list[Any] = []
+    for item in evidence_specs:
+        kind = item.get("stmt")
+        if kind == "expr":
+            evidence_stmts.append(
+                ExprStmt(expr=decode_rewrite_node(item["expr"]), line=0)
+            )
+        elif kind == "assign":
+            evidence_stmts.append(
+                ExprStmt(
+                    expr=AssignExpr(
+                        target=decode_rewrite_node(item["target"]),
+                        op="=",
+                        value=decode_rewrite_node(item["value"]),
+                        line=0,
+                    ),
+                    line=0,
+                )
+            )
+        elif kind == "print":
+            evidence_stmts.append(
+                PrintStmt(
+                    values=[decode_rewrite_node(v) for v in item["values"]],
+                    line=0,
+                )
+            )
+        elif kind == "var":
+            evidence_stmts.append(
+                VarDecl(
+                    names=list(item["names"]),
+                    value=decode_rewrite_node(item["value"]),
+                    line=0,
+                )
+            )
+        elif kind == "return":
+            evidence_stmts.append(
+                ReturnStmt(value=decode_rewrite_node(item["value"]), line=0)
+            )
+        else:
+            raise ValueError(f"unsupported evidence statement kind: {kind}")
+
+    evidence = Block(stmts=evidence_stmts, line=0)
+    statement_expr = (
+        decode_rewrite_node(statement_spec) if statement_spec is not None else None
+    )
+    kernel_expr = (
+        decode_rewrite_node(kernel_spec) if kernel_spec is not None else None
+    )
+
+    verifier = NyayaProofVerifier()
+    certificate = verifier.verify_proof(
+        statement,
+        evidence,
+        statement_expr=statement_expr,
+        kernel_expr=kernel_expr,
+        certificate_hint=certificate_hint,
+    )
+    return {
+        "verified": bool(certificate.verified),
+        "reason": certificate.reason,
+        "payload": certificate.payload,
+    }
