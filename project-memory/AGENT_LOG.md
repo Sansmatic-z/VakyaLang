@@ -408,3 +408,61 @@ before commit. Commit `bdc32e3` pushed and double-verified.
   wrapper str/repr addresses, wrapper-attr caching, unsupported-value
   pass-through as empty tuples.
 - Stage 3 (compiler.vak emitter growth) → Stage 4 per ROADMAP.md.
+
+## [2026-11-28 IST] — Session 7: definitive remaining-work checklist created (AI agent, Z.ai)
+
+**Task:** "First create a dedicated list what remaining until this language
+is complete, then we can follow it for completing it. And how many steps
+till bootstrap is done fully?"
+
+**What was done — a code audit, then the checklist, not from memory:**
+1. Verified repo/remote state: HEAD `23df736` (session 6) was already
+   pushed; working tree clean; the पायथन_* bridge work from the previous
+   session is fully landed and double-verified.
+2. Re-verified the live code facts that the checklist depends on:
+   - `compiler/compiler.vak` = 1,697 ln, statement dispatch handles exactly
+     12 kinds (कर्म/वर्ग/चर/वैश्विक/अस्थानिक/यदि/यावत्/प्रत्येक/
+     प्रत्यागच्छ/मुद्रय/आयात/expr); **0** occurrences of try machinery
+     (प्रयत्न/दोष/अन्ततः keywords confirmed live in
+     `runtime/src/code_transformer.py:26`) and **0** float support → Stage 3
+     genuinely not started.
+   - Spec to match: `runtime/src/compiler.py` = 2,939 ln.
+   - stdlib = **60** `.vak` modules (ROADMAP said 61; corrected in the new
+     doc).
+   - Backlog #2/#3/#4 confirmed still live:
+     `runtime_catalog.py:755` `compiled_builtin_index` returns 0 for
+     unknown names; `_get_builtin_index` dead code at
+     `compiler.py:2357`; `vm.py` sys.path mutation at 1719/2278.
+   - Exception keywords verified: प्रयत्न (try), दोष (except), अन्ततः
+     (finally), उत्क्षिप (raise).
+3. Created **`project-memory/REMAINING_WORK.md`** — the definitive
+   execution checklist:
+   - **B1–B12**: bootstrap steps (Stage 3 = B1 floats/strings, B2
+     containers, B3 exceptions, B4 classes/closures, B5 imports/nested
+     bodies, B6 all-examples acceptance gate; Stage 4 = B7 fixed-point
+     hash equality [incl. the i64-only audit risk], B8 3-generation
+     reproducibility, B9 harness Stage-6 check; Stage 5 = B10 embedded
+     stdlib + .vakc loader binary, B11 Rc/RefCell cycle decision, B12
+     fresh-machine acceptance).
+   - **W1–W13**: ecosystem items (backlog hygiene, frontend unit tests,
+     HTTP catchable errors, vpm lockfile/constraints, import allowlist,
+     perf, Stage-1 follow-ups, Rust codex/rupantar front-end, CI
+     hygiene, registry, optional codegen, data split, non-deterministic
+     corpus closure).
+   - **H1–H3**: hard blockers (CI enablement = maintainer UI click; TLS
+     policy decision; vak-packages digests).
+   - Each step has a "Done when" acceptance clause; protocol section
+     locks in the gates/push/verification loop.
+4. ROADMAP.md now points to REMAINING_WORK.md as the execution view.
+5. Gates: `python master_test.py` → 5/5 ("100% PRODUCTION READY"),
+   `python runtime/run_tests.py` → All tests PASSED; test artifacts
+   (`runtime/kaarya_soochi.txt`) restored before commit.
+6. Commit `bcf0b2b` pushed and double-verified (git ls-remote +
+   GitHub API commit sha both `bcf0b2b`).
+
+**Answer recorded for posterity:** bootstrap fully done = **12 steps**
+(B1–B12); strict fixed point = 9 steps (through B9); 6 of 8 roadmap
+stages... (precisely: 3 of 6 stages done, 3 remain: Stage 3→4→5).
+
+**Leftovers:** none new this session — the session's deliverable is the
+checklist itself; execution of B1 starts next session per the protocol.
