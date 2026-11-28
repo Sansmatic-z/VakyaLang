@@ -539,3 +539,82 @@ compiler/bootstrap_compiler.py` → ✅ complete. `python master_test.py` →
 passed. Test artifact restored pre-commit.
 
 **Honest leftovers:** none new. Next: **B2** (containers in the emitter).
+
+---
+
+## [2026-11-28 IST] — Session 9: B2 complete — containers in the native emitter (AI agent, Z.ai)
+
+**Step:** B2 of `project-memory/REMAINING_WORK.md` (Stage 3, second of six
+emitter steps). Directive: "complete the bootstrap as much as possible in
+this run. Don't take any shortcuts."
+
+**What landed (compiler/compiler.vak + native/vakvm-rs/src/vm.rs):**
+
+1. **Native lexer parity for container programs:** bracket-depth tracking
+   (`कोष्ठ_गहराई`) — NEWLINE tokens suppressed and INDENT/DEDENT
+   comparison skipped while inside `()` `[]` `{}` (reference
+   lexer.py `_process_line` behavior); multi-line dict/list literals now
+   parse natively. New `+= -= *= /=` tokens. Operator keywords `और`,
+   `अथवा`, `न` added plus reference alias spellings (नो/not→न,
+   में/in→अन्तर्गत mapped to the same token types).
+
+2. **Native parser:** `अन्तर्गत` (in) and `न अन्तर्गत` (not in) at the
+   comparison level with the reference's chained-comparison desugar
+   (`a < b < c` → AND(a<b, b<c), middle term genuinely re-evaluated);
+   new `अथवा` > `और` > `न` precedence levels mirroring reference
+   _or_expr/_and_expr/_not_expr; compound assignment `+= -= *= /=` at
+   the assignment level (right-associative recursion); multi-expr var
+   values (`चर a, b = 1, 2` → ListLiteral wrap, matching _var_decl);
+   list-literal trailing commas (dict/set/tuple already had them).
+
+3. **Native emitter:** CONTAINS, CONTAINS+NOT (not in), AND, OR opcodes;
+   unary `न` → NOT alongside `-` → NEG; compound-assign lowering exactly
+   like reference `_compile_AssignExpr` (identifier: LOAD_VAR first;
+   index: obj,index,INDEX_GET; member: obj,ATTR_GET; then value; then
+   ADD/SUB/MUL/DIV; then the same store dance as plain assignment).
+
+4. **Pre-existing parity bug fixed:** `__temp_assign_val` is added to
+   `local_names` unconditionally by the reference (even at module level);
+   the native emitter had a `<module>` guard that made module-level
+   element assignment produce different `local_names`. Caught by
+   byte-compare of the very first probe; fixed; byte-parity achieved.
+
+5. **Rust VM fix (Stage 2 hardening):** `len` builtin now accepts
+   `Value::Set` (was `expected sized value, got set`). Found by the B2
+   Rust-VM probe on `दीर्घता(समुच्चय)`; cargo test 22/22 still green.
+
+**Engine lesson re-learned:** Vak `और`/`अथवा` are EAGER. Putting
+`बायाँ["op"]` behind `बायाँ["kind"] == "binary" और ...` crashed the
+native compiler with KeyError 'op' on a number node (both operands
+evaluate). The chaining check nests: outer `यदि kind == "binary"`, inner
+op dispatch; a `शृंखलित` flag replaces the else-chain.
+
+**Permanence:** bootstrap_compiler.py's native-control sample extended
+with B2 constructs (trailing commas, multi-line dict, membership
+in/not-in, compound assignment on identifier/index/dict-key targets,
+और/अथवा/न conditions, जोड़ो/हटाओ method calls, len-of-set) — the staged
+harness byte-compares them through both driver forms forever.
+
+**Verification (all green before push):**
+- B2 differential suite (/home/z/my-project/scripts/b2_diff_test.py): 4
+  probes (containers-heavy incl. nested/empty literals, EAGER और proof
+  with side-effect counting = 3/3, function-frame compound assignment,
+  alias spellings in/not/में/नो) — byte-identical `.vakc` +
+  `.meta.json`, identical run output on **both** the Python VM and the
+  Rust VM, source-driver == compiled-driver.
+- `python compiler/bootstrap_compiler.py` → ✅ complete.
+- `python master_test.py` → 5/5 suites, 100% PRODUCTION READY.
+- `python runtime/run_tests.py` → all passed.
+- `cargo test --release` → 22/22.
+- B1 differential suite re-run → all checks passed (no regression).
+- Parity corpus `parity_check.py --all` → 27/33, exactly the documented
+  baseline (6 known exclusions: 4 codex/rupantar W8 + 2 non-deterministic
+  W13).
+- Test artifact `runtime/kaarya_soochi.txt` restored pre-commit.
+
+**Honest leftovers:** walrus `:=` and `% //` ** `& | ^ << >> ~` operators
+still absent natively (B5 scope); comprehensions/generators natively
+absent (B5); `है`/`नहीं` are not VM methods (VM method table has
+जोड़ो/हटाओ/निकालो/विस्तार/अनुक्रमणिका/गणना/स्वच्छ/क्रमबद्ध/विपरीत — the
+checklist wording "है/नहीं" matched no real VM surface, noted here so
+nobody hunts for it). Next: **B3** (exceptions प्रयत्न/दोष/अन्ततः/उत्क्षिप).

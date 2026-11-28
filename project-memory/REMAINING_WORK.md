@@ -81,11 +81,31 @@ verified differentially the day it lands.
       fold-parity only matters if an optimize mode is ever ported. Also
       fixed latent EOF crashes: every `bound-check और source[index]` guard
       in the native lexer crashed on files ending inside the construct.
-- [ ] **B2 — Containers: lists, dicts, tuples in the emitter.**
-      Literals, indexing, assignment to elements, and the methods the
-      compiler itself needs (जोड़ो/हटाओ/है/नहीं etc.). Done when:
-      dict/list/tuple-heavy program compiles to equivalent bytecode on both
-      compilers. Size: ~1–2 sessions.
+- [x] **B2 — Containers: lists, dicts, tuples in the emitter.**
+      DONE 2026-11-28 (this session). Native lexer: bracket-depth tracking
+      (NEWLINE suppressed + INDENT/DEDENT skipped inside () [] {} —
+      reference-exact, multi-line literals now parse), `+= -= *= /=`
+      tokens, operator keywords और/अथवा/न (+ reference aliases
+      नो/not→न, में/in→अन्तर्गत). Native parser: `अन्तर्गत`/`न अन्तर्गत`
+      comparison ops with reference-exact chained-comparison AND-desugar,
+      अथवा/और/न precedence levels, compound assignment (right-assoc),
+      multi-expr `चर a, b = 1, 2` → ListLiteral wrap, list-literal
+      trailing commas. Native emitter: CONTAINS / CONTAINS+NOT / AND / OR,
+      unary न→NOT, compound-assign lowering (load-current + value + ADD/
+      SUB/MUL/DIV + reference store dance). Fixed a pre-existing parity
+      bug en route: `__temp_assign_val` now added to `local_names`
+      unconditionally (reference has no <module> guard). Rust VM fix:
+      `len` builtin accepted Set values (b2 probe caught it; 22/22 cargo
+      tests still green). Done-when exceeded: 4-probe differential suite
+      (containers-heavy + EAGER और proof + function-frame + alias
+      spellings) — byte-identical `.vakc` + `.meta.json` on both
+      compilers, identical run output on Python VM AND Rust VM,
+      source-driver == compiled-driver; bootstrap harness native sample
+      extended with B2 constructs permanently. Parity corpus unchanged at
+      27/33 (same 6 documented exclusions). Note: Vak `और`/`अथवा` are
+      EAGER (both operands evaluate) — chained-comparison desugar and all
+      parser guards must nest index access, never put it behind an
+      और-guard (crash rediscovered and re-fixed this session).
 - [ ] **B3 — Exceptions in the emitter: प्रयत्न/दोष/अन्ततः/उत्क्षिप.**
       Emit SETUP/FETCH/… exception opcodes matching the reference compiler's
       try/except/finally/raise lowering. Done when: a try/except/finally

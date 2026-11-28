@@ -4271,6 +4271,7 @@ impl Vm {
                 let length = match value {
                     Value::Str(text) => text.chars().count(),
                     Value::List(items) => items.borrow().len(),
+                    Value::Set(items) => items.borrow().len(),
                     Value::Tuple(items) => items.len(),
                     Value::Dict(items) => items.borrow().len(),
                     other => {
