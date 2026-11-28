@@ -714,3 +714,34 @@ kaarya_soochi.txt restored.
 
 **Next:** **B5** — imports/nested bodies/remaining statement kinds with
 the 1:1 opcode-table audit.
+
+### Session 9 (continued) — B5 in progress: break/continue, multi-value print, const, नव
+
+**Landed (B5 stays unticked — the 1:1 audit has documented gaps):**
+- break/continue with reference loop_stack semantics (for-break = 1
+  cleanup POP; continue → FOR_ITER; while-break = 0 POPs; continue →
+  condition), aliases तोड़ो/break/जारी/continue. compiler.vak's own 17
+  विराम + 31 अग्रे uses are now natively parseable (B7 path).
+- Multi-value मुद्रय (reference-exact: ' ' separator const between
+  values, '\n' const at end). The used-name walker initially still read
+  the old singular "expr" — caught by the b2 suite, fixed.
+- स्थिर ConstDecl (statement, bind-name, STORE_VAR).
+- नव dotted constructor calls (parser primary; emission = ordinary call).
+- Loop_stack initialized in _रिक्त_विशेष (all frame types).
+- Lesson: `नहीं` is not a Vak keyword (`न` is NOT) — my first break-guard
+  used नहीं अन्तर्गत which lexed as IDENTIFIER and crashed the
+  self-compile; also the और EAGER trap forbids दीर्घता(विशेष[k]) behind
+  an अथवा guard that protects the key's existence — initialize keys in
+  _रिक्त_विशेष instead.
+
+**Audit table** recorded in REMAINING_WORK.md B5 entry: 35 of 55
+reference kinds native-complete; missing = ConditionalExpr, LambdaExpr,
+comprehensions/generators + hidden-function machinery, FStringExpr,
+MatchStmt, With/AsyncWith, DataDecl, ParinamaDecl, ProofDeclaration,
+async family (AsyncFor/Await/Yield/YieldFrom), operators % // ** & | ^
+<< >> ~. compiler.vak itself needs none of them; examples/ need डेटा/
+प्रत्यभिज्ञा/नव/प्रतीक्षा for B6.
+
+**Verification:** b5smoke byte-identical + identical output; B1–B4
+suites green; master 5/5; run_tests all passed; bootstrap ✅; parity
+27/33 unchanged; cargo 22/22. kaarya_soochi restored.

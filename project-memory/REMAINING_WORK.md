@@ -166,6 +166,30 @@ verified differentially the day it lands.
       registry), every statement kind in `compiler.py` that B1–B4 missed.
       Done when: `compiler.py`'s opcode emission table and `compiler.vak`'s
       are 1:1 (audited checklist, not spot checks). Size: ~1–2 sessions.
+      **IN PROGRESS (2026-11-28, Session 9).** Landed so far: break/
+      continue (विराम/अग्रे + तोड़ो/break/जारी/continue aliases) with the
+      reference loop_stack semantics (for-loop break = 1 cleanup POP,
+      continue jumps to FOR_ITER; while break = 0 POPs, continue jumps to
+      the condition); multi-value मुद्रय (reference-exact ' ' separator +
+      trailing newline); स्थिर ConstDecl (bind + STORE_VAR); नव dotted
+      constructor calls. **Audit table of reference kinds (55 total):**
+      native-complete = AssignExpr, BinaryExpr (subset: + - * / ==
+      != < > <= >= और अथवा अन्तर्गत not in), Block, BoolLiteral, BreakStmt,
+      CallExpr, ClassDecl, ConstDecl, ContinueStmt, DictLiteral, ExprStmt,
+      ForStmt, FuncDecl, GlobalStmt, IdentifierExpr, IfStmt, ImportStmt,
+      IndexExpr, ListLiteral, MemberExpr, NonlocalStmt, NullLiteral,
+      NumberLiteral, PrintStmt, ReturnStmt, SetLiteral, SliceExpr,
+      StringLiteral, ThrowStmt, TryStmt, TupleLiteral, UnaryExpr (subset:
+      -, न), VarDecl, WhileStmt, Program. Still missing natively:
+      ConditionalExpr (ternary), LambdaExpr, ListComp/DictComp/
+      GeneratorExpr (+ the hidden_function_expr machinery), FStringExpr,
+      MatchStmt, WithStmt/AsyncWithStmt, DataDecl, ParinamaDecl,
+      ProofDeclaration, AsyncForStmt/AwaitExpr/YieldStmt/YieldFromStmt
+      (the whole async family), and the remaining BinaryExpr/UnaryExpr
+      operators (% // ** & | ^ << >> ~). None of the missing kinds appear
+      in compiler.vak itself (self-hosting path is clear except the eager
+      और/अथवा note), but examples/ use डेटा (6 files), प्रत्यभिज्ञा (3),
+      नव (7), प्रतीक्षा (1) — B6's gate will need those.
 - [ ] **B6 — Stage 3 acceptance gate: all of `examples/`.**
       For every `examples/*.vak`: `compiler.vak` output runs identically to
       Python-compiler output (the ROADMAP acceptance criterion). Wire a
