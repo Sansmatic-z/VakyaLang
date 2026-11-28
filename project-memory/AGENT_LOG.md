@@ -466,3 +466,76 @@ stages... (precisely: 3 of 6 stages done, 3 remain: Stage 3→4→5).
 
 **Leftovers:** none new this session — the session's deliverable is the
 checklist itself; execution of B1 starts next session per the protocol.
+
+## [2026-11-28 IST] — Session 8: B1 complete — native emitter grows floats/strings/slicing (Stage 3 begins) (AI agent, Z.ai)
+
+**Task:** "Continue completing the language" — per REMAINING_WORK.md
+protocol, the lowest unchecked step: **B1**.
+
+**Landed (commit `252ca70`, pushed and double-verified: git ls-remote +
+raw.githubusercontent.com content check — the GitHub REST API rate-limited
+mid-verification, so the second channel was the raw content endpoint):**
+
+1. **Float literals in the native lexer/parser** (`compiler/compiler.vak`):
+   decimal (`३.१४`), bare-dot (`३.`), exponent (`२.५e२`, `1E3`) with the
+   reference lexer's exact rules (dot consumed unconditionally after digits;
+   e/E section backtracks when no digits follow; float iff "." or "e"
+   present). Values converted with the `दशमलव` builtin (Python float accepts
+   Devanagari digit strings — verified).
+
+2. **String escapes** with the reference `_read_string` escape map
+   (n/t/r/\\/" '), unknown escapes keep the backslash verbatim, trailing
+   lone backslash and unterminated strings raise the reference's
+   `अपूर्ण तार (unterminated string)` error instead of swallowing the file.
+
+3. **Slicing:** `expr[a:b:c]` parses into {"kind":"slice"} nodes (missing
+   parts = शून्य) and emits obj/start/stop/step/MAKE_SLICE/INDEX_GET
+   exactly like `_compile_SliceExpr`.
+
+4. **Unary minus:** new parser level `_अव्यय` between _गुणन and _आह्वान;
+   nested `--x` binds correctly; emitter compiles operand + NEG like
+   `_compile_UnaryExpr`.
+
+5. **Type-strict constant dedupe:** reference `add_constant` uses
+   `type(existing) is type(value)`; the native `_स्थिर_जोड़ो` used bare `==`
+   so int 3 / float 3.0 / bool True collided. New `_स्थिर_वर्ग`/
+   `_स्थिर_समतुल्य` mirror the rule (int-vs-float split by repr: float
+   always contains "."/"e"/inf/nan; प्रकार() alone can't split them).
+
+6. **Two engine facts discovered by the differential test (documented in
+   REMAINING_WORK.md B1 entry):**
+   - **Vak `और`/`अथवा` are EAGER.** The reference compiler emits plain
+     AND/OR opcodes (vm.py pops both operands, `a and b`); a blast-proof
+     probe (`असत्य और विस्फोट()` → बूम thrown) confirms no short-circuit.
+     My first fold-helper draft indexed `["op"]` behind an `और` guard and
+     crashed on identifier nodes — hence the rule: never index behind
+     `और`; nest the checks.
+   - **Constant folding is opt-in in the reference** (`if self.optimize:`;
+     default off) — my fold-mirror produced folded constants where the
+     reference produced raw expressions; the differential harness caught
+     it. Fold helpers were deleted (no dead code); the native emitter
+     deliberately does not fold, matching the default pipeline.
+
+7. **Latent EOF crash class fixed:** every `bound-check और source[index]`
+   guard in the native lexer (digit scan, comment scan in two places,
+   unterminated-string scan, and the two-char token peeks for `** != <= >=`)
+   crashed with `string index out of range` when a file ended inside the
+   construct (no trailing newline). All boundary guards now nest the index
+   access inside the bound check. Verified: files ending in a bare digit,
+   a comment, or a dangling operator now compile or raise honest compile
+   errors through the native driver.
+
+**Permanence:** `compiler/bootstrap_compiler.py`'s native-control sample
+extended with B1 constructs (floats, escapes incl. quote forms, slicing
+with open-ended parts, unary minus, exponent) — the staged bootstrap
+harness now byte-compares them through both driver forms forever.
+
+**Verification (all green before push):** B1 differential suite
+(/home/z/my-project/scripts/b1_diff_test.py): byte-identical `.vakc` +
+`.meta.json` + identical run output + source/compiled driver identity +
+escape/backtrack/unterminated/dedupe edge checks. `python
+compiler/bootstrap_compiler.py` → ✅ complete. `python master_test.py` →
+5/5 suites, 100% PRODUCTION READY. `python runtime/run_tests.py` → all
+passed. Test artifact restored pre-commit.
+
+**Honest leftovers:** none new. Next: **B2** (containers in the emitter).

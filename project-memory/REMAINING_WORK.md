@@ -63,13 +63,24 @@ or run-output equivalence of the emitted bytecode against it. The Rust VM
 already executes the full dialect (Stage 2), so each emitter step can be
 verified differentially the day it lands.
 
-- [ ] **B1 — Floats, full string literals and string ops in the emitter.**
-      Emit float constants (the dialect supports them; `compiler.vak`
-      currently emits int-only), escape sequences, string indexing/slicing,
-      and the string builtins the reference compiler uses on its own source
-      (पाठ_कर/substr/len paths). Done when: a test program using floats +
-      string slicing compiles identically (same run output) via both
-      compilers. Size: ~1–2 sessions.
+- [x] **B1 — Floats, full string literals and string ops in the emitter.**
+      DONE 2026-11-28 (commit `252ca70`). Float literals (decimal, bare-dot,
+      exponent `e`/`E` with reference-exact backtrack), string escapes
+      (reference escape map incl. verbatim-unknown + unterminated error),
+      slicing `s[a:b:c]` → MAKE_SLICE+INDEX_GET (reference operand order),
+      unary minus → NEG, type-strict constant dedupe (int/float/bool no
+      longer collide). Done-when exceeded: a floats+escapes+slicing program
+      compiles to **byte-identical `.vakc` + `.meta.json`** via both
+      compilers (source and compiled driver forms), run outputs identical;
+      the bootstrap harness's native sample now permanently enforces it.
+      Two engine facts discovered en route (both matter for B2–B5):
+      (a) Vak `और`/`अथवा` are EAGER (AND/OR opcodes evaluate both operands;
+      no short-circuit) — never index behind an `और` guard; (b) the
+      reference pipeline's constant folding is `optimize=False` by default
+      (`if self.optimize:`), so the native emitter must NOT fold either;
+      fold-parity only matters if an optimize mode is ever ported. Also
+      fixed latent EOF crashes: every `bound-check और source[index]` guard
+      in the native lexer crashed on files ending inside the construct.
 - [ ] **B2 — Containers: lists, dicts, tuples in the emitter.**
       Literals, indexing, assignment to elements, and the methods the
       compiler itself needs (जोड़ो/हटाओ/है/नहीं etc.). Done when:
