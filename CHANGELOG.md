@@ -2,6 +2,44 @@
 
 All notable changes to **VakyaLang (वाक्)** will be documented in this file.
 
+## [2.18.0] - 2026-11-28
+### Stage 3 begins: the native emitter grows floats, strings, slicing (B1)
+The Vak-written bootstrap compiler (`compiler/compiler.vak`) now handles a
+wider slice of the language, verified byte-identical against the reference
+Python compiler (`vak.py --compile`):
+- **Float literals:** decimal parts (`३.१४`), bare-dot (`३.`), and exponent
+  forms (`२.५e२`, `1E3`) lex exactly like `runtime/src/lexer.py` — same
+  float-vs-int decision rule, same e/E backtrack when no digits follow.
+- **String escapes:** `\n \t \r \\ \" \'` decoded in literals with the
+  reference's exact escape map; unknown escapes keep the backslash verbatim;
+  unterminated strings now raise the reference's
+  `अपूर्ण तार (unterminated string)` error instead of silently swallowing
+  the rest of the file.
+- **String/list slicing:** `s[०:३]`, `s[१:]`, `s[::२]` parse into slice
+  nodes and emit `MAKE_SLICE` + `INDEX_GET` with the reference's exact
+  operand order (missing parts become null constants).
+- **Unary minus:** `-४.२` parses (`--x` nests correctly) and emits
+  `LOAD_CONST` + `NEG` like `_compile_UnaryExpr`.
+- **Type-strict constant dedupe:** `add_constant`'s
+  `type(existing) is type(value)` rule is now mirrored — `३` (int) and
+  `३.०` (float) and `सत्य` (bool) no longer collide in the constant pool
+  (previously `==` alone decided, so `सत्य` reused the `1` slot).
+- **EOF crash fixes in the native lexer:** Vak's `और`/`अथवा` are eager
+  (no short-circuit — verified by probe), so every
+  `bound-check और source[index]` guard crashed with `string index out of
+  range` when the file ended inside the scanned construct (digit at EOF,
+  comment at EOF, unterminated string, dangling `< > = ! *`). All boundary
+  guards now nest the index access inside the bound check. Programs without
+  a trailing newline compile correctly through the native driver.
+- Byte-parity: a program exercising floats, escapes, slicing, unary minus
+  and arithmetic compiles to **byte-identical `.vakc` and `.meta.json`** via
+  the native driver (source and compiled driver forms) and the reference
+  compiler; run outputs are identical. `compiler.vakc` regenerated (harness
+  re-verified: staged bootstrap complete). Note: the reference pipeline's
+  constant folding is `optimize=False` by default, so the native emitter
+  deliberately does not fold either — fold parity belongs to a later step if
+  an optimize mode is ever ported.
+
 ## [2.17.3] - 2026-11-27
 ### Stage 2: Native VM scheduler and Python bridge (compiler-dialect parity)
 - **Coroutines on the native VM:** `धारा`/`प्रतीक्षा` (MAKE_COROUTINE/AWAIT)
