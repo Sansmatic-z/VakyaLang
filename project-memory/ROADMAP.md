@@ -3,6 +3,10 @@
 _Goal: VakyaLang runs without Python at runtime, and its compiler is written
 in Vak and compiles itself (fixed point). Maintainer: Tamal Mitra._
 
+_Execution view: the step-by-step checklist we actively work is
+`REMAINING_WORK.md` (B1–B12 bootstrap steps + W1–W13 ecosystem items +
+H1–H3 hard blockers). Update it, not just this file, as work lands._
+
 ## Stage 0 — Baseline (DONE 2026-11-27)
 - [x] Full audit; 488 tests green; verified determinism harness works.
 - [x] Verified correctness bugs fixed (JIT CONTAINS), dead VM code removed.

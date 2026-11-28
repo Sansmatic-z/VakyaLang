@@ -1,0 +1,223 @@
+# REMAINING_WORK.md — The Definitive Checklist to a Complete VakyaLang
+
+_Created 2026-11-28 from a full code audit (not from memory). This file is
+the step-by-step execution list we follow; `ROADMAP.md` stays the strategic
+view. Every step has an ID, a definition of done, and a size estimate.
+Cross out steps only when their acceptance criterion is verified in code._
+
+_Goal restated: VakyaLang runs without Python at runtime, and its compiler
+is written in Vak and compiles itself (fixed point)._
+
+---
+
+## 0. Where we are right now (verified 2026-11-28)
+
+| Milestone | State | Evidence |
+|---|---|---|
+| Stage 0 — baseline hardening | **DONE** | 488→498 tests green; vpm hardening; CI files hardened. CI **enablement** still needs one click in the GitHub UI (hard blocker H1). |
+| Stage 1 — JSON ABI `.vakc` | **DONE** | `vak.py --compile` writes JSON; pickle loader kept one release (follow-up J1/J2 remain). |
+| Stage 2 — Rust VM dialect parity | **DONE** | 27/33 corpus programs byte-identical on both VMs; पायथन_* bridge + coroutines/threads landed (commit `bdc32e3`); `cargo test` 22/22. |
+| Stage 3 — native emitter growth | **NOT STARTED** | `compiler/compiler.vak` (1,697 ln) emits a 12-statement, int-only subset; **no** प्रयत्न/दोष/अन्ततः (try/catch/finally), no float literals, no dict/class emission. Spec to match: `runtime/src/compiler.py` (2,939 ln). |
+| Stage 4 — fixed-point bootstrap | **NOT STARTED** | `compiler/bootstrap_compiler.py` currently verifies the staged bootstrap only (Stages 1–5 of the harness); no artifact-hash fixed point. |
+| Stage 5 — native distribution | **NOT STARTED** | `native/vakvm-rs/` is a `cargo run`/library project; no embedded stdlib, no `.vakc` loader CLI, no release binary. |
+| Stage 6 — polish | **PARTIAL** | पायथन_* exec consent gate done; SHA256 digest verification done (2.17.2). Everything else in section 3 below remains. |
+
+Verified facts used below: stdlib = **60** `.vak` modules under
+`runtime/stdlib/`; the native emitter's statement dispatch
+(`compiler.vak:~317`) handles कर्म/वर्ग/चर/वैश्विक/अस्थानिक/यदि/यावत्/
+प्रत्येक/प्रत्यागच्छ/मुद्रय/आयात/expr only; `grep` confirms 0 occurrences
+of try/float machinery in `compiler.vak`.
+
+---
+
+## 1. The answer: how many steps until bootstrap is fully done?
+
+**Bootstrap = Stages 3 + 4 + 5 = 12 concrete steps** (B1–B12 below).
+Stages 0–2 of the 6-stage roadmap are already done, so we are **halfway
+through the roadmap** by stage count, but Stages 3+4 carry the largest
+engineering mass (the emitter grows from a 12-statement int-only subset to
+the full 2,939-line-compiler dialect).
+
+- After **B6** (end of Stage 3): the Vak-written compiler can compile the
+  entire language.
+- After **B9** (end of Stage 4): the fixed point — compiler.vak, running on
+  the native VM, compiles itself to a byte-identical artifact. Python is
+  needed only once, ever. **This is "bootstrap done" in the strict sense.**
+- After **B12** (end of Stage 5): users need no Python at all — one native
+  binary. **This is "bootstrap done" in the shipping sense.**
+
+So: **12 steps to full bootstrap** (9 if "done" is defined as the fixed
+point without the distribution binary). A further **13 tracked items**
+(W1–W13, section 3) take the project from bootstrapped to *complete as a
+real language ecosystem*; 3 of those are hard blockers listed in section 4.
+
+---
+
+## 2. Bootstrap steps (do these, in order)
+
+### Stage 3 — grow the native emitter in `compiler/compiler.vak`
+
+Spec and oracle for all of Stage 3: `runtime/src/compiler.py` (2,939 ln)
+is the reference compiler; the acceptance test for every step is byte-level
+or run-output equivalence of the emitted bytecode against it. The Rust VM
+already executes the full dialect (Stage 2), so each emitter step can be
+verified differentially the day it lands.
+
+- [ ] **B1 — Floats, full string literals and string ops in the emitter.**
+      Emit float constants (the dialect supports them; `compiler.vak`
+      currently emits int-only), escape sequences, string indexing/slicing,
+      and the string builtins the reference compiler uses on its own source
+      (पाठ_कर/substr/len paths). Done when: a test program using floats +
+      string slicing compiles identically (same run output) via both
+      compilers. Size: ~1–2 sessions.
+- [ ] **B2 — Containers: lists, dicts, tuples in the emitter.**
+      Literals, indexing, assignment to elements, and the methods the
+      compiler itself needs (जोड़ो/हटाओ/है/नहीं etc.). Done when:
+      dict/list/tuple-heavy program compiles to equivalent bytecode on both
+      compilers. Size: ~1–2 sessions.
+- [ ] **B3 — Exceptions in the emitter: प्रयत्न/दोष/अन्ततः/उत्क्षिप.**
+      Emit SETUP/FETCH/… exception opcodes matching the reference compiler's
+      try/except/finally/raise lowering. Done when: a try/except/finally
+      program compiles equivalently and exception paths run identically on
+      the Rust VM. Size: ~1 session.
+- [ ] **B4 — Classes and closures in the emitter.**
+      वर्ग parsing exists in `compiler.vak`; emit full BUILD_CLASS, methods,
+      closures/upvalues/nonlocal exactly like `compiler.py`. Done when: a
+      class + closure program compiles equivalently. Size: ~1–2 sessions.
+- [ ] **B5 — Imports, nested bodies, and the remaining statement kinds.**
+      Multi-import forms, nested function bodies (the `.vakc` nested-body
+      registry), every statement kind in `compiler.py` that B1–B4 missed.
+      Done when: `compiler.py`'s opcode emission table and `compiler.vak`'s
+      are 1:1 (audited checklist, not spot checks). Size: ~1–2 sessions.
+- [ ] **B6 — Stage 3 acceptance gate: all of `examples/`.**
+      For every `examples/*.vak`: `compiler.vak` output runs identically to
+      Python-compiler output (the ROADMAP acceptance criterion). Wire a
+      differential harness test so CI enforces it forever. Done when: the
+      full examples set passes on both paths. Size: ~1 session + fixes.
+
+### Stage 4 — fixed-point bootstrap
+
+- [ ] **B7 — compiler.vak-on-Rust-VM compiles compiler.vak itself.**
+      Run the Python-compiled `compiler.vakc` on `native/vakvm-rs`, feed it
+      `compiler.vak` source, produce a `.vakc` artifact; compare hash with
+      the Python-compiler artifact of the same source. Extend
+      `_assert_matching_artifacts`. Risk to watch: the Rust VM's i64-only
+      ints — audit that compiler-internal arithmetic (token positions,
+      lengths, hashes) never exceeds i64; if it does, bigint is a new step.
+      Done when: hashes match. Size: ~1–2 sessions (this is the milestone).
+- [ ] **B8 — three-generation reproducibility.**
+      Gen1: Python compiles compiler.vak → runs on Rust VM → compiles
+      compiler.vak again → Gen2 → Gen3. All three artifact hashes
+      identical. Done when: 3/3 hash-identical, twice in a row. Size:
+      ~1 session (assuming B7 green).
+- [ ] **B9 — harness + docs: bootstrap_compiler.py Stage-6 fixed-point
+      check.** Extend `python compiler/bootstrap_compiler.py` with the
+      fixed-point stage so the claim is machine-checked forever; update
+      ROADMAP/CHANGELOG. Done when: the harness prints the fixed-point
+      pass. Size: ~0.5 session.
+
+### Stage 5 — native distribution
+
+- [ ] **B10 — single binary: embed stdlib + `.vakc` loader.**
+      `native/vakvm-rs` gains: the 60 stdlib `.vak` modules embedded
+      (include_str!/build script), a JSON-ABI `.vakc` loader (reads the
+      Stage-1 JSON format; the Rust side already speaks it via `abi.rs`),
+      and a `vak run program.vakc` CLI entry. Done when: a machine with
+      **no Python** runs `unified_test.vakc` successfully. Size:
+      ~2–3 sessions.
+- [ ] **B11 — memory-management decision + implementation.**
+      Today Rc/RefCell cycles leak in long-running processes. Decide:
+      cycle collector (Bacon–Rajan style, no-deps-friendly) or arena per
+      program run. Implement + document in DECISIONS.md. Done when: a
+      long-running stress program (cyclic closures, 1M iterations) has
+      bounded memory. Size: ~1–2 sessions.
+- [ ] **B12 — distribution packaging + fresh-machine acceptance.**
+      Release build (cargo), tag, install instructions; run the ROADMAP
+      acceptance: fresh machine, no Python, `vak run program.vakc` on
+      `examples/unified_test.vak`. Done when: documented and verified.
+      Size: ~1 session.
+
+---
+
+## 3. Beyond bootstrap — language-ecosystem completion (W1–W13)
+
+Ordered by value; W-items can interleave with B-items when a B-step blocks
+on them, but B1–B12 take priority.
+
+- [ ] **W1 — Backlog code hygiene (small, real, do first as warm-ups).**
+      (a) `runtime_catalog.py:755` `compiled_builtin_index` returns 0 for
+      unknown names → raise (verified live). (b) Delete `_get_builtin_index`
+      dead code (`runtime/src/compiler.py:2357`, verified live). (c)
+      `vm.py` `_init_builtins` mutates `sys.path` on every VM construction
+      (lines 1719/2278, verified live) → guard/idempotent. Size: 1 session.
+- [ ] **W2 — Dedicated frontend unit tests:** `tests/test_lexer.py`,
+      `tests/test_parser.py` (backlog #8). Size: 1–2 sessions.
+- [ ] **W3 — HTTP builtins raise catchable errors** instead of returning
+      error strings (ROADMAP Stage 6). Must keep byte-parity with the Rust
+      `http_client.rs` behavior — do both sides in one pass. Size:
+      1–2 sessions.
+- [ ] **W4 — vpm lockfile enforcement + real `^`/`~`/`*` constraint
+      resolution** (pins are decorative for remote packages today). Size:
+      2–3 sessions.
+- [ ] **W5 — पायथन_आयात allowlist gate.** Requires refactoring
+      `py_bridge.vak` and `kootlekh.vak` (they import at load time). Size:
+      1–2 sessions.
+- [ ] **W6 — Performance:** precompute per-Bytecode frozensets in the VM
+      hot path; O(1) constant pool. Measure before/after with the parity
+      corpus. Size: 1–2 sessions.
+- [ ] **W7 — Stage 1 follow-ups:** stop writing the `.meta.json` sidecar
+      (byte-identical to `.vakc` now) and drop the pickle read path (one
+      release after Stage 1, per ROADMAP). Size: 1 session.
+- [ ] **W8 — Rust-side codex/rupantar subsystems** so the 4 excluded corpus
+      files run natively; requires a Rust-side Vak front-end (lexer/parser/
+      compiler in Rust) for output validation — Stage-3-scale work, only
+      worth starting after B6. Size: 3+ sessions.
+- [ ] **W9 — CI/actions hygiene:** SHA-pin the two workflows, dedupe
+      (backlog #7). Size: 0.5 session.
+- [ ] **W10 — Package registry content:** vak-packages must publish SHA256
+      digests for every package (verify infra landed in 2.17.2 works
+      against real content), website, more docs. Size: ongoing.
+- [ ] **W11 — Optional native codegen:** C transpiler or Cranelift backend
+      (ROADMAP "optional"). Skip unless a real perf need is measured. Size:
+      large.
+- [ ] **W12 — `sanskrit_coder/data/*.json` (6.1 MB) → separate data
+      package** (backlog #6). Size: 1 session.
+- [ ] **W13 — Non-deterministic corpus pair:** `py_bridge_udaharan`,
+      `kootlekh_udaharan` are non-deterministic in the *Python* VM itself
+      (random/timestamps) — byte-parity is impossible, Python-vs-Python
+      included. Close as documented-won't-fix in the parity corpus; keep
+      output-schema checks instead. Size: 0.5 session.
+
+---
+
+## 4. Hard blockers (need a human/upstream decision, not code)
+
+- [ ] **H1 — Enable GitHub Actions** (one click, maintainer only): forks
+      ship with Actions disabled and the saved token lacks Administration
+      scope. → https://github.com/math-logic-test/VakyaLang/actions
+- [ ] **H2 — TLS policy for `https://` in जाल_*:** a from-scratch TLS
+      implementation is out of scope under the zero-dependency policy.
+      Decision needed: (a) allow a vetted dep (rustls) in the native VM,
+      or (b) ship http-only and document it. Currently `https://` fails
+      with a documented warning on both VMs.
+- [ ] **H3 — vak-packages registry digests:** upstream registry maintainer
+      must publish digests; code side is ready since 2.17.2.
+
+---
+
+## 5. How we work this list (protocol)
+
+1. Pick the lowest-numbered unchecked step (B before W unless blocked).
+2. Before editing: Pre-edit check (who calls this? root cause or symptom?
+   read the file). Surgical changes only; preserve every existing behavior
+   and API signature.
+3. After editing: `python master_test.py` **and** `python runtime/run_tests.py`
+   must be all-green; any previously-passing test failing → revert.
+4. Update this file (tick + date + evidence), AGENT_LOG.md, and the
+   workspace SESSION_PROGRESS file; commit; push; double-verify
+   (`git ls-remote` + GitHub API).
+5. Honest leftovers get reported as True Hard Blockers vs. Doable Next
+   Pass — never as silent skips.
+
+_Progress rule: a step is done when its "Done when" clause is verified in
+the repo, not when the code "should work"._
