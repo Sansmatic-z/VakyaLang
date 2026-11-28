@@ -618,3 +618,58 @@ absent (B5); `है`/`नहीं` are not VM methods (VM method table has
 जोड़ो/हटाओ/निकालो/विस्तार/अनुक्रमणिका/गणना/स्वच्छ/क्रमबद्ध/विपरीत — the
 checklist wording "है/नहीं" matched no real VM surface, noted here so
 nobody hunts for it). Next: **B3** (exceptions प्रयत्न/दोष/अन्ततः/उत्क्षिप).
+
+### Session 9 (continued) — B3 complete: exceptions in the native emitter
+
+Same session, second bootstrap step. **B3 ticked in REMAINING_WORK.md.**
+
+**What landed (compiler/compiler.vak + native/vakvm-rs/src/vm.rs):**
+
+1. **Lexer:** प्रयत्न/दोष/अन्ततः/उत्क्षिप/अपवाद/जैसे keywords; aliases
+   प्रयास→प्रयत्न, पकड़ो→दोष (reference tokens.py spellings).
+2. **Parser:** `_प्रयत्न_वाक्य` (repeatable दोष/अपवाद handlers, optional
+   match name, optional `जैसे` bind name, optional अन्ततः) and
+   `_उत्क्षिप_वाक्य`; statement dispatch entries. Lesson: the native
+   `_ब्लॉक` consumes its own `:` — no explicit colon expect before it.
+3. **Emitter:** reference-exact `_compile_TryStmt` lowering on the label
+   machinery (SETUP_EXCEPT patched to catch entry, POP_EXCEPT on success,
+   finally emitted at all three reference points, `__match_exception__`
+   CALL 2 per typed handler, unmatched → LOAD hidden + THROW) and
+   `_compile_ThrowStmt` (value + THROW).
+4. **Scope walkers extended** for try bodies/handler bodies/finally
+   bodies; handler bind_name registered as a local binding (function
+   frames) like reference `_collect_bound_names`.
+5. **Riding B3, reference-parity gaps fixed:** bare `प्रत्यागच्छ` →
+   RETURN_VOID; multi-value `प्रत्यागच्छ a, b` → TupleLiteral wrap;
+   used-name walker walks unary/slice operands (B1/B2 closure gap).
+6. **Rust VM fix:** cross-frame उत्क्षिप used to deliver the stringified
+   "Unhandled exception: …" wrapper instead of the original value; new
+   `VmError::VakThrow(Value)` propagates the original value
+   frame-by-frame (mirrors Python `_handle_runtime_exception`). cargo
+   test 22/22 still green.
+
+**Acceptance standard (documented in REMAINING_WORK.md):** byte-parity is
+impossible for try programs — the reference uses `id(node)` in the hidden
+slot name, so it is not byte-stable run-to-run itself. B3 = structural
+equivalence after `<caught_exception_*>` normalization + identical run
+output on Python VM AND Rust VM.
+
+**Verification (all green before push):** b3_diff_test.py — 5 probes
+(paths incl. finally-on-success/caught/no-match, typed
+ZeroDivisionError/TypeError matching + skip, function frames with
+bind_name locals + bare return, nested try with dict/tuple throws and
+प्रयास/पकड़ो/अपवाद aliases, rethrow chain with finally ordering) — all:
+structure True, identical output on both VMs, driver-forms identical.
+`python master_test.py` → 5/5. `python runtime/run_tests.py` → all
+passed. `python compiler/bootstrap_compiler.py` → ✅ (sample stays
+B1/B2-only: the harness byte-compares, and try artifacts cannot be
+byte-identical by design). B1+B2 suites re-run → green. Parity corpus →
+27/33 baseline unchanged.
+
+**Documented pre-existing divergences (out of B3 scope):** Rust
+__match_exception__ text-matches only ZeroDivisionError/TypeError class
+names (Python uses isinstance); Python CLI prints leftover top-of-stack
+at HALT (call-with-failing-arg leaves the callee), Rust CLI does not.
+
+**Honest leftovers:** none new for B3's own scope. Next: **B4** (classes
++ closures in the emitter).

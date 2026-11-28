@@ -106,11 +106,38 @@ verified differentially the day it lands.
       EAGER (both operands evaluate) — chained-comparison desugar and all
       parser guards must nest index access, never put it behind an
       और-guard (crash rediscovered and re-fixed this session).
-- [ ] **B3 — Exceptions in the emitter: प्रयत्न/दोष/अन्ततः/उत्क्षिप.**
-      Emit SETUP/FETCH/… exception opcodes matching the reference compiler's
-      try/except/finally/raise lowering. Done when: a try/except/finally
-      program compiles equivalently and exception paths run identically on
-      the Rust VM. Size: ~1 session.
+- [x] **B3 — Exceptions in the emitter: प्रयत्न/दोष/अन्ततः/उत्क्षिप.**
+      DONE 2026-11-28 (same session as B2). Native lexer adds प्रयत्न/दोष/
+      अन्ततः/उत्क्षिप/अपवाद/जैसे keywords + प्रयास/पकड़ो aliases; parser
+      adds _प्रयत्न_वाक्य (repeatable handlers, match/bind names via जैसे,
+      optional अन्ततः) and _उत्क्षिप_वाक्य; emitter lowers SETUP_EXCEPT/
+      body/POP_EXCEPT/finally/JUMP + per-handler __match_exception__
+      CALL 2/JUMP_IF_FALSE + bind STORE + unmatched LOAD/THROW exactly
+      like reference _compile_TryStmt, using the existing label-patch
+      machinery. **Byte-parity is impossible by construction**: the
+      reference names its hidden slot `f"<caught_exception_{id(node)}>"` —
+      CPython id() is not reproducible, so the reference itself is not
+      byte-stable run-to-run for try programs. B3 acceptance therefore =
+      structural equivalence after normalizing `<caught_exception_*>`
+      names + identical run output on Python VM AND Rust VM. 5-probe
+      suite (paths/typed/frames/nested/rethrow) all green on both VMs.
+      Same-session completeness fixes riding B3: bare `प्रत्यागच्छ` →
+      RETURN_VOID and multi-value `प्रत्यागच्छ a, b` → TupleLiteral wrap
+      (reference _return_stmt parity); used-name walker now walks unary
+      and slice operands (B1/B2 closure-detection gap); scope walkers
+      (directives/bindings/used-names) handle try bodies, handler bodies
+      and finally bodies, and register handler bind_name as a local
+      binding like reference _collect_bound_names. **Rust VM fix**: a Vak
+      उत्क्षिप crossing a frame boundary used to deliver the stringified
+      wrapper ("Unhandled exception: …") instead of the original value —
+      new VmError::VakThrow(Value) propagates the original value
+      frame-by-frame, mirroring Python _handle_runtime_exception.
+      Documented pre-existing divergences (not touched): Rust
+      __match_exception__ matches runtime-error text for
+      ZeroDivisionError/TypeError only (class-name isinstance on the
+      Python side), and the Python CLI prints the leftover top-of-stack
+      at HALT (a call whose argument raises leaves the callee there)
+      while the Rust CLI does not. Enforcement: scripts/b3_diff_test.py.
 - [ ] **B4 — Classes and closures in the emitter.**
       वर्ग parsing exists in `compiler.vak`; emit full BUILD_CLASS, methods,
       closures/upvalues/nonlocal exactly like `compiler.py`. Done when: a

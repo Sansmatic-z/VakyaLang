@@ -2028,6 +2028,13 @@ pub enum VmError {
     PyObjectAttributeError(String),
     #[error("Unhandled exception: {0}")]
     UnhandledException(String),
+    /// B3: a Vak `उत्क्षिप` (THROW) that found no handler in the current
+    /// frame. Carries the ORIGINAL thrown value so outer frames' catch
+    /// blocks receive it unchanged — mirrors Python
+    /// `_handle_runtime_exception`, which pushes the exception value to
+    /// the nearest active handler across frame unwinding.
+    #[error("Unhandled exception: {0}")]
+    VakThrow(Value),
     #[error("nonlocal binding not found: {0}")]
     NonlocalBinding(String),
     /// Internal control-flow signal: a green thread body parked on `निद्रा`.
@@ -2182,6 +2189,17 @@ impl Vm {
                                 state.frame_cells = std::mem::take(&mut frame_cells);
                             }
                             return Err(VmError::GreenThreadPark(resume_pc));
+                        }
+                        if let VmError::VakThrow(throw_value) = err {
+                            // Explicit Vak throw crossing a frame boundary:
+                            // deliver the original value, not a stringified
+                            // wrapper (Python parity).
+                            if let Some(handler_pc) = handlers.pop() {
+                                stack.push(throw_value);
+                                pc = handler_pc;
+                                continue;
+                            }
+                            return Err(VmError::VakThrow(throw_value));
                         }
                         if let Some(handler_pc) = handlers.pop() {
                             stack.push(Value::Str(err.to_string()));
@@ -2813,7 +2831,10 @@ impl Vm {
                         stack.push(value);
                         pc = handler_pc;
                     } else {
-                        return Err(VmError::UnhandledException(value.stringify()));
+                        // No handler in this frame: propagate the original
+                        // value to the caller (Python parity), where the
+                        // caller's trap unwinds to its own handlers.
+                        return Err(VmError::VakThrow(value));
                     }
                 }
                 0x6b => {
