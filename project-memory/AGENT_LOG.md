@@ -825,3 +825,25 @@ compiler.vakc/.meta.json/kaarya_soochi.txt restored pre-commit.
 **Next:** **B6** — run every `examples/*.vak` through both compilers
 (harness extension), fix whatever falls out (the macro-expansion gap and
 the >1000-token cap were the known risks), then wire the harness into CI.
+
+
+### Session 10 addendum — lexer context-demotion parity + B6 survey
+
+The B6 feasibility survey (all examples through the native compiler)
+exposed a real lexer asymmetry: the reference lexer DEMOTES keyword-shaped
+words to plain identifiers in two contexts — (a) after
+IDENTIFIER_CONTEXT_TOKENS (DOT कर्म वर्ग चर स्थिर आयात से वैश्विक
+अस्थानिक जैसे; legacy `चर वैश्विक x` exempt), and (b) वर्ग/चर-मान
+immediately followed by `(` (CALLABLE_KEYWORD_TOKENS). The native lexer
+had neither rule — `हैश.मान()` failed ("member name expected"). Both rules
+ported (last-token-type recorded in an अगला_टोकन wrapper). Survey went
+28/32 → 30/32 examples compiling natively.
+
+Remaining 2 are the documented analysis-phase gaps (B6 scope, not B5):
+- macro_examples.vak — सूत्र macro expansion (Phase-1 MacroExpander port)
+- tier3_data_types.vak — match exhaustiveness via ADT coverage
+  (Phase-2.5 type-checker sets `exhaustive`; native has no type checker)
+
+Gates re-run all green after the fix (differential 22/22, bootstrap 20/20,
+regressions 101/101, master 5/5, run_tests all-pass). Survey artifacts
+cleaned before commit.
