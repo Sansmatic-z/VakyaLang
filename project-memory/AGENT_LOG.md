@@ -673,3 +673,44 @@ at HALT (call-with-failing-arg leaves the callee), Rust CLI does not.
 
 **Honest leftovers:** none new for B3's own scope. Next: **B4** (classes
 + closures in the emitter).
+
+### Session 9 (continued) — B4 complete: classes and closures audited byte-exact
+
+Same session, third bootstrap step. **B4 ticked in REMAINING_WORK.md.**
+
+**Findings:** function/class emission already existed (commit 714948a
+legacy); B4's differential probes against the reference found exactly
+three divergences, all in CLASS specs:
+1. class-body frames added method names to local_names (reference adds
+   nothing — local_names comes from function-only scope analysis). New
+   `_कार्य_क्षेत्र_रक्षा(विशेष)` guard (not module AND not `<class …>`)
+   replaces the old `<module>` check at the var/assign/for/imported-name/
+   function/class emission sites. `__temp_assign_val` (AssignExpr) and
+   `__imported_module_*` (ImportStmt) stay unconditional — the reference
+   adds those unconditionally too.
+2. class specs carried a source_path; the reference's fresh Compiler
+   leaves source_path unset (शून्य).
+3. class-body RETURN_VOID was conditional; reference emits it always.
+
+After the fixes the class+closure artifact is **byte-identical**.
+
+**Runtime facts (documented):** `BUILD_CLASS` does NOT execute the class
+body — class-body `चर` statements are inert, only methods are harvested
+from the class spec's functions dict, and the class namespace snapshot
+comes from the DEFINING frame's locals + globals. Methods therefore
+cannot reference class-body vars bare. (Noted for B7: compiler.vak's own
+classes use methods only ✓.)
+
+**Rust VM fix:** "object not callable" → "Object not callable" (one
+letter, caught by the b4 suite; matches vm.py's f-string).
+
+**Verification:** b4_diff_test.py — 5 probes (closures incl.
+nonlocal/currying/callbacks, inheritance+override, स्वयं-attr state with
+member compound assignment, classes+exceptions with cross-frame rethrow)
+— all structural-identical + identical output on Python VM AND Rust VM +
+driver forms identical. master 5/5; run_tests all passed; bootstrap ✅;
+B1/B2/B3 suites re-run green; parity 27/33 unchanged; cargo test 22/22.
+kaarya_soochi.txt restored.
+
+**Next:** **B5** — imports/nested bodies/remaining statement kinds with
+the 1:1 opcode-table audit.

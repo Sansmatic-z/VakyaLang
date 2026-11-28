@@ -138,10 +138,29 @@ verified differentially the day it lands.
       Python side), and the Python CLI prints the leftover top-of-stack
       at HALT (a call whose argument raises leaves the callee there)
       while the Rust CLI does not. Enforcement: scripts/b3_diff_test.py.
-- [ ] **B4 — Classes and closures in the emitter.**
-      वर्ग parsing exists in `compiler.vak`; emit full BUILD_CLASS, methods,
-      closures/upvalues/nonlocal exactly like `compiler.py`. Done when: a
-      class + closure program compiles equivalently. Size: ~1–2 sessions.
+- [x] **B4 — Classes and closures in the emitter.**
+      DONE 2026-11-28 (same session as B2/B3). The emitter already had
+      function/class emission from an earlier commit; B4 audited it against
+      the reference and fixed the three divergences found: (a) class-body
+      frames must add NOTHING to local_names (reference local_names comes
+      from function-only scope analysis — new `_कार्य_क्षेत्र_रक्षा` guard
+      replaces the `<module>` check at var/assign/for/imported-name/
+      function/class emission sites; `__temp_assign_val` and
+      `__imported_module_*` stay unconditional like the reference);
+      (b) class specs carry `source_path: शून्य` (reference fresh Compiler
+      leaves it unset); (c) RETURN_VOID emitted unconditionally at class
+      body end. Done-when exceeded: 5-probe suite (closures incl.
+      nonlocal/currying/callbacks, inheritance + override, स्वयं-attr
+      state incl. member compound assignment, classes+exceptions with
+      cross-frame rethrow) — byte-identical or structurally identical
+      (try probes normalized) artifacts, identical output on Python VM
+      AND Rust VM, driver forms identical. Runtime facts discovered:
+      BUILD_CLASS does NOT execute the class body (class-body चर vars
+      are inert; only methods are harvested — vm.py verified), and
+      methods cannot reference class-body vars bare (they are not in
+      method scope). Rust VM fix: "object not callable" → "Object not
+      callable" (one-letter message parity, caught by the suite).
+      Enforcement: scripts/b4_diff_test.py.
 - [ ] **B5 — Imports, nested bodies, and the remaining statement kinds.**
       Multi-import forms, nested function bodies (the `.vakc` nested-body
       registry), every statement kind in `compiler.py` that B1–B4 missed.

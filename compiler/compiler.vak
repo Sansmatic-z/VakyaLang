@@ -1080,6 +1080,14 @@
         सूची.जोड़ो(मान)
 
 
+कर्म _कार्य_क्षेत्र_रक्षा(विशेष):
+    # B4: reference में local_names जोड़ emission समय पर केवल कार्य-क्षेत्रों
+    # में होता है (scope-analysis का समतुल्य) — module और वर्ग-शरीर
+    # (<class …>) फ़्रेमों में कुछ नहीं जुड़ता (__temp_assign_val और
+    # __imported_module_* अपवाद हैं — वे reference में बिना शर्त हैं)
+    प्रत्यागच्छ विशेष["name"] != "<module>" और न ("<class " अन्तर्गत विशेष["name"])
+
+
 कर्म _किसी_क्षेत्र_में(क्षेत्र_श्रृंखला, नाम):
     चर i = दीर्घता(क्षेत्र_श्रृंखला) - १
     यावत् i >= ०:
@@ -1844,20 +1852,23 @@
         _emit१६(विशेष, "LOAD_CONST", callable_idx)
         चर कार्य_slot = _चर_स्थान(विशेष, वाक्य["name"])
         _emit१(विशेष, "STORE_VAR", कार्य_slot)
-        यदि विशेष["name"] != "<module>" और न _सूची_अन्तर्गत(विशेष["global_names"], वाक्य["name"]) और न _सूची_अन्तर्गत(विशेष["nonlocal_names"], वाक्य["name"]):
+        यदि _कार्य_क्षेत्र_रक्षा(विशेष) और न _सूची_अन्तर्गत(विशेष["global_names"], वाक्य["name"]) और न _सूची_अन्तर्गत(विशेष["nonlocal_names"], वाक्य["name"]):
             _सूची_जोड़ो_यदि_न(विशेष["local_names"], वाक्य["name"])
         प्रत्यागच्छ
     यदि वाक्य["kind"] == "class":
         चर class_spec = _रिक्त_विशेष(विशेष["source_path"])
         class_spec["name"] = "<class " + वाक्य["name"] + ">"
+        # reference ताज़ा Compiler का bytecode source_path अपरिवर्तित (शून्य)
+        # छोड़ता है — वर्ग-विशिष्टियों में पथ नहीं होता
+        class_spec["source_path"] = शून्य
         class_spec["scope_chain"] = []
         यदि "scope_chain" अन्तर्गत विशेष:
             प्रत्येक चर scope अन्तर्गत विशेष["scope_chain"]:
                 class_spec["scope_chain"].जोड़ो(scope)
         प्रत्येक चर class_stmt अन्तर्गत वाक्य["body"]:
             _स्वदेशी_वाक्य_संकलन(class_spec, class_stmt)
-        यदि दीर्घता(class_spec["instructions"]) == ० अथवा _अंतिम_ऑप(class_spec["instructions"]) != "RETURN_VOID":
-            _emit०(class_spec, "RETURN_VOID")
+        # reference बिना शर्त RETURN_VOID उत्सर्जित करता है
+        _emit०(class_spec, "RETURN_VOID")
         विशेष["functions"][वाक्य["name"]] = class_spec
         यदि वाक्य["superclass"] != शून्य:
             _स्वदेशी_अभिव्यक्ति_संकलन(विशेष, वाक्य["superclass"])
@@ -1869,7 +1880,7 @@
         _emit०(विशेष, "BUILD_CLASS")
         चर class_slot = _चर_स्थान(विशेष, वाक्य["name"])
         _emit१(विशेष, "STORE_VAR", class_slot)
-        यदि विशेष["name"] != "<module>" और न _सूची_अन्तर्गत(विशेष["global_names"], वाक्य["name"]) और न _सूची_अन्तर्गत(विशेष["nonlocal_names"], वाक्य["name"]):
+        यदि _कार्य_क्षेत्र_रक्षा(विशेष) और न _सूची_अन्तर्गत(विशेष["global_names"], वाक्य["name"]) और न _सूची_अन्तर्गत(विशेष["nonlocal_names"], वाक्य["name"]):
             _सूची_जोड़ो_यदि_न(विशेष["local_names"], वाक्य["name"])
         प्रत्यागच्छ
     यदि वाक्य["kind"] == "global":
@@ -1922,7 +1933,7 @@
             प्रत्येक चर var_name अन्तर्गत वाक्य["var_names"]:
                 चर var_slot = _चर_स्थान(विशेष, var_name)
                 _emit१(विशेष, "STORE_VAR", var_slot)
-        यदि विशेष["name"] != "<module>":
+        यदि _कार्य_क्षेत्र_रक्षा(विशेष):
             प्रत्येक चर var_name अन्तर्गत वाक्य["var_names"]:
                 यदि न _सूची_अन्तर्गत(विशेष["global_names"], var_name) और न _सूची_अन्तर्गत(विशेष["nonlocal_names"], var_name):
                     _सूची_जोड़ो_यदि_न(विशेष["local_names"], var_name)
@@ -1959,7 +1970,7 @@
             प्रत्येक चर नाम अन्तर्गत वाक्य["names"]:
                 चर slot = _चर_स्थान(विशेष, नाम)
                 _emit१(विशेष, "STORE_VAR", slot)
-        यदि विशेष["name"] != "<module>":
+        यदि _कार्य_क्षेत्र_रक्षा(विशेष):
             प्रत्येक चर नाम अन्तर्गत वाक्य["names"]:
                 यदि न _सूची_अन्तर्गत(विशेष["global_names"], नाम) और न _सूची_अन्तर्गत(विशेष["nonlocal_names"], नाम):
                     _सूची_जोड़ो_यदि_न(विशेष["local_names"], नाम)
@@ -1970,7 +1981,7 @@
         _emit१(विशेष, "STORE_VAR", slot)
         _emit१(विशेष, "LOAD_VAR", slot)
         _emit०(विशेष, "POP")
-        यदि विशेष["name"] != "<module>" और न _सूची_अन्तर्गत(विशेष["global_names"], वाक्य["name"]) और न _सूची_अन्तर्गत(विशेष["nonlocal_names"], वाक्य["name"]):
+        यदि _कार्य_क्षेत्र_रक्षा(विशेष) और न _सूची_अन्तर्गत(विशेष["global_names"], वाक्य["name"]) और न _सूची_अन्तर्गत(विशेष["nonlocal_names"], वाक्य["name"]):
             _सूची_जोड़ो_यदि_न(विशेष["local_names"], वाक्य["name"])
         प्रत्यागच्छ
     यदि वाक्य["kind"] == "print":

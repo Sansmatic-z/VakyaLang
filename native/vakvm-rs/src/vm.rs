@@ -1991,7 +1991,7 @@ pub enum VmError {
     TooManyPositionalArguments(String),
     #[error("builtin not supported in native runtime yet: {0}")]
     UnsupportedBuiltin(String),
-    #[error("object not callable: {0}")]
+    #[error("Object not callable: {0}")]
     NotCallable(&'static str),
     /// Python's CALL opcode wraps every exception from a Python-callable
     /// callee: `except Exception as e: raise VMError(f"Error calling
