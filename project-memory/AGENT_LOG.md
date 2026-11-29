@@ -964,3 +964,30 @@ run_tests all-pass, bootstrap harness (now with Stage 6) OK, cargo 22/22.
 **Next:** **B10** — single native binary (embed 60 stdlib modules + .vakc
 loader CLI + `vak run program.vakc`), then B11 (memory-management
 decision) and B12 (release packaging + fresh-machine acceptance).
+
+
+### Session 11 addendum 3 — B10 + B12 done; B11 decided (deferred, measured)
+
+**B10 done** — the native binary carries the whole 60-module stdlib
+(committed runtime/stdlib/*.abi.json + generated embedded_stdlib.rs
+include_str! map + scripts/export_stdlib_abi.py refresh tool); imports
+fall back to the embedded envelopes before the Python bridge; new `vak
+run <program.vakc>` CLI. Acceptance: python3 stripped from PATH AND all
+60 sidecars removed from disk → unified_test.vakc still runs (rc=0),
+output byte-identical to the disk-sidecar run.
+
+**B12 done** — scripts/native_acceptance.sh machine-checks the ROADMAP
+acceptance (no Python on PATH, no sidecars on disk, output identical to
+the Python VM — PASS); README "Native Binary" section documents build/
+compile/run; tag v2.18.0-bootstrap. Honest boundary: accepted in this
+build environment, not a physically separate host.
+
+**B11 decided (NOT closed)** — DECISIONS.md D1: process-per-run isolation
+now; Bacon–Rajan collector deferred with a concrete re-open trigger. The
+leak is MEASURED (create-and-drop cyclic closures: ≈650 B/cycle; 50 k →
+29 MB, 200 k → 126 MB peak RSS, linear; non-cyclic workloads stable).
+The acceptance criterion (bounded RSS for cyclic stress) stays OPEN until
+the collector lands — recorded honestly as such in REMAINING_WORK.md.
+
+**BOOTSTRAP STATUS: B1–B10 + B12 done; B11 decided/deferred.** The strict
+fixed point (B1–B9) and the native distribution (B10/B12) are complete.

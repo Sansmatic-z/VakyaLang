@@ -37,6 +37,29 @@ described as production-ready. The runtime JIT currently targets a safe
 computational subset and rejects unsupported bytecode instead of pretending to
 compile it.
 
+## Native Binary (no Python needed)
+
+Since 2.18 the compiler is self-hosting: `compiler/compiler.vak` compiles
+itself to byte-identical artifacts, and the native VM ships with the whole
+60-module stdlib embedded.
+
+```bash
+# build the native VM (Rust, no Python needed at runtime)
+cd native/vakvm-rs && cargo build --release
+
+# compile once (this step needs Python; after it, nothing does)
+python3 vak.py --compile examples/unified_test.vak
+
+# run anywhere — no Python, no source, no stdlib on disk
+./native/vakvm-rs/target/release/vak run examples/unified_test.vakc
+```
+
+Acceptance (machine-checked): `bash scripts/native_acceptance.sh` runs the
+compiled program with Python stripped from PATH and the stdlib sidecars
+removed from disk, and asserts the output matches the Python VM byte for
+byte. Compiler fixed point: `python3 compiler/bootstrap_compiler.py`
+(Stage 6 verifies Gen1 == Gen2 == Gen3 on the native VM).
+
 ## Quick Start
 
 ```bash

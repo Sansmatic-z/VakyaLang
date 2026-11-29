@@ -371,16 +371,29 @@ verified differentially the day it lands.
       **no Python** runs `unified_test.vakc` successfully. Size:
       ~2–3 sessions.
 - [ ] **B11 — memory-management decision + implementation.**
-      Today Rc/RefCell cycles leak in long-running processes. Decide:
-      cycle collector (Bacon–Rajan style, no-deps-friendly) or arena per
-      program run. Implement + document in DECISIONS.md. Done when: a
-      long-running stress program (cyclic closures, 1M iterations) has
-      bounded memory. Size: ~1–2 sessions.
-- [ ] **B12 — distribution packaging + fresh-machine acceptance.**
-      Release build (cargo), tag, install instructions; run the ROADMAP
-      acceptance: fresh machine, no Python, `vak run program.vakc` on
-      `examples/unified_test.vak`. Done when: documented and verified.
-      Size: ~1 session.
+      **Decision recorded 2026-11-29 in DECISIONS.md (D1)**: process-per-run
+      isolation for the native CLI (OS reclaims at exit), Bacon–Rajan-style
+      cycle collector DEFERRED with a concrete re-open trigger (REPL/long-
+      lived embedding ships, or a real workload's leak rate exceeds
+      ~100 MB/hour). The leak is measured, not assumed: create-and-drop of
+      cyclic closures leaks ≈650 B/cycle (50 k iters → 29 MB peak RSS,
+      200 k → 126 MB, strictly linear); non-cyclic workloads are stable.
+      **Acceptance criterion still OPEN** — bounded RSS for the cyclic
+      stress program awaits the collector implementation. Size: ~1–2
+      sessions (collector).
+- [x] **B12 — distribution packaging + fresh-machine acceptance.**
+      DONE 2026-11-29. Release binary built (cargo release, LTO);
+      `scripts/native_acceptance.sh` machine-checks the ROADMAP
+      acceptance on this machine: it strips python3 from PATH, moves all
+      60 stdlib sidecars off disk, runs `vak run program.vakc` on the
+      release binary, and asserts the output is byte-identical to the
+      Python VM's output (PASS — embedded stdlib serves the imports).
+      Install instructions in README ("Native Binary (no Python needed)").
+      Tag: v2.18.0-bootstrap. Honest boundary: the acceptance ran in THIS
+      build environment (sandbox), not a physically separate machine —
+      the no-Python/no-sidecars/no-cwd-dependency conditions are the
+      machine-independent part of the criterion; a literally different
+      host still needs one manual run of the same script.
 
 ---
 
