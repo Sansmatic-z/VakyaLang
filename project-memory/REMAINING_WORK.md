@@ -346,11 +346,20 @@ verified differentially the day it lands.
       compiler.vak again → Gen2 → Gen3. All three artifact hashes
       identical. Done when: 3/3 hash-identical, twice in a row. Size:
       ~1 session (assuming B7 green).
-- [ ] **B9 — harness + docs: bootstrap_compiler.py Stage-6 fixed-point
-      check.** Extend `python compiler/bootstrap_compiler.py` with the
-      fixed-point stage so the claim is machine-checked forever; update
-      ROADMAP/CHANGELOG. Done when: the harness prints the fixed-point
-      pass. Size: ~0.5 session.
+- [x] **B9 — harness + docs: bootstrap_compiler.py Stage-6 fixed-point
+      check.** DONE 2026-11-29. `python compiler/bootstrap_compiler.py`
+      gained **Stage 6**: when the native binary
+      (native/vakvm-rs/target/release/vakvm_exec) exists it runs the
+      Stage-1 artifact (Gen1) on the native VM to compile compiler.vak
+      (Gen2), then feeds the Gen2 ARTIFACT back as the driver (Gen3), and
+      `_assert_matching_artifacts` asserts Gen1 == Gen2 == Gen3 — verified
+      live (all three = f757a003…). When the binary is absent the stage
+      prints an explicit ⚠️ SKIPPED marker (never a silent ✓) and the
+      summary reports it; build instructions are printed. The summary text
+      now states the fixed-point result accurately (Python needed exactly
+      once for Gen1; the native path has no Python). Note: a full Stage-6
+      run costs ~16 extra minutes (two native self-compiles). Size:
+      ~0.5 session.
 
 ### Stage 5 — native distribution
 

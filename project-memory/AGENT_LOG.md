@@ -940,3 +940,27 @@ cargo test 22/22. Tracked artifacts restored.
 **Next:** **B8** — three-generation reproducibility (Gen2 already proven
 byte-identical twice; run the Rust-VM Gen2 artifact as Gen3's driver), then
 **B9** — bootstrap_compiler.py Stage-6 fixed-point check.
+
+
+### Session 11 addendum 2 — B8 + B9: the strict fixed point is complete
+
+**B8 done** — three-generation reproducibility, twice in a row: Gen1
+(Python reference) == Gen2 (compiled driver on native VM) == Gen3 (Gen2
+ARTIFACT as driver on native VM) == f757a003… in both rounds.
+
+**B9 done** — `compiler/bootstrap_compiler.py` Stage 6 machine-checks the
+fixed point forever: Gen2 + Gen3 run on the native VM and
+_assert_matching_artifacts asserts Gen1 == Gen2 == Gen3 (verified live:
+✓ Fixed point reached). Explicit ⚠️ SKIPPED marker when the native binary
+is absent; summary updated to the accurate fixed-point statement.
+
+**Strict bootstrap (B1–B9) is COMPLETE**: the Vak-written compiler
+compiles itself to byte-identical artifacts on the native VM; Python is
+needed exactly once, ever, to produce the initial driver.
+
+Gates re-verified after every change: B6 32/32, B5 22/22, master 5/5,
+run_tests all-pass, bootstrap harness (now with Stage 6) OK, cargo 22/22.
+
+**Next:** **B10** — single native binary (embed 60 stdlib modules + .vakc
+loader CLI + `vak run program.vakc`), then B11 (memory-management
+decision) and B12 (release packaging + fresh-machine acceptance).
