@@ -4275,6 +4275,16 @@ impl Vm {
                 .map_err(|error| VmError::ImportBridgeFailed(error.to_string()));
         }
 
+        // B10: embedded stdlib fallback — the build machine commits the 60
+        // stdlib ABI envelopes (scripts/export_stdlib_abi.py) and this binary
+        // carries them, so a Python-free target machine still resolves आयात.
+        if let Some(module_name) = module_path.file_stem().and_then(|stem| stem.to_str()) {
+            if let Some(embedded) = crate::embedded_stdlib::embedded_module(module_name) {
+                return AbiEnvelope::parse_str(embedded)
+                    .map_err(|error| VmError::ImportBridgeFailed(error.to_string()));
+            }
+        }
+
         let project_root = find_project_root().ok_or(VmError::ProjectRootNotFound)?;
         let export_script = project_root.join("runtime").join("export_abi.py");
         let temp_abi = env::temp_dir().join(format!(

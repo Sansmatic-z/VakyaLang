@@ -1,0 +1,666 @@
+{
+  "bytecode": {
+    "closure_names": [],
+    "code": [
+      1,
+      0,
+      0,
+      3,
+      0,
+      1,
+      0,
+      1,
+      3,
+      1,
+      1,
+      0,
+      2,
+      3,
+      2,
+      1,
+      0,
+      3,
+      3,
+      3,
+      1,
+      0,
+      4,
+      3,
+      4,
+      1,
+      0,
+      5,
+      3,
+      5,
+      1,
+      0,
+      6,
+      3,
+      6,
+      255
+    ],
+    "constants": [
+      {
+        "kind": "float",
+        "value": 3.141592653589793
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "आवश्यक"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "सुनिश्चित"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "अचल_जाँच"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "सीमा_जाँच"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "अशून्य_जाँच"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "प्रकार_जाँच"
+      }
+    ],
+    "defaults": [],
+    "functions": {
+      "अचल_जाँच": {
+        "closure_names": [],
+        "code": [
+          2,
+          1,
+          2,
+          0,
+          80,
+          1,
+          50,
+          66,
+          0,
+          14,
+          1,
+          0,
+          0,
+          2,
+          3,
+          2,
+          2,
+          80,
+          1,
+          16,
+          106,
+          64,
+          0,
+          0,
+          1,
+          0,
+          1,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "अनुबंध विफल (अचल): "
+          },
+          {
+            "kind": "null"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "str",
+            "value": "अचल शर्त विफल"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "अचल_कार्य",
+          "वस्तु",
+          "संदेश"
+        ],
+        "name": "अचल_जाँच",
+        "nonlocal_names": [],
+        "num_params": 3,
+        "param_names": [
+          "वस्तु",
+          "अचल_कार्य",
+          "संदेश"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "वस्तु",
+          "अचल_कार्य",
+          "संदेश",
+          "पाठ_कर"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "अशून्य_जाँच": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          1,
+          0,
+          0,
+          32,
+          66,
+          0,
+          18,
+          1,
+          0,
+          1,
+          2,
+          2,
+          2,
+          1,
+          80,
+          1,
+          16,
+          1,
+          0,
+          2,
+          16,
+          106,
+          64,
+          0,
+          0,
+          2,
+          0,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "null"
+          },
+          {
+            "kind": "str",
+            "value": "शून्य त्रुटि: "
+          },
+          {
+            "kind": "str",
+            "value": " शून्य नहीं हो सकता"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "str",
+            "value": "मान"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "नाम",
+          "मान"
+        ],
+        "name": "अशून्य_जाँच",
+        "nonlocal_names": [],
+        "num_params": 2,
+        "param_names": [
+          "मान",
+          "नाम"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "मान",
+          "नाम",
+          "पाठ_कर"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "आवश्यक": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          50,
+          66,
+          0,
+          14,
+          1,
+          0,
+          0,
+          2,
+          2,
+          2,
+          1,
+          80,
+          1,
+          16,
+          106,
+          64,
+          0,
+          0,
+          1,
+          0,
+          1,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "अनुबंध विफल (पूर्वापेक्षा): "
+          },
+          {
+            "kind": "null"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "str",
+            "value": "पूर्वापेक्षा विफल"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "संदेश",
+          "स्थिति"
+        ],
+        "name": "आवश्यक",
+        "nonlocal_names": [],
+        "num_params": 2,
+        "param_names": [
+          "स्थिति",
+          "संदेश"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "स्थिति",
+          "संदेश",
+          "पाठ_कर"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "प्रकार_जाँच": {
+        "closure_names": [],
+        "code": [
+          2,
+          3,
+          2,
+          0,
+          80,
+          1,
+          3,
+          4,
+          2,
+          4,
+          2,
+          1,
+          33,
+          66,
+          0,
+          40,
+          1,
+          0,
+          0,
+          2,
+          5,
+          2,
+          2,
+          80,
+          1,
+          16,
+          1,
+          0,
+          1,
+          16,
+          2,
+          5,
+          2,
+          1,
+          80,
+          1,
+          16,
+          1,
+          0,
+          2,
+          16,
+          2,
+          5,
+          2,
+          4,
+          80,
+          1,
+          16,
+          1,
+          0,
+          3,
+          16,
+          106,
+          64,
+          0,
+          0,
+          2,
+          0,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "प्रकार त्रुटि: "
+          },
+          {
+            "kind": "str",
+            "value": " के लिए "
+          },
+          {
+            "kind": "str",
+            "value": " अपेक्षित, "
+          },
+          {
+            "kind": "str",
+            "value": " मिला"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "str",
+            "value": "मान"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "अपेक्षित_प्रकार",
+          "नाम",
+          "मान",
+          "वास्तविक"
+        ],
+        "name": "प्रकार_जाँच",
+        "nonlocal_names": [],
+        "num_params": 3,
+        "param_names": [
+          "मान",
+          "अपेक्षित_प्रकार",
+          "नाम"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "मान",
+          "अपेक्षित_प्रकार",
+          "नाम",
+          "प्रकार",
+          "वास्तविक",
+          "पाठ_कर"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "सीमा_जाँच": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          2,
+          1,
+          34,
+          2,
+          0,
+          2,
+          2,
+          35,
+          49,
+          66,
+          0,
+          51,
+          1,
+          0,
+          0,
+          2,
+          4,
+          2,
+          3,
+          80,
+          1,
+          16,
+          1,
+          0,
+          1,
+          16,
+          2,
+          4,
+          2,
+          1,
+          80,
+          1,
+          16,
+          1,
+          0,
+          2,
+          16,
+          2,
+          4,
+          2,
+          2,
+          80,
+          1,
+          16,
+          1,
+          0,
+          3,
+          16,
+          2,
+          4,
+          2,
+          0,
+          80,
+          1,
+          16,
+          1,
+          0,
+          4,
+          16,
+          106,
+          64,
+          0,
+          0,
+          2,
+          0,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "सीमा उल्लंघन: "
+          },
+          {
+            "kind": "str",
+            "value": " के लिए "
+          },
+          {
+            "kind": "str",
+            "value": " से "
+          },
+          {
+            "kind": "str",
+            "value": " अपेक्षित, "
+          },
+          {
+            "kind": "str",
+            "value": " मिला"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "str",
+            "value": "मान"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "उच्च",
+          "नाम",
+          "निम्न",
+          "मान"
+        ],
+        "name": "सीमा_जाँच",
+        "nonlocal_names": [],
+        "num_params": 4,
+        "param_names": [
+          "मान",
+          "निम्न",
+          "उच्च",
+          "नाम"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "मान",
+          "निम्न",
+          "उच्च",
+          "नाम",
+          "पाठ_कर"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "सुनिश्चित": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          50,
+          66,
+          0,
+          14,
+          1,
+          0,
+          0,
+          2,
+          2,
+          2,
+          1,
+          80,
+          1,
+          16,
+          106,
+          64,
+          0,
+          0,
+          1,
+          0,
+          1,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "अनुबंध विफल (उत्तरापेक्षा): "
+          },
+          {
+            "kind": "null"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "str",
+            "value": "उत्तरापेक्षा विफल"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "संदेश",
+          "स्थिति"
+        ],
+        "name": "सुनिश्चित",
+        "nonlocal_names": [],
+        "num_params": 2,
+        "param_names": [
+          "स्थिति",
+          "संदेश"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "स्थिति",
+          "संदेश",
+          "पाठ_कर"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      }
+    },
+    "global_names": [],
+    "is_async": false,
+    "local_names": [],
+    "name": "<module>",
+    "nonlocal_names": [],
+    "num_params": 0,
+    "param_names": [],
+    "source_path": "/home/z/my-project/download/VakyaLang/runtime/stdlib/अनुबंध.vak",
+    "type_hints": {},
+    "var_names": [
+      "पाई",
+      "आवश्यक",
+      "सुनिश्चित",
+      "अचल_जाँच",
+      "सीमा_जाँच",
+      "अशून्य_जाँच",
+      "प्रकार_जाँच"
+    ],
+    "varargs_name": null,
+    "vibhakti_signature": null
+  },
+  "format": "vak_bytecode_abi",
+  "version": 1
+}

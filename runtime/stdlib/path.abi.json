@@ -1,0 +1,397 @@
+{
+  "bytecode": {
+    "closure_names": [],
+    "code": [
+      1,
+      0,
+      0,
+      3,
+      0,
+      1,
+      0,
+      1,
+      1,
+      0,
+      2,
+      83,
+      3,
+      1,
+      1,
+      0,
+      3,
+      112,
+      1,
+      0,
+      4,
+      112,
+      255
+    ],
+    "constants": [
+      {
+        "kind": "float",
+        "value": 3.141592653589793
+      },
+      {
+        "kind": "null"
+      },
+      {
+        "kind": "str",
+        "value": "पथ_उपकरण"
+      },
+      {
+        "kind": "str",
+        "value": "पथ पुस्तकालय लोड हुआ। (path library loaded.)"
+      },
+      {
+        "kind": "str",
+        "value": "\n"
+      }
+    ],
+    "defaults": [],
+    "functions": {
+      "पथ_उपकरण": {
+        "closure_names": [],
+        "code": [
+          1,
+          0,
+          0,
+          3,
+          0,
+          1,
+          0,
+          1,
+          3,
+          1,
+          1,
+          0,
+          2,
+          3,
+          2,
+          82
+        ],
+        "constants": [
+          {
+            "callable_kind": "function",
+            "kind": "callable_ref",
+            "name": "संयोग"
+          },
+          {
+            "callable_kind": "function",
+            "kind": "callable_ref",
+            "name": "विस्तार_प्राप्त"
+          },
+          {
+            "callable_kind": "function",
+            "kind": "callable_ref",
+            "name": "आधार_नाम"
+          }
+        ],
+        "defaults": [],
+        "functions": {
+          "आधार_नाम": {
+            "closure_names": [],
+            "code": [
+              2,
+              0,
+              1,
+              0,
+              0,
+              1,
+              0,
+              1,
+              84,
+              1,
+              3,
+              1,
+              2,
+              1,
+              2,
+              1,
+              1,
+              0,
+              2,
+              84,
+              0,
+              1,
+              0,
+              3,
+              17,
+              98,
+              81
+            ],
+            "constants": [
+              {
+                "kind": "str",
+                "value": "विभाजन"
+              },
+              {
+                "kind": "str",
+                "value": "/"
+              },
+              {
+                "kind": "str",
+                "value": "दीर्घता"
+              },
+              {
+                "kind": "int",
+                "value": 1
+              }
+            ],
+            "defaults": [
+              {
+                "kind": "no_default"
+              }
+            ],
+            "functions": {},
+            "global_names": [],
+            "is_async": false,
+            "local_names": [
+              "पथ",
+              "भाग"
+            ],
+            "name": "आधार_नाम",
+            "nonlocal_names": [],
+            "num_params": 1,
+            "param_names": [
+              "पथ"
+            ],
+            "source_path": null,
+            "type_hints": {},
+            "var_names": [
+              "पथ",
+              "भाग"
+            ],
+            "varargs_name": null,
+            "vibhakti_signature": null
+          },
+          "विस्तार_प्राप्त": {
+            "closure_names": [],
+            "code": [
+              2,
+              0,
+              1,
+              0,
+              0,
+              1,
+              0,
+              1,
+              84,
+              1,
+              3,
+              1,
+              2,
+              1,
+              1,
+              0,
+              2,
+              84,
+              0,
+              1,
+              0,
+              3,
+              34,
+              66,
+              0,
+              7,
+              1,
+              0,
+              4,
+              81,
+              64,
+              0,
+              0,
+              2,
+              1,
+              2,
+              1,
+              1,
+              0,
+              2,
+              84,
+              0,
+              1,
+              0,
+              5,
+              17,
+              98,
+              81
+            ],
+            "constants": [
+              {
+                "kind": "str",
+                "value": "विभाजन"
+              },
+              {
+                "kind": "str",
+                "value": "."
+              },
+              {
+                "kind": "str",
+                "value": "दीर्घता"
+              },
+              {
+                "kind": "int",
+                "value": 2
+              },
+              {
+                "kind": "str",
+                "value": ""
+              },
+              {
+                "kind": "int",
+                "value": 1
+              }
+            ],
+            "defaults": [
+              {
+                "kind": "no_default"
+              }
+            ],
+            "functions": {},
+            "global_names": [],
+            "is_async": false,
+            "local_names": [
+              "पथ",
+              "भाग"
+            ],
+            "name": "विस्तार_प्राप्त",
+            "nonlocal_names": [],
+            "num_params": 1,
+            "param_names": [
+              "पथ"
+            ],
+            "source_path": null,
+            "type_hints": {},
+            "var_names": [
+              "पथ",
+              "भाग"
+            ],
+            "varargs_name": null,
+            "vibhakti_signature": null
+          },
+          "संयोग": {
+            "closure_names": [],
+            "code": [
+              2,
+              0,
+              1,
+              0,
+              0,
+              84,
+              0,
+              1,
+              0,
+              1,
+              84,
+              0,
+              1,
+              0,
+              2,
+              32,
+              66,
+              0,
+              6,
+              2,
+              1,
+              81,
+              64,
+              0,
+              0,
+              2,
+              0,
+              1,
+              0,
+              3,
+              16,
+              2,
+              1,
+              16,
+              81
+            ],
+            "constants": [
+              {
+                "kind": "str",
+                "value": "छाँटो"
+              },
+              {
+                "kind": "str",
+                "value": "दीर्घता"
+              },
+              {
+                "kind": "int",
+                "value": 0
+              },
+              {
+                "kind": "str",
+                "value": "/"
+              }
+            ],
+            "defaults": [
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              }
+            ],
+            "functions": {},
+            "global_names": [],
+            "is_async": false,
+            "local_names": [
+              "अ",
+              "ब"
+            ],
+            "name": "संयोग",
+            "nonlocal_names": [],
+            "num_params": 2,
+            "param_names": [
+              "अ",
+              "ब"
+            ],
+            "source_path": null,
+            "type_hints": {},
+            "var_names": [
+              "अ",
+              "ब"
+            ],
+            "varargs_name": null,
+            "vibhakti_signature": null
+          }
+        },
+        "global_names": [],
+        "is_async": false,
+        "local_names": [],
+        "name": "<class पथ_उपकरण>",
+        "nonlocal_names": [],
+        "num_params": 0,
+        "param_names": [],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "संयोग",
+          "विस्तार_प्राप्त",
+          "आधार_नाम"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      }
+    },
+    "global_names": [],
+    "is_async": false,
+    "local_names": [],
+    "name": "<module>",
+    "nonlocal_names": [],
+    "num_params": 0,
+    "param_names": [],
+    "source_path": "/home/z/my-project/download/VakyaLang/runtime/stdlib/path.vak",
+    "type_hints": {},
+    "var_names": [
+      "पाई",
+      "पथ_उपकरण"
+    ],
+    "varargs_name": null,
+    "vibhakti_signature": null
+  },
+  "format": "vak_bytecode_abi",
+  "version": 1
+}

@@ -1,4 +1,5 @@
 pub mod abi;
+pub mod embedded_stdlib;
 pub mod atmalipi;
 pub mod chitrakala;
 pub mod http_client;

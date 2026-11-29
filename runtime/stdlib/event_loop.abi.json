@@ -1,0 +1,1683 @@
+{
+  "bytecode": {
+    "closure_names": [],
+    "code": [
+      1,
+      0,
+      0,
+      3,
+      0,
+      1,
+      0,
+      1,
+      1,
+      0,
+      2,
+      83,
+      3,
+      1,
+      1,
+      0,
+      1,
+      1,
+      0,
+      3,
+      83,
+      3,
+      2,
+      255
+    ],
+    "constants": [
+      {
+        "kind": "float",
+        "value": 3.141592653589793
+      },
+      {
+        "kind": "null"
+      },
+      {
+        "kind": "str",
+        "value": "_फलन_रैपर"
+      },
+      {
+        "kind": "str",
+        "value": "घटना_लूप"
+      }
+    ],
+    "defaults": [],
+    "functions": {
+      "_फलन_रैपर": {
+        "closure_names": [],
+        "code": [
+          1,
+          0,
+          0,
+          3,
+          0,
+          1,
+          0,
+          1,
+          3,
+          1,
+          82
+        ],
+        "constants": [
+          {
+            "callable_kind": "function",
+            "kind": "callable_ref",
+            "name": "प्रारम्भ"
+          },
+          {
+            "callable_kind": "function",
+            "kind": "callable_ref",
+            "name": "चलाओ"
+          }
+        ],
+        "defaults": [],
+        "functions": {
+          "चलाओ": {
+            "closure_names": [],
+            "code": [
+              2,
+              0,
+              100,
+              0,
+              0,
+              3,
+              1,
+              2,
+              1,
+              80,
+              0,
+              4,
+              1,
+              0,
+              1,
+              81
+            ],
+            "constants": [
+              {
+                "kind": "str",
+                "value": "फलन"
+              },
+              {
+                "kind": "null"
+              }
+            ],
+            "defaults": [
+              {
+                "kind": "no_default"
+              }
+            ],
+            "functions": {},
+            "global_names": [],
+            "is_async": false,
+            "local_names": [
+              "मेरा_फलन",
+              "स्वयं"
+            ],
+            "name": "चलाओ",
+            "nonlocal_names": [],
+            "num_params": 1,
+            "param_names": [
+              "स्वयं"
+            ],
+            "source_path": null,
+            "type_hints": {},
+            "var_names": [
+              "स्वयं",
+              "मेरा_फलन"
+            ],
+            "varargs_name": null,
+            "vibhakti_signature": null
+          },
+          "प्रारम्भ": {
+            "closure_names": [],
+            "code": [
+              2,
+              1,
+              3,
+              2,
+              2,
+              0,
+              2,
+              2,
+              101,
+              0,
+              0,
+              2,
+              2,
+              4,
+              1,
+              0,
+              1,
+              81
+            ],
+            "constants": [
+              {
+                "kind": "str",
+                "value": "फलन"
+              },
+              {
+                "kind": "null"
+              }
+            ],
+            "defaults": [
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              }
+            ],
+            "functions": {},
+            "global_names": [],
+            "is_async": false,
+            "local_names": [
+              "__temp_assign_val",
+              "फलन",
+              "स्वयं"
+            ],
+            "name": "प्रारम्भ",
+            "nonlocal_names": [],
+            "num_params": 2,
+            "param_names": [
+              "स्वयं",
+              "फलन"
+            ],
+            "source_path": null,
+            "type_hints": {},
+            "var_names": [
+              "स्वयं",
+              "फलन",
+              "__temp_assign_val"
+            ],
+            "varargs_name": null,
+            "vibhakti_signature": null
+          }
+        },
+        "global_names": [],
+        "is_async": false,
+        "local_names": [],
+        "name": "<class _फलन_रैपर>",
+        "nonlocal_names": [],
+        "num_params": 0,
+        "param_names": [],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "प्रारम्भ",
+          "चलाओ"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "घटना_लूप": {
+        "closure_names": [],
+        "code": [
+          1,
+          0,
+          0,
+          3,
+          0,
+          1,
+          0,
+          1,
+          3,
+          1,
+          1,
+          0,
+          2,
+          3,
+          2,
+          1,
+          0,
+          3,
+          3,
+          3,
+          1,
+          0,
+          4,
+          3,
+          4,
+          1,
+          0,
+          5,
+          3,
+          5,
+          1,
+          0,
+          6,
+          3,
+          6,
+          1,
+          0,
+          7,
+          3,
+          7,
+          1,
+          0,
+          8,
+          3,
+          8,
+          1,
+          0,
+          9,
+          3,
+          9,
+          82
+        ],
+        "constants": [
+          {
+            "callable_kind": "function",
+            "kind": "callable_ref",
+            "name": "प्रारम्भ"
+          },
+          {
+            "callable_kind": "function",
+            "kind": "callable_ref",
+            "name": "सूक्ष्म_कार्य_जोड़ो"
+          },
+          {
+            "callable_kind": "function",
+            "kind": "callable_ref",
+            "name": "कार्य_जोड़ो"
+          },
+          {
+            "callable_kind": "function",
+            "kind": "callable_ref",
+            "name": "कार्य_जोड़ो_वस्तु"
+          },
+          {
+            "callable_kind": "function",
+            "kind": "callable_ref",
+            "name": "विलम्ब_जोड़ो"
+          },
+          {
+            "callable_kind": "function",
+            "kind": "callable_ref",
+            "name": "विलम्ब_रद्द_करो"
+          },
+          {
+            "callable_kind": "function",
+            "kind": "callable_ref",
+            "name": "_कतार_हटाओ_प्रथम"
+          },
+          {
+            "callable_kind": "function",
+            "kind": "callable_ref",
+            "name": "_सूक्ष्म_कार्य_निपटाओ"
+          },
+          {
+            "callable_kind": "function",
+            "kind": "callable_ref",
+            "name": "एक_कदम"
+          },
+          {
+            "callable_kind": "function",
+            "kind": "callable_ref",
+            "name": "चलाओ"
+          }
+        ],
+        "defaults": [],
+        "functions": {
+          "_कतार_हटाओ_प्रथम": {
+            "closure_names": [],
+            "code": [
+              96,
+              0,
+              3,
+              2,
+              2,
+              1,
+              1,
+              0,
+              0,
+              98,
+              3,
+              3,
+              1,
+              0,
+              1,
+              3,
+              4,
+              2,
+              4,
+              2,
+              5,
+              2,
+              1,
+              80,
+              1,
+              34,
+              66,
+              0,
+              27,
+              2,
+              2,
+              1,
+              0,
+              2,
+              2,
+              1,
+              2,
+              4,
+              98,
+              84,
+              1,
+              4,
+              2,
+              4,
+              1,
+              0,
+              1,
+              16,
+              3,
+              4,
+              2,
+              4,
+              4,
+              64,
+              255,
+              217,
+              2,
+              3,
+              2,
+              2,
+              96,
+              2,
+              81
+            ],
+            "constants": [
+              {
+                "kind": "int",
+                "value": 0
+              },
+              {
+                "kind": "int",
+                "value": 1
+              },
+              {
+                "kind": "str",
+                "value": "जोड़ो"
+              }
+            ],
+            "defaults": [
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              }
+            ],
+            "functions": {},
+            "global_names": [],
+            "is_async": false,
+            "local_names": [
+              "कतार",
+              "नई_कतार",
+              "प्रथम",
+              "सूचकांक",
+              "स्वयं"
+            ],
+            "name": "_कतार_हटाओ_प्रथम",
+            "nonlocal_names": [],
+            "num_params": 2,
+            "param_names": [
+              "स्वयं",
+              "कतार"
+            ],
+            "source_path": null,
+            "type_hints": {},
+            "var_names": [
+              "स्वयं",
+              "कतार",
+              "नई_कतार",
+              "प्रथम",
+              "सूचकांक",
+              "दीर्घता"
+            ],
+            "varargs_name": null,
+            "vibhakti_signature": null
+          },
+          "_सूक्ष्म_कार्य_निपटाओ": {
+            "closure_names": [],
+            "code": [
+              2,
+              1,
+              2,
+              0,
+              100,
+              0,
+              0,
+              80,
+              1,
+              1,
+              0,
+              1,
+              35,
+              66,
+              0,
+              51,
+              2,
+              0,
+              1,
+              0,
+              2,
+              2,
+              0,
+              100,
+              0,
+              0,
+              84,
+              1,
+              3,
+              2,
+              2,
+              2,
+              1,
+              0,
+              1,
+              98,
+              3,
+              3,
+              2,
+              2,
+              1,
+              0,
+              3,
+              98,
+              3,
+              4,
+              2,
+              0,
+              2,
+              4,
+              101,
+              0,
+              0,
+              2,
+              4,
+              4,
+              2,
+              3,
+              1,
+              0,
+              4,
+              84,
+              0,
+              4,
+              64,
+              255,
+              189,
+              1,
+              0,
+              5,
+              81
+            ],
+            "constants": [
+              {
+                "kind": "str",
+                "value": "सूक्ष्म_कतार"
+              },
+              {
+                "kind": "int",
+                "value": 0
+              },
+              {
+                "kind": "str",
+                "value": "_कतार_हटाओ_प्रथम"
+              },
+              {
+                "kind": "int",
+                "value": 1
+              },
+              {
+                "kind": "str",
+                "value": "चलाओ"
+              },
+              {
+                "kind": "null"
+              }
+            ],
+            "defaults": [
+              {
+                "kind": "no_default"
+              }
+            ],
+            "functions": {},
+            "global_names": [],
+            "is_async": false,
+            "local_names": [
+              "__temp_assign_val",
+              "कार्य",
+              "परिणाम",
+              "स्वयं"
+            ],
+            "name": "_सूक्ष्म_कार्य_निपटाओ",
+            "nonlocal_names": [],
+            "num_params": 1,
+            "param_names": [
+              "स्वयं"
+            ],
+            "source_path": null,
+            "type_hints": {},
+            "var_names": [
+              "स्वयं",
+              "दीर्घता",
+              "परिणाम",
+              "कार्य",
+              "__temp_assign_val"
+            ],
+            "varargs_name": null,
+            "vibhakti_signature": null
+          },
+          "एक_कदम": {
+            "closure_names": [],
+            "code": [
+              2,
+              0,
+              1,
+              0,
+              0,
+              84,
+              0,
+              4,
+              2,
+              0,
+              100,
+              0,
+              1,
+              1,
+              0,
+              2,
+              16,
+              3,
+              1,
+              2,
+              0,
+              2,
+              1,
+              101,
+              0,
+              1,
+              2,
+              1,
+              4,
+              96,
+              0,
+              3,
+              2,
+              2,
+              0,
+              100,
+              0,
+              3,
+              102,
+              103,
+              0,
+              58,
+              3,
+              3,
+              2,
+              3,
+              1,
+              0,
+              2,
+              98,
+              3,
+              4,
+              2,
+              3,
+              1,
+              0,
+              4,
+              98,
+              3,
+              5,
+              2,
+              0,
+              100,
+              0,
+              1,
+              2,
+              4,
+              37,
+              66,
+              0,
+              16,
+              2,
+              0,
+              100,
+              0,
+              5,
+              1,
+              0,
+              6,
+              2,
+              5,
+              84,
+              1,
+              4,
+              64,
+              0,
+              10,
+              2,
+              2,
+              1,
+              0,
+              6,
+              2,
+              3,
+              84,
+              1,
+              4,
+              64,
+              255,
+              195,
+              2,
+              2,
+              3,
+              1,
+              2,
+              0,
+              2,
+              1,
+              101,
+              0,
+              3,
+              2,
+              1,
+              4,
+              2,
+              6,
+              2,
+              0,
+              100,
+              0,
+              5,
+              80,
+              1,
+              1,
+              0,
+              7,
+              35,
+              66,
+              0,
+              63,
+              2,
+              0,
+              1,
+              0,
+              8,
+              2,
+              0,
+              100,
+              0,
+              5,
+              84,
+              1,
+              3,
+              7,
+              2,
+              7,
+              1,
+              0,
+              7,
+              98,
+              3,
+              8,
+              2,
+              7,
+              1,
+              0,
+              2,
+              98,
+              3,
+              1,
+              2,
+              0,
+              2,
+              1,
+              101,
+              0,
+              5,
+              2,
+              1,
+              4,
+              2,
+              8,
+              1,
+              0,
+              9,
+              84,
+              0,
+              4,
+              2,
+              0,
+              1,
+              0,
+              0,
+              84,
+              0,
+              4,
+              1,
+              0,
+              10,
+              81,
+              64,
+              0,
+              0,
+              2,
+              6,
+              2,
+              0,
+              100,
+              0,
+              3,
+              80,
+              1,
+              1,
+              0,
+              7,
+              35,
+              66,
+              0,
+              7,
+              1,
+              0,
+              10,
+              81,
+              64,
+              0,
+              0,
+              1,
+              0,
+              11,
+              81
+            ],
+            "constants": [
+              {
+                "kind": "str",
+                "value": "_सूक्ष्म_कार्य_निपटाओ"
+              },
+              {
+                "kind": "str",
+                "value": "टिक"
+              },
+              {
+                "kind": "int",
+                "value": 1
+              },
+              {
+                "kind": "str",
+                "value": "विलम्बित_कार्य"
+              },
+              {
+                "kind": "int",
+                "value": 2
+              },
+              {
+                "kind": "str",
+                "value": "कार्य_कतार"
+              },
+              {
+                "kind": "str",
+                "value": "जोड़ो"
+              },
+              {
+                "kind": "int",
+                "value": 0
+              },
+              {
+                "kind": "str",
+                "value": "_कतार_हटाओ_प्रथम"
+              },
+              {
+                "kind": "str",
+                "value": "चलाओ"
+              },
+              {
+                "kind": "bool",
+                "value": true
+              },
+              {
+                "kind": "bool",
+                "value": false
+              }
+            ],
+            "defaults": [
+              {
+                "kind": "no_default"
+              }
+            ],
+            "functions": {},
+            "global_names": [],
+            "is_async": false,
+            "local_names": [
+              "__temp_assign_val",
+              "कार्य",
+              "नये_विलम्बित",
+              "परिणाम",
+              "लक्ष्य",
+              "वस्तु",
+              "विलम्ब_कार्य",
+              "स्वयं"
+            ],
+            "name": "एक_कदम",
+            "nonlocal_names": [],
+            "num_params": 1,
+            "param_names": [
+              "स्वयं"
+            ],
+            "source_path": null,
+            "type_hints": {},
+            "var_names": [
+              "स्वयं",
+              "__temp_assign_val",
+              "नये_विलम्बित",
+              "विलम्ब_कार्य",
+              "लक्ष्य",
+              "वस्तु",
+              "दीर्घता",
+              "परिणाम",
+              "कार्य"
+            ],
+            "varargs_name": null,
+            "vibhakti_signature": null
+          },
+          "कार्य_जोड़ो": {
+            "closure_names": [],
+            "code": [
+              2,
+              2,
+              2,
+              1,
+              80,
+              1,
+              3,
+              3,
+              2,
+              0,
+              100,
+              0,
+              0,
+              1,
+              0,
+              1,
+              2,
+              3,
+              84,
+              1,
+              4,
+              1,
+              0,
+              2,
+              81
+            ],
+            "constants": [
+              {
+                "kind": "str",
+                "value": "कार्य_कतार"
+              },
+              {
+                "kind": "str",
+                "value": "जोड़ो"
+              },
+              {
+                "kind": "null"
+              }
+            ],
+            "defaults": [
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              }
+            ],
+            "functions": {},
+            "global_names": [],
+            "is_async": false,
+            "local_names": [
+              "कार्य_फलन",
+              "रैपर",
+              "स्वयं"
+            ],
+            "name": "कार्य_जोड़ो",
+            "nonlocal_names": [],
+            "num_params": 2,
+            "param_names": [
+              "स्वयं",
+              "कार्य_फलन"
+            ],
+            "source_path": null,
+            "type_hints": {},
+            "var_names": [
+              "स्वयं",
+              "कार्य_फलन",
+              "_फलन_रैपर",
+              "रैपर"
+            ],
+            "varargs_name": null,
+            "vibhakti_signature": null
+          },
+          "कार्य_जोड़ो_वस्तु": {
+            "closure_names": [],
+            "code": [
+              2,
+              0,
+              100,
+              0,
+              0,
+              1,
+              0,
+              1,
+              2,
+              1,
+              84,
+              1,
+              4,
+              1,
+              0,
+              2,
+              81
+            ],
+            "constants": [
+              {
+                "kind": "str",
+                "value": "कार्य_कतार"
+              },
+              {
+                "kind": "str",
+                "value": "जोड़ो"
+              },
+              {
+                "kind": "null"
+              }
+            ],
+            "defaults": [
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              }
+            ],
+            "functions": {},
+            "global_names": [],
+            "is_async": false,
+            "local_names": [
+              "वस्तु",
+              "स्वयं"
+            ],
+            "name": "कार्य_जोड़ो_वस्तु",
+            "nonlocal_names": [],
+            "num_params": 2,
+            "param_names": [
+              "स्वयं",
+              "वस्तु"
+            ],
+            "source_path": null,
+            "type_hints": {},
+            "var_names": [
+              "स्वयं",
+              "वस्तु"
+            ],
+            "varargs_name": null,
+            "vibhakti_signature": null
+          },
+          "चलाओ": {
+            "closure_names": [],
+            "code": [
+              1,
+              0,
+              0,
+              3,
+              1,
+              2,
+              0,
+              2,
+              1,
+              101,
+              0,
+              1,
+              2,
+              1,
+              4,
+              2,
+              0,
+              100,
+              0,
+              1,
+              66,
+              0,
+              36,
+              2,
+              0,
+              1,
+              0,
+              2,
+              84,
+              0,
+              3,
+              2,
+              2,
+              2,
+              50,
+              66,
+              0,
+              18,
+              1,
+              0,
+              3,
+              3,
+              1,
+              2,
+              0,
+              2,
+              1,
+              101,
+              0,
+              1,
+              2,
+              1,
+              4,
+              64,
+              0,
+              0,
+              64,
+              255,
+              212,
+              1,
+              0,
+              4,
+              81
+            ],
+            "constants": [
+              {
+                "kind": "bool",
+                "value": true
+              },
+              {
+                "kind": "str",
+                "value": "चल_रहा_है"
+              },
+              {
+                "kind": "str",
+                "value": "एक_कदम"
+              },
+              {
+                "kind": "bool",
+                "value": false
+              },
+              {
+                "kind": "null"
+              }
+            ],
+            "defaults": [
+              {
+                "kind": "no_default"
+              }
+            ],
+            "functions": {},
+            "global_names": [],
+            "is_async": false,
+            "local_names": [
+              "__temp_assign_val",
+              "कुछ_शेष_है",
+              "स्वयं"
+            ],
+            "name": "चलाओ",
+            "nonlocal_names": [],
+            "num_params": 1,
+            "param_names": [
+              "स्वयं"
+            ],
+            "source_path": null,
+            "type_hints": {},
+            "var_names": [
+              "स्वयं",
+              "__temp_assign_val",
+              "कुछ_शेष_है"
+            ],
+            "varargs_name": null,
+            "vibhakti_signature": null
+          },
+          "प्रारम्भ": {
+            "closure_names": [],
+            "code": [
+              96,
+              0,
+              3,
+              1,
+              2,
+              0,
+              2,
+              1,
+              101,
+              0,
+              0,
+              2,
+              1,
+              4,
+              96,
+              0,
+              3,
+              1,
+              2,
+              0,
+              2,
+              1,
+              101,
+              0,
+              1,
+              2,
+              1,
+              4,
+              96,
+              0,
+              3,
+              1,
+              2,
+              0,
+              2,
+              1,
+              101,
+              0,
+              2,
+              2,
+              1,
+              4,
+              1,
+              0,
+              3,
+              3,
+              1,
+              2,
+              0,
+              2,
+              1,
+              101,
+              0,
+              4,
+              2,
+              1,
+              4,
+              1,
+              0,
+              5,
+              3,
+              1,
+              2,
+              0,
+              2,
+              1,
+              101,
+              0,
+              6,
+              2,
+              1,
+              4,
+              1,
+              0,
+              3,
+              3,
+              1,
+              2,
+              0,
+              2,
+              1,
+              101,
+              0,
+              7,
+              2,
+              1,
+              4,
+              1,
+              0,
+              8,
+              81
+            ],
+            "constants": [
+              {
+                "kind": "str",
+                "value": "सूक्ष्म_कतार"
+              },
+              {
+                "kind": "str",
+                "value": "कार्य_कतार"
+              },
+              {
+                "kind": "str",
+                "value": "विलम्बित_कार्य"
+              },
+              {
+                "kind": "int",
+                "value": 0
+              },
+              {
+                "kind": "str",
+                "value": "टिक"
+              },
+              {
+                "kind": "bool",
+                "value": false
+              },
+              {
+                "kind": "str",
+                "value": "चल_रहा_है"
+              },
+              {
+                "kind": "str",
+                "value": "आईडी_काउंटर"
+              },
+              {
+                "kind": "null"
+              }
+            ],
+            "defaults": [
+              {
+                "kind": "no_default"
+              }
+            ],
+            "functions": {},
+            "global_names": [],
+            "is_async": false,
+            "local_names": [
+              "__temp_assign_val",
+              "स्वयं"
+            ],
+            "name": "प्रारम्भ",
+            "nonlocal_names": [],
+            "num_params": 1,
+            "param_names": [
+              "स्वयं"
+            ],
+            "source_path": null,
+            "type_hints": {},
+            "var_names": [
+              "स्वयं",
+              "__temp_assign_val"
+            ],
+            "varargs_name": null,
+            "vibhakti_signature": null
+          },
+          "विलम्ब_जोड़ो": {
+            "closure_names": [],
+            "code": [
+              2,
+              0,
+              100,
+              0,
+              0,
+              1,
+              0,
+              1,
+              16,
+              3,
+              3,
+              2,
+              0,
+              2,
+              3,
+              101,
+              0,
+              0,
+              2,
+              3,
+              4,
+              2,
+              0,
+              100,
+              0,
+              2,
+              2,
+              2,
+              16,
+              3,
+              4,
+              2,
+              5,
+              2,
+              1,
+              80,
+              1,
+              3,
+              6,
+              2,
+              0,
+              100,
+              0,
+              3,
+              1,
+              0,
+              4,
+              2,
+              0,
+              100,
+              0,
+              0,
+              2,
+              4,
+              2,
+              6,
+              96,
+              3,
+              84,
+              1,
+              4,
+              2,
+              0,
+              100,
+              0,
+              0,
+              81
+            ],
+            "constants": [
+              {
+                "kind": "str",
+                "value": "आईडी_काउंटर"
+              },
+              {
+                "kind": "int",
+                "value": 1
+              },
+              {
+                "kind": "str",
+                "value": "टिक"
+              },
+              {
+                "kind": "str",
+                "value": "विलम्बित_कार्य"
+              },
+              {
+                "kind": "str",
+                "value": "जोड़ो"
+              }
+            ],
+            "defaults": [
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              }
+            ],
+            "functions": {},
+            "global_names": [],
+            "is_async": false,
+            "local_names": [
+              "__temp_assign_val",
+              "कार्य_फलन",
+              "टिक_विलम्ब",
+              "रैपर",
+              "लक्ष्य_टिक",
+              "स्वयं"
+            ],
+            "name": "विलम्ब_जोड़ो",
+            "nonlocal_names": [],
+            "num_params": 3,
+            "param_names": [
+              "स्वयं",
+              "कार्य_फलन",
+              "टिक_विलम्ब"
+            ],
+            "source_path": null,
+            "type_hints": {},
+            "var_names": [
+              "स्वयं",
+              "कार्य_फलन",
+              "टिक_विलम्ब",
+              "__temp_assign_val",
+              "लक्ष्य_टिक",
+              "_फलन_रैपर",
+              "रैपर"
+            ],
+            "varargs_name": null,
+            "vibhakti_signature": null
+          },
+          "विलम्ब_रद्द_करो": {
+            "closure_names": [],
+            "code": [
+              96,
+              0,
+              3,
+              2,
+              2,
+              0,
+              100,
+              0,
+              0,
+              102,
+              103,
+              0,
+              30,
+              3,
+              3,
+              2,
+              3,
+              1,
+              0,
+              1,
+              98,
+              2,
+              1,
+              33,
+              66,
+              0,
+              13,
+              2,
+              2,
+              1,
+              0,
+              2,
+              2,
+              3,
+              84,
+              1,
+              4,
+              64,
+              0,
+              0,
+              64,
+              255,
+              223,
+              2,
+              2,
+              3,
+              4,
+              2,
+              0,
+              2,
+              4,
+              101,
+              0,
+              0,
+              2,
+              4,
+              4,
+              1,
+              0,
+              3,
+              81
+            ],
+            "constants": [
+              {
+                "kind": "str",
+                "value": "विलम्बित_कार्य"
+              },
+              {
+                "kind": "int",
+                "value": 0
+              },
+              {
+                "kind": "str",
+                "value": "जोड़ो"
+              },
+              {
+                "kind": "null"
+              }
+            ],
+            "defaults": [
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              }
+            ],
+            "functions": {},
+            "global_names": [],
+            "is_async": false,
+            "local_names": [
+              "__temp_assign_val",
+              "आईडी",
+              "नये_विलम्बित",
+              "विलम्ब_कार्य",
+              "स्वयं"
+            ],
+            "name": "विलम्ब_रद्द_करो",
+            "nonlocal_names": [],
+            "num_params": 2,
+            "param_names": [
+              "स्वयं",
+              "आईडी"
+            ],
+            "source_path": null,
+            "type_hints": {},
+            "var_names": [
+              "स्वयं",
+              "आईडी",
+              "नये_विलम्बित",
+              "विलम्ब_कार्य",
+              "__temp_assign_val"
+            ],
+            "varargs_name": null,
+            "vibhakti_signature": null
+          },
+          "सूक्ष्म_कार्य_जोड़ो": {
+            "closure_names": [],
+            "code": [
+              2,
+              2,
+              2,
+              1,
+              80,
+              1,
+              3,
+              3,
+              2,
+              0,
+              100,
+              0,
+              0,
+              1,
+              0,
+              1,
+              2,
+              3,
+              84,
+              1,
+              4,
+              1,
+              0,
+              2,
+              81
+            ],
+            "constants": [
+              {
+                "kind": "str",
+                "value": "सूक्ष्म_कतार"
+              },
+              {
+                "kind": "str",
+                "value": "जोड़ो"
+              },
+              {
+                "kind": "null"
+              }
+            ],
+            "defaults": [
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              }
+            ],
+            "functions": {},
+            "global_names": [],
+            "is_async": false,
+            "local_names": [
+              "कार्य_फलन",
+              "रैपर",
+              "स्वयं"
+            ],
+            "name": "सूक्ष्म_कार्य_जोड़ो",
+            "nonlocal_names": [],
+            "num_params": 2,
+            "param_names": [
+              "स्वयं",
+              "कार्य_फलन"
+            ],
+            "source_path": null,
+            "type_hints": {},
+            "var_names": [
+              "स्वयं",
+              "कार्य_फलन",
+              "_फलन_रैपर",
+              "रैपर"
+            ],
+            "varargs_name": null,
+            "vibhakti_signature": null
+          }
+        },
+        "global_names": [],
+        "is_async": false,
+        "local_names": [],
+        "name": "<class घटना_लूप>",
+        "nonlocal_names": [],
+        "num_params": 0,
+        "param_names": [],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "प्रारम्भ",
+          "सूक्ष्म_कार्य_जोड़ो",
+          "कार्य_जोड़ो",
+          "कार्य_जोड़ो_वस्तु",
+          "विलम्ब_जोड़ो",
+          "विलम्ब_रद्द_करो",
+          "_कतार_हटाओ_प्रथम",
+          "_सूक्ष्म_कार्य_निपटाओ",
+          "एक_कदम",
+          "चलाओ"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      }
+    },
+    "global_names": [],
+    "is_async": false,
+    "local_names": [],
+    "name": "<module>",
+    "nonlocal_names": [],
+    "num_params": 0,
+    "param_names": [],
+    "source_path": "/home/z/my-project/download/VakyaLang/runtime/stdlib/event_loop.vak",
+    "type_hints": {},
+    "var_names": [
+      "पाई",
+      "_फलन_रैपर",
+      "घटना_लूप"
+    ],
+    "varargs_name": null,
+    "vibhakti_signature": null
+  },
+  "format": "vak_bytecode_abi",
+  "version": 1
+}

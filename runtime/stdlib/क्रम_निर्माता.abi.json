@@ -1,0 +1,453 @@
+{
+  "bytecode": {
+    "closure_names": [],
+    "code": [
+      1,
+      0,
+      0,
+      3,
+      0,
+      107,
+      0,
+      1,
+      3,
+      1,
+      2,
+      1,
+      100,
+      0,
+      2,
+      3,
+      2,
+      2,
+      1,
+      100,
+      0,
+      3,
+      3,
+      3,
+      107,
+      0,
+      4,
+      3,
+      4,
+      2,
+      4,
+      100,
+      0,
+      5,
+      3,
+      5,
+      1,
+      0,
+      6,
+      3,
+      6,
+      1,
+      0,
+      7,
+      3,
+      7,
+      1,
+      0,
+      8,
+      3,
+      8,
+      1,
+      0,
+      9,
+      3,
+      9,
+      1,
+      0,
+      10,
+      3,
+      10,
+      255
+    ],
+    "constants": [
+      {
+        "kind": "float",
+        "value": 3.141592653589793
+      },
+      {
+        "kind": "str",
+        "value": "bhasha_prasadan"
+      },
+      {
+        "kind": "str",
+        "value": "बायाँ_पैड"
+      },
+      {
+        "kind": "str",
+        "value": "तार_प्रतिस्थापन"
+      },
+      {
+        "kind": "str",
+        "value": "upayogita"
+      },
+      {
+        "kind": "str",
+        "value": "दशमलव_से_षोडशभुज"
+      },
+      {
+        "kind": "int",
+        "value": 0
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "अगला_क्रम"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "उपसर्ग_बनाओ"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "छोटा_यूयुआईडी"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "स्लग_बनाओ"
+      }
+    ],
+    "defaults": [],
+    "functions": {
+      "अगला_क्रम": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          1,
+          0,
+          0,
+          16,
+          3,
+          0,
+          2,
+          0,
+          4,
+          2,
+          0,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "int",
+            "value": 1
+          }
+        ],
+        "defaults": [],
+        "functions": {},
+        "global_names": [
+          "_क्रमांक"
+        ],
+        "is_async": false,
+        "local_names": [],
+        "name": "अगला_क्रम",
+        "nonlocal_names": [],
+        "num_params": 0,
+        "param_names": [],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "_क्रमांक"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "उपसर्ग_बनाओ": {
+        "closure_names": [],
+        "code": [
+          2,
+          1,
+          2,
+          0,
+          80,
+          1,
+          1,
+          0,
+          0,
+          16,
+          2,
+          1,
+          2,
+          2,
+          80,
+          0,
+          80,
+          1,
+          16,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "_"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "उपसर्ग"
+        ],
+        "name": "उपसर्ग_बनाओ",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "उपसर्ग"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "उपसर्ग",
+          "पाठ_कर",
+          "अगला_क्रम"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "छोटा_यूयुआईडी": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          80,
+          0,
+          3,
+          1,
+          2,
+          2,
+          2,
+          3,
+          2,
+          1,
+          80,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          80,
+          3,
+          3,
+          4,
+          2,
+          2,
+          2,
+          3,
+          2,
+          1,
+          1,
+          0,
+          2,
+          18,
+          80,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          80,
+          3,
+          3,
+          5,
+          2,
+          4,
+          2,
+          5,
+          16,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "int",
+            "value": 4
+          },
+          {
+            "kind": "str",
+            "value": "0"
+          },
+          {
+            "kind": "int",
+            "value": 37
+          }
+        ],
+        "defaults": [],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "आधार",
+          "भाग_१",
+          "भाग_२"
+        ],
+        "name": "छोटा_यूयुआईडी",
+        "nonlocal_names": [],
+        "num_params": 0,
+        "param_names": [],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "अगला_क्रम",
+          "आधार",
+          "बायाँ_पैड",
+          "दशमलव_से_षोडशभुज",
+          "भाग_१",
+          "भाग_२"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "स्लग_बनाओ": {
+        "closure_names": [],
+        "code": [
+          2,
+          1,
+          2,
+          0,
+          80,
+          1,
+          3,
+          2,
+          2,
+          3,
+          2,
+          2,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          80,
+          3,
+          3,
+          2,
+          2,
+          2,
+          4,
+          2,
+          3,
+          2,
+          2,
+          1,
+          0,
+          2,
+          1,
+          0,
+          1,
+          80,
+          3,
+          3,
+          2,
+          2,
+          2,
+          4,
+          2,
+          2,
+          1,
+          0,
+          1,
+          16,
+          2,
+          1,
+          2,
+          4,
+          80,
+          0,
+          80,
+          1,
+          16,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": " "
+          },
+          {
+            "kind": "str",
+            "value": "-"
+          },
+          {
+            "kind": "str",
+            "value": "_"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "आधार",
+          "पाठ"
+        ],
+        "name": "स्लग_बनाओ",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "आधार"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "आधार",
+          "पाठ_कर",
+          "पाठ",
+          "तार_प्रतिस्थापन",
+          "अगला_क्रम"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      }
+    },
+    "global_names": [],
+    "is_async": false,
+    "local_names": [
+      "__imported_module_3",
+      "__imported_module_4"
+    ],
+    "name": "<module>",
+    "nonlocal_names": [],
+    "num_params": 0,
+    "param_names": [],
+    "source_path": "/home/z/my-project/download/VakyaLang/runtime/stdlib/क्रम_निर्माता.vak",
+    "type_hints": {},
+    "var_names": [
+      "पाई",
+      "__imported_module_3",
+      "बायाँ_पैड",
+      "तार_प्रतिस्थापन",
+      "__imported_module_4",
+      "दशमलव_से_षोडशभुज",
+      "_क्रमांक",
+      "अगला_क्रम",
+      "उपसर्ग_बनाओ",
+      "छोटा_यूयुआईडी",
+      "स्लग_बनाओ"
+    ],
+    "varargs_name": null,
+    "vibhakti_signature": null
+  },
+  "format": "vak_bytecode_abi",
+  "version": 1
+}

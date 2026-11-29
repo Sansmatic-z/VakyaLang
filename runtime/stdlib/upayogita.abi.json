@@ -1,0 +1,6548 @@
+{
+  "bytecode": {
+    "closure_names": [],
+    "code": [
+      1,
+      0,
+      0,
+      3,
+      0,
+      107,
+      0,
+      1,
+      3,
+      1,
+      2,
+      1,
+      100,
+      0,
+      2,
+      3,
+      2,
+      2,
+      1,
+      100,
+      0,
+      3,
+      3,
+      3,
+      107,
+      0,
+      4,
+      3,
+      4,
+      2,
+      4,
+      100,
+      0,
+      5,
+      3,
+      5,
+      2,
+      4,
+      100,
+      0,
+      6,
+      3,
+      6,
+      2,
+      4,
+      100,
+      0,
+      7,
+      3,
+      7,
+      2,
+      4,
+      100,
+      0,
+      8,
+      3,
+      8,
+      2,
+      4,
+      100,
+      0,
+      9,
+      3,
+      9,
+      2,
+      4,
+      100,
+      0,
+      10,
+      3,
+      10,
+      1,
+      0,
+      11,
+      3,
+      11,
+      1,
+      0,
+      12,
+      3,
+      12,
+      1,
+      0,
+      13,
+      3,
+      13,
+      1,
+      0,
+      14,
+      3,
+      14,
+      1,
+      0,
+      15,
+      3,
+      15,
+      1,
+      0,
+      16,
+      3,
+      16,
+      1,
+      0,
+      17,
+      3,
+      17,
+      1,
+      0,
+      18,
+      3,
+      18,
+      1,
+      0,
+      19,
+      3,
+      19,
+      1,
+      0,
+      20,
+      3,
+      20,
+      1,
+      0,
+      21,
+      3,
+      21,
+      1,
+      0,
+      22,
+      3,
+      22,
+      1,
+      0,
+      23,
+      3,
+      23,
+      1,
+      0,
+      24,
+      3,
+      24,
+      1,
+      0,
+      25,
+      3,
+      25,
+      1,
+      0,
+      26,
+      3,
+      26,
+      1,
+      0,
+      27,
+      3,
+      27,
+      1,
+      0,
+      28,
+      3,
+      28,
+      1,
+      0,
+      29,
+      3,
+      29,
+      1,
+      0,
+      30,
+      3,
+      30,
+      1,
+      0,
+      31,
+      3,
+      31,
+      1,
+      0,
+      32,
+      3,
+      32,
+      1,
+      0,
+      33,
+      3,
+      33,
+      1,
+      0,
+      34,
+      3,
+      34,
+      1,
+      0,
+      35,
+      3,
+      35,
+      1,
+      0,
+      36,
+      3,
+      36,
+      1,
+      0,
+      37,
+      3,
+      37,
+      1,
+      0,
+      38,
+      3,
+      38,
+      1,
+      0,
+      39,
+      3,
+      39,
+      1,
+      0,
+      40,
+      3,
+      40,
+      1,
+      0,
+      41,
+      3,
+      41,
+      1,
+      0,
+      42,
+      3,
+      42,
+      1,
+      0,
+      43,
+      3,
+      43,
+      1,
+      0,
+      44,
+      3,
+      44,
+      1,
+      0,
+      45,
+      3,
+      45,
+      1,
+      0,
+      46,
+      3,
+      46,
+      1,
+      0,
+      47,
+      3,
+      47,
+      1,
+      0,
+      48,
+      3,
+      48,
+      1,
+      0,
+      49,
+      3,
+      49,
+      1,
+      0,
+      50,
+      1,
+      0,
+      51,
+      83,
+      3,
+      50,
+      1,
+      0,
+      52,
+      3,
+      51,
+      1,
+      0,
+      53,
+      3,
+      52,
+      1,
+      0,
+      54,
+      112,
+      1,
+      0,
+      55,
+      112,
+      255
+    ],
+    "constants": [
+      {
+        "kind": "float",
+        "value": 3.141592653589793
+      },
+      {
+        "kind": "str",
+        "value": "ganit_vistarit"
+      },
+      {
+        "kind": "str",
+        "value": "गोल"
+      },
+      {
+        "kind": "str",
+        "value": "घात"
+      },
+      {
+        "kind": "str",
+        "value": "bhasha_prasadan"
+      },
+      {
+        "kind": "str",
+        "value": "तार_लंबाई"
+      },
+      {
+        "kind": "str",
+        "value": "तार_उपतार"
+      },
+      {
+        "kind": "str",
+        "value": "तार_प्रतिस्थापन"
+      },
+      {
+        "kind": "str",
+        "value": "वर्ण_सूची"
+      },
+      {
+        "kind": "str",
+        "value": "विभाजित"
+      },
+      {
+        "kind": "str",
+        "value": "बायाँ_पैड"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "दशमलव_से_द्विआधारी"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "द्विआधारी_से_दशमलव"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "दशमलव_से_अष्टभुज"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "अष्टभुज_से_दशमलव"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "दशमलव_से_षोडशभुज"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "षोडशभुज_से_दशमलव"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "लीप_वर्ष_जाँच"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "महीना_दिन"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "दिनांक_मान्य_है"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "दिन_संख्या"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "सप्ताह_दिन"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "सप्ताह_दिन_नाम"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "दिनांक_फॉर्मेट"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "सेकंड_से_समय"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "समय_से_सेकंड"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "समय_फॉर्मेट"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "सेल्सियस_से_फ़ारेनहाइट"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "फ़ारेनहाइट_से_सेल्सियस"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "किलोमीटर_से_मील"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "मील_से_किलोमीटर"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "किलोग्राम_से_पाउंड"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "पाउंड_से_किलोग्राम"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "मीटर_से_फीट"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "फीट_से_मीटर"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "लीटर_से_गैलन"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "गैलन_से_लीटर"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "USD_से_INR"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "INR_से_USD"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "EUR_से_INR"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "INR_से_EUR"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "दशमलव_से_रोमन"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "रोमन_से_दशमलव"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "RGB_से_HEX"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "HEX_से_RGB"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "LUV_checksum"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "सरल_हैश"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "CRC8"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "RLE_एन्कोड"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "RLE_डिकोड"
+      },
+      {
+        "kind": "null"
+      },
+      {
+        "kind": "str",
+        "value": "यादृच्छा_जनरेटर"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "संख्या_फॉर्मेट"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "वैज्ञानिक_संकेतन"
+      },
+      {
+        "kind": "str",
+        "value": "उपयोजिता पुस्तकालय लोड हुआ। (Utilities library loaded.)"
+      },
+      {
+        "kind": "str",
+        "value": "\n"
+      }
+    ],
+    "defaults": [],
+    "functions": {
+      "CRC8": {
+        "closure_names": [],
+        "code": [
+          1,
+          0,
+          0,
+          3,
+          1,
+          2,
+          0,
+          102,
+          103,
+          0,
+          79,
+          3,
+          2,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1,
+          4,
+          2,
+          3,
+          4,
+          2,
+          2,
+          4,
+          2,
+          4,
+          1,
+          0,
+          1,
+          80,
+          1,
+          102,
+          103,
+          0,
+          50,
+          3,
+          5,
+          2,
+          1,
+          1,
+          0,
+          2,
+          20,
+          1,
+          0,
+          3,
+          32,
+          66,
+          0,
+          21,
+          2,
+          1,
+          1,
+          0,
+          2,
+          23,
+          3,
+          1,
+          2,
+          1,
+          4,
+          2,
+          3,
+          4,
+          1,
+          0,
+          4,
+          4,
+          64,
+          0,
+          11,
+          2,
+          1,
+          1,
+          0,
+          2,
+          23,
+          3,
+          1,
+          2,
+          1,
+          4,
+          64,
+          255,
+          203,
+          64,
+          255,
+          174,
+          2,
+          1,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "int",
+            "value": 0
+          },
+          {
+            "kind": "int",
+            "value": 8
+          },
+          {
+            "kind": "int",
+            "value": 2
+          },
+          {
+            "kind": "int",
+            "value": 1
+          },
+          {
+            "kind": "int",
+            "value": 185
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "_",
+          "byte",
+          "crc",
+          "डेटा"
+        ],
+        "name": "CRC8",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "डेटा"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "डेटा",
+          "crc",
+          "byte",
+          "XOR",
+          "परास",
+          "_"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "EUR_से_INR": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          1,
+          0,
+          0,
+          18,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "int",
+            "value": 90
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "eur"
+        ],
+        "name": "EUR_से_INR",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "eur"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "eur"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "HEX_से_RGB": {
+        "closure_names": [],
+        "code": [
+          2,
+          1,
+          2,
+          0,
+          1,
+          0,
+          0,
+          2,
+          2,
+          2,
+          0,
+          80,
+          1,
+          80,
+          3,
+          3,
+          3,
+          2,
+          4,
+          2,
+          1,
+          2,
+          3,
+          1,
+          0,
+          1,
+          1,
+          0,
+          2,
+          80,
+          3,
+          80,
+          1,
+          3,
+          5,
+          2,
+          4,
+          2,
+          1,
+          2,
+          3,
+          1,
+          0,
+          2,
+          1,
+          0,
+          3,
+          80,
+          3,
+          80,
+          1,
+          3,
+          6,
+          2,
+          4,
+          2,
+          1,
+          2,
+          3,
+          1,
+          0,
+          3,
+          1,
+          0,
+          4,
+          80,
+          3,
+          80,
+          1,
+          3,
+          7,
+          2,
+          5,
+          2,
+          6,
+          2,
+          7,
+          96,
+          3,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "int",
+            "value": 1
+          },
+          {
+            "kind": "int",
+            "value": 0
+          },
+          {
+            "kind": "int",
+            "value": 2
+          },
+          {
+            "kind": "int",
+            "value": 4
+          },
+          {
+            "kind": "int",
+            "value": 6
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "b",
+          "g",
+          "hex",
+          "hex_color",
+          "r"
+        ],
+        "name": "HEX_से_RGB",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "hex_color"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "hex_color",
+          "तार_उपतार",
+          "तार_लंबाई",
+          "hex",
+          "षोडशभुज_से_दशमलव",
+          "r",
+          "g",
+          "b"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "INR_से_EUR": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          1,
+          0,
+          0,
+          19,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "int",
+            "value": 90
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "inr"
+        ],
+        "name": "INR_से_EUR",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "inr"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "inr"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "INR_से_USD": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          1,
+          0,
+          0,
+          19,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "int",
+            "value": 83
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "inr"
+        ],
+        "name": "INR_से_USD",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "inr"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "inr"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "LUV_checksum": {
+        "closure_names": [],
+        "code": [
+          2,
+          1,
+          2,
+          0,
+          80,
+          1,
+          3,
+          2,
+          1,
+          0,
+          0,
+          3,
+          3,
+          1,
+          0,
+          1,
+          3,
+          4,
+          2,
+          5,
+          2,
+          2,
+          80,
+          1,
+          1,
+          0,
+          2,
+          17,
+          3,
+          6,
+          2,
+          6,
+          1,
+          0,
+          0,
+          37,
+          66,
+          0,
+          85,
+          2,
+          7,
+          2,
+          2,
+          2,
+          6,
+          98,
+          80,
+          1,
+          3,
+          8,
+          2,
+          4,
+          66,
+          0,
+          37,
+          2,
+          8,
+          1,
+          0,
+          3,
+          18,
+          3,
+          8,
+          2,
+          8,
+          4,
+          2,
+          8,
+          1,
+          0,
+          4,
+          35,
+          66,
+          0,
+          14,
+          2,
+          8,
+          1,
+          0,
+          4,
+          17,
+          3,
+          8,
+          2,
+          8,
+          4,
+          64,
+          0,
+          0,
+          64,
+          0,
+          0,
+          2,
+          3,
+          2,
+          8,
+          16,
+          3,
+          3,
+          2,
+          3,
+          4,
+          2,
+          4,
+          50,
+          3,
+          4,
+          2,
+          4,
+          4,
+          2,
+          6,
+          1,
+          0,
+          2,
+          17,
+          3,
+          6,
+          2,
+          6,
+          4,
+          64,
+          255,
+          162,
+          2,
+          3,
+          1,
+          0,
+          5,
+          20,
+          1,
+          0,
+          0,
+          32,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "int",
+            "value": 0
+          },
+          {
+            "kind": "bool",
+            "value": false
+          },
+          {
+            "kind": "int",
+            "value": 1
+          },
+          {
+            "kind": "int",
+            "value": 2
+          },
+          {
+            "kind": "int",
+            "value": 9
+          },
+          {
+            "kind": "int",
+            "value": 10
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "d",
+          "digits",
+          "double",
+          "i",
+          "number_string",
+          "sum"
+        ],
+        "name": "LUV_checksum",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "number_string"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "number_string",
+          "वर्ण_सूची",
+          "digits",
+          "sum",
+          "double",
+          "दीर्घता",
+          "i",
+          "पूर्णांक_कर",
+          "d"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "RGB_से_HEX": {
+        "closure_names": [],
+        "code": [
+          2,
+          3,
+          2,
+          0,
+          80,
+          1,
+          3,
+          4,
+          2,
+          3,
+          2,
+          1,
+          80,
+          1,
+          3,
+          5,
+          2,
+          3,
+          2,
+          2,
+          80,
+          1,
+          3,
+          6,
+          1,
+          0,
+          0,
+          2,
+          7,
+          2,
+          4,
+          1,
+          0,
+          1,
+          1,
+          0,
+          2,
+          80,
+          3,
+          16,
+          2,
+          7,
+          2,
+          5,
+          1,
+          0,
+          1,
+          1,
+          0,
+          2,
+          80,
+          3,
+          16,
+          2,
+          7,
+          2,
+          6,
+          1,
+          0,
+          1,
+          1,
+          0,
+          2,
+          80,
+          3,
+          16,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "#"
+          },
+          {
+            "kind": "int",
+            "value": 2
+          },
+          {
+            "kind": "str",
+            "value": "0"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "b",
+          "g",
+          "hex_b",
+          "hex_g",
+          "hex_r",
+          "r"
+        ],
+        "name": "RGB_से_HEX",
+        "nonlocal_names": [],
+        "num_params": 3,
+        "param_names": [
+          "r",
+          "g",
+          "b"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "r",
+          "g",
+          "b",
+          "दशमलव_से_षोडशभुज",
+          "hex_r",
+          "hex_g",
+          "hex_b",
+          "बायाँ_पैड"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "RLE_एन्कोड": {
+        "closure_names": [],
+        "code": [
+          2,
+          1,
+          2,
+          0,
+          80,
+          1,
+          1,
+          0,
+          0,
+          32,
+          66,
+          0,
+          7,
+          1,
+          0,
+          1,
+          81,
+          64,
+          0,
+          0,
+          1,
+          0,
+          1,
+          3,
+          2,
+          2,
+          0,
+          1,
+          0,
+          0,
+          98,
+          3,
+          3,
+          1,
+          0,
+          2,
+          3,
+          4,
+          2,
+          5,
+          1,
+          0,
+          2,
+          2,
+          1,
+          2,
+          0,
+          80,
+          1,
+          80,
+          2,
+          102,
+          103,
+          0,
+          65,
+          3,
+          6,
+          2,
+          0,
+          2,
+          6,
+          98,
+          2,
+          3,
+          32,
+          66,
+          0,
+          14,
+          2,
+          4,
+          1,
+          0,
+          2,
+          16,
+          3,
+          4,
+          2,
+          4,
+          4,
+          64,
+          0,
+          35,
+          2,
+          2,
+          2,
+          7,
+          2,
+          4,
+          80,
+          1,
+          16,
+          2,
+          3,
+          16,
+          3,
+          2,
+          2,
+          2,
+          4,
+          2,
+          0,
+          2,
+          6,
+          98,
+          3,
+          3,
+          2,
+          3,
+          4,
+          1,
+          0,
+          2,
+          3,
+          4,
+          2,
+          4,
+          4,
+          64,
+          255,
+          188,
+          2,
+          2,
+          2,
+          7,
+          2,
+          4,
+          80,
+          1,
+          16,
+          2,
+          3,
+          16,
+          3,
+          2,
+          2,
+          2,
+          4,
+          2,
+          2,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "int",
+            "value": 0
+          },
+          {
+            "kind": "str",
+            "value": ""
+          },
+          {
+            "kind": "int",
+            "value": 1
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "count",
+          "current_char",
+          "i",
+          "result",
+          "तार"
+        ],
+        "name": "RLE_एन्कोड",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "तार"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "तार",
+          "तार_लंबाई",
+          "result",
+          "current_char",
+          "count",
+          "परास",
+          "i",
+          "पाठ_कर"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "RLE_डिकोड": {
+        "closure_names": [],
+        "code": [
+          1,
+          0,
+          0,
+          3,
+          1,
+          1,
+          0,
+          1,
+          3,
+          2,
+          2,
+          2,
+          2,
+          3,
+          2,
+          0,
+          80,
+          1,
+          34,
+          66,
+          0,
+          133,
+          1,
+          0,
+          0,
+          3,
+          4,
+          2,
+          2,
+          2,
+          3,
+          2,
+          0,
+          80,
+          1,
+          34,
+          2,
+          0,
+          2,
+          2,
+          98,
+          1,
+          0,
+          2,
+          37,
+          48,
+          2,
+          0,
+          2,
+          2,
+          98,
+          1,
+          0,
+          3,
+          36,
+          48,
+          66,
+          0,
+          27,
+          2,
+          4,
+          2,
+          0,
+          2,
+          2,
+          98,
+          16,
+          3,
+          4,
+          2,
+          4,
+          4,
+          2,
+          2,
+          1,
+          0,
+          4,
+          16,
+          3,
+          2,
+          2,
+          2,
+          4,
+          64,
+          255,
+          197,
+          2,
+          2,
+          2,
+          3,
+          2,
+          0,
+          80,
+          1,
+          34,
+          66,
+          0,
+          54,
+          2,
+          0,
+          2,
+          2,
+          98,
+          3,
+          5,
+          2,
+          6,
+          2,
+          4,
+          80,
+          1,
+          3,
+          7,
+          2,
+          8,
+          2,
+          7,
+          80,
+          1,
+          102,
+          103,
+          0,
+          15,
+          3,
+          9,
+          2,
+          1,
+          2,
+          5,
+          16,
+          3,
+          1,
+          2,
+          1,
+          4,
+          64,
+          255,
+          238,
+          2,
+          2,
+          1,
+          0,
+          4,
+          16,
+          3,
+          2,
+          2,
+          2,
+          4,
+          64,
+          0,
+          0,
+          64,
+          255,
+          111,
+          2,
+          1,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": ""
+          },
+          {
+            "kind": "int",
+            "value": 0
+          },
+          {
+            "kind": "str",
+            "value": "0"
+          },
+          {
+            "kind": "str",
+            "value": "9"
+          },
+          {
+            "kind": "int",
+            "value": 1
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "_",
+          "char",
+          "count",
+          "count_str",
+          "encoded",
+          "i",
+          "result"
+        ],
+        "name": "RLE_डिकोड",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "encoded"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "encoded",
+          "result",
+          "i",
+          "तार_लंबाई",
+          "count_str",
+          "char",
+          "पूर्णांक_कर",
+          "count",
+          "परास",
+          "_"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "USD_से_INR": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          1,
+          0,
+          0,
+          18,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "int",
+            "value": 83
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "usd"
+        ],
+        "name": "USD_से_INR",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "usd"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "usd"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "अष्टभुज_से_दशमलव": {
+        "closure_names": [],
+        "code": [
+          1,
+          0,
+          0,
+          3,
+          1,
+          1,
+          0,
+          0,
+          3,
+          2,
+          2,
+          3,
+          2,
+          0,
+          80,
+          1,
+          1,
+          0,
+          1,
+          17,
+          3,
+          4,
+          2,
+          4,
+          1,
+          0,
+          0,
+          37,
+          66,
+          0,
+          56,
+          2,
+          5,
+          2,
+          0,
+          2,
+          4,
+          98,
+          80,
+          1,
+          3,
+          6,
+          2,
+          1,
+          2,
+          6,
+          2,
+          7,
+          1,
+          0,
+          2,
+          2,
+          2,
+          80,
+          2,
+          18,
+          16,
+          3,
+          1,
+          2,
+          1,
+          4,
+          2,
+          2,
+          1,
+          0,
+          1,
+          16,
+          3,
+          2,
+          2,
+          2,
+          4,
+          2,
+          4,
+          1,
+          0,
+          1,
+          17,
+          3,
+          4,
+          2,
+          4,
+          4,
+          64,
+          255,
+          191,
+          2,
+          1,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "int",
+            "value": 0
+          },
+          {
+            "kind": "int",
+            "value": 1
+          },
+          {
+            "kind": "int",
+            "value": 8
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "digit",
+          "i",
+          "octal_string",
+          "power",
+          "result"
+        ],
+        "name": "अष्टभुज_से_दशमलव",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "octal_string"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "octal_string",
+          "result",
+          "power",
+          "तार_लंबाई",
+          "i",
+          "पूर्णांक_कर",
+          "digit",
+          "घात"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "किलोग्राम_से_पाउंड": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          1,
+          0,
+          0,
+          18,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "float",
+            "value": 2.20462
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "kg"
+        ],
+        "name": "किलोग्राम_से_पाउंड",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "kg"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "kg"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "किलोमीटर_से_मील": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          1,
+          0,
+          0,
+          18,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "float",
+            "value": 0.621371
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "km"
+        ],
+        "name": "किलोमीटर_से_मील",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "km"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "km"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "गैलन_से_लीटर": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          1,
+          0,
+          0,
+          18,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "float",
+            "value": 3.78541
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "gallons"
+        ],
+        "name": "गैलन_से_लीटर",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "gallons"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "gallons"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "दशमलव_से_अष्टभुज": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          1,
+          0,
+          0,
+          32,
+          66,
+          0,
+          7,
+          1,
+          0,
+          1,
+          81,
+          64,
+          0,
+          0,
+          2,
+          0,
+          1,
+          0,
+          0,
+          34,
+          3,
+          1,
+          2,
+          1,
+          66,
+          0,
+          11,
+          2,
+          0,
+          22,
+          3,
+          0,
+          2,
+          0,
+          4,
+          64,
+          0,
+          0,
+          1,
+          0,
+          2,
+          3,
+          2,
+          2,
+          0,
+          1,
+          0,
+          0,
+          35,
+          66,
+          0,
+          32,
+          2,
+          3,
+          2,
+          0,
+          1,
+          0,
+          3,
+          20,
+          80,
+          1,
+          2,
+          2,
+          16,
+          3,
+          2,
+          2,
+          2,
+          4,
+          2,
+          0,
+          1,
+          0,
+          3,
+          23,
+          3,
+          0,
+          2,
+          0,
+          4,
+          64,
+          255,
+          215,
+          2,
+          1,
+          66,
+          0,
+          14,
+          1,
+          0,
+          4,
+          2,
+          2,
+          16,
+          3,
+          2,
+          2,
+          2,
+          4,
+          64,
+          0,
+          0,
+          2,
+          2,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "int",
+            "value": 0
+          },
+          {
+            "kind": "str",
+            "value": "0"
+          },
+          {
+            "kind": "str",
+            "value": ""
+          },
+          {
+            "kind": "int",
+            "value": 8
+          },
+          {
+            "kind": "str",
+            "value": "-"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "n",
+          "negative",
+          "result"
+        ],
+        "name": "दशमलव_से_अष्टभुज",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "n"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "n",
+          "negative",
+          "result",
+          "पाठ_कर"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "दशमलव_से_द्विआधारी": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          1,
+          0,
+          0,
+          32,
+          66,
+          0,
+          7,
+          1,
+          0,
+          1,
+          81,
+          64,
+          0,
+          0,
+          2,
+          0,
+          1,
+          0,
+          0,
+          34,
+          3,
+          1,
+          2,
+          1,
+          66,
+          0,
+          11,
+          2,
+          0,
+          22,
+          3,
+          0,
+          2,
+          0,
+          4,
+          64,
+          0,
+          0,
+          1,
+          0,
+          2,
+          3,
+          2,
+          2,
+          0,
+          1,
+          0,
+          0,
+          35,
+          66,
+          0,
+          32,
+          2,
+          3,
+          2,
+          0,
+          1,
+          0,
+          3,
+          20,
+          80,
+          1,
+          2,
+          2,
+          16,
+          3,
+          2,
+          2,
+          2,
+          4,
+          2,
+          0,
+          1,
+          0,
+          3,
+          23,
+          3,
+          0,
+          2,
+          0,
+          4,
+          64,
+          255,
+          215,
+          2,
+          1,
+          66,
+          0,
+          14,
+          1,
+          0,
+          4,
+          2,
+          2,
+          16,
+          3,
+          2,
+          2,
+          2,
+          4,
+          64,
+          0,
+          0,
+          2,
+          2,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "int",
+            "value": 0
+          },
+          {
+            "kind": "str",
+            "value": "0"
+          },
+          {
+            "kind": "str",
+            "value": ""
+          },
+          {
+            "kind": "int",
+            "value": 2
+          },
+          {
+            "kind": "str",
+            "value": "-"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "n",
+          "negative",
+          "result"
+        ],
+        "name": "दशमलव_से_द्विआधारी",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "n"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "n",
+          "negative",
+          "result",
+          "पाठ_कर"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "दशमलव_से_रोमन": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          1,
+          0,
+          0,
+          36,
+          2,
+          0,
+          1,
+          0,
+          1,
+          35,
+          49,
+          66,
+          0,
+          7,
+          1,
+          0,
+          2,
+          81,
+          64,
+          0,
+          0,
+          1,
+          0,
+          3,
+          1,
+          0,
+          4,
+          1,
+          0,
+          5,
+          1,
+          0,
+          6,
+          1,
+          0,
+          7,
+          1,
+          0,
+          8,
+          1,
+          0,
+          9,
+          1,
+          0,
+          10,
+          1,
+          0,
+          11,
+          1,
+          0,
+          12,
+          1,
+          0,
+          13,
+          1,
+          0,
+          14,
+          1,
+          0,
+          15,
+          96,
+          13,
+          3,
+          1,
+          1,
+          0,
+          16,
+          1,
+          0,
+          17,
+          1,
+          0,
+          18,
+          1,
+          0,
+          19,
+          1,
+          0,
+          20,
+          1,
+          0,
+          21,
+          1,
+          0,
+          22,
+          1,
+          0,
+          23,
+          1,
+          0,
+          24,
+          1,
+          0,
+          25,
+          1,
+          0,
+          26,
+          1,
+          0,
+          27,
+          1,
+          0,
+          28,
+          96,
+          13,
+          3,
+          2,
+          1,
+          0,
+          29,
+          3,
+          3,
+          2,
+          4,
+          2,
+          5,
+          2,
+          1,
+          80,
+          1,
+          80,
+          1,
+          102,
+          103,
+          0,
+          45,
+          3,
+          6,
+          2,
+          0,
+          2,
+          1,
+          2,
+          6,
+          98,
+          37,
+          66,
+          0,
+          29,
+          2,
+          3,
+          2,
+          2,
+          2,
+          6,
+          98,
+          16,
+          3,
+          3,
+          2,
+          3,
+          4,
+          2,
+          0,
+          2,
+          1,
+          2,
+          6,
+          98,
+          17,
+          3,
+          0,
+          2,
+          0,
+          4,
+          64,
+          255,
+          216,
+          64,
+          255,
+          208,
+          2,
+          3,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "int",
+            "value": 0
+          },
+          {
+            "kind": "int",
+            "value": 3999
+          },
+          {
+            "kind": "str",
+            "value": "अमान्य"
+          },
+          {
+            "kind": "int",
+            "value": 1000
+          },
+          {
+            "kind": "int",
+            "value": 900
+          },
+          {
+            "kind": "int",
+            "value": 500
+          },
+          {
+            "kind": "int",
+            "value": 400
+          },
+          {
+            "kind": "int",
+            "value": 100
+          },
+          {
+            "kind": "int",
+            "value": 90
+          },
+          {
+            "kind": "int",
+            "value": 50
+          },
+          {
+            "kind": "int",
+            "value": 40
+          },
+          {
+            "kind": "int",
+            "value": 10
+          },
+          {
+            "kind": "int",
+            "value": 9
+          },
+          {
+            "kind": "int",
+            "value": 5
+          },
+          {
+            "kind": "int",
+            "value": 4
+          },
+          {
+            "kind": "int",
+            "value": 1
+          },
+          {
+            "kind": "str",
+            "value": "M"
+          },
+          {
+            "kind": "str",
+            "value": "CM"
+          },
+          {
+            "kind": "str",
+            "value": "D"
+          },
+          {
+            "kind": "str",
+            "value": "CD"
+          },
+          {
+            "kind": "str",
+            "value": "C"
+          },
+          {
+            "kind": "str",
+            "value": "XC"
+          },
+          {
+            "kind": "str",
+            "value": "L"
+          },
+          {
+            "kind": "str",
+            "value": "XL"
+          },
+          {
+            "kind": "str",
+            "value": "X"
+          },
+          {
+            "kind": "str",
+            "value": "IX"
+          },
+          {
+            "kind": "str",
+            "value": "V"
+          },
+          {
+            "kind": "str",
+            "value": "IV"
+          },
+          {
+            "kind": "str",
+            "value": "I"
+          },
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "i",
+          "n",
+          "numerals",
+          "result",
+          "values"
+        ],
+        "name": "दशमलव_से_रोमन",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "n"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "n",
+          "values",
+          "numerals",
+          "result",
+          "परास",
+          "दीर्घता",
+          "i"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "दशमलव_से_षोडशभुज": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          1,
+          0,
+          0,
+          32,
+          66,
+          0,
+          7,
+          1,
+          0,
+          1,
+          81,
+          64,
+          0,
+          0,
+          2,
+          0,
+          1,
+          0,
+          0,
+          34,
+          3,
+          1,
+          2,
+          1,
+          66,
+          0,
+          11,
+          2,
+          0,
+          22,
+          3,
+          0,
+          2,
+          0,
+          4,
+          64,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          2,
+          1,
+          0,
+          3,
+          1,
+          0,
+          4,
+          1,
+          0,
+          5,
+          1,
+          0,
+          6,
+          1,
+          0,
+          7,
+          1,
+          0,
+          8,
+          1,
+          0,
+          9,
+          1,
+          0,
+          10,
+          1,
+          0,
+          11,
+          1,
+          0,
+          12,
+          1,
+          0,
+          13,
+          1,
+          0,
+          14,
+          1,
+          0,
+          15,
+          1,
+          0,
+          16,
+          96,
+          16,
+          3,
+          2,
+          1,
+          0,
+          17,
+          3,
+          3,
+          2,
+          0,
+          1,
+          0,
+          0,
+          35,
+          66,
+          0,
+          31,
+          2,
+          2,
+          2,
+          0,
+          1,
+          0,
+          18,
+          20,
+          98,
+          2,
+          3,
+          16,
+          3,
+          3,
+          2,
+          3,
+          4,
+          2,
+          0,
+          1,
+          0,
+          18,
+          23,
+          3,
+          0,
+          2,
+          0,
+          4,
+          64,
+          255,
+          216,
+          2,
+          1,
+          66,
+          0,
+          14,
+          1,
+          0,
+          19,
+          2,
+          3,
+          16,
+          3,
+          3,
+          2,
+          3,
+          4,
+          64,
+          0,
+          0,
+          2,
+          3,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "int",
+            "value": 0
+          },
+          {
+            "kind": "str",
+            "value": "0"
+          },
+          {
+            "kind": "str",
+            "value": "1"
+          },
+          {
+            "kind": "str",
+            "value": "2"
+          },
+          {
+            "kind": "str",
+            "value": "3"
+          },
+          {
+            "kind": "str",
+            "value": "4"
+          },
+          {
+            "kind": "str",
+            "value": "5"
+          },
+          {
+            "kind": "str",
+            "value": "6"
+          },
+          {
+            "kind": "str",
+            "value": "7"
+          },
+          {
+            "kind": "str",
+            "value": "8"
+          },
+          {
+            "kind": "str",
+            "value": "9"
+          },
+          {
+            "kind": "str",
+            "value": "A"
+          },
+          {
+            "kind": "str",
+            "value": "B"
+          },
+          {
+            "kind": "str",
+            "value": "C"
+          },
+          {
+            "kind": "str",
+            "value": "D"
+          },
+          {
+            "kind": "str",
+            "value": "E"
+          },
+          {
+            "kind": "str",
+            "value": "F"
+          },
+          {
+            "kind": "str",
+            "value": ""
+          },
+          {
+            "kind": "int",
+            "value": 16
+          },
+          {
+            "kind": "str",
+            "value": "-"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "hex_digits",
+          "n",
+          "negative",
+          "result"
+        ],
+        "name": "दशमलव_से_षोडशभुज",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "n"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "n",
+          "negative",
+          "hex_digits",
+          "result"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "दिन_संख्या": {
+        "closure_names": [],
+        "code": [
+          1,
+          0,
+          0,
+          3,
+          3,
+          2,
+          4,
+          1,
+          0,
+          1,
+          2,
+          1,
+          80,
+          2,
+          102,
+          103,
+          0,
+          21,
+          3,
+          5,
+          2,
+          3,
+          2,
+          6,
+          2,
+          5,
+          2,
+          2,
+          80,
+          2,
+          16,
+          3,
+          3,
+          2,
+          3,
+          4,
+          64,
+          255,
+          232,
+          2,
+          3,
+          2,
+          0,
+          16,
+          3,
+          3,
+          2,
+          3,
+          4,
+          2,
+          3,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "int",
+            "value": 0
+          },
+          {
+            "kind": "int",
+            "value": 1
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "day",
+          "day_count",
+          "m",
+          "month",
+          "year"
+        ],
+        "name": "दिन_संख्या",
+        "nonlocal_names": [],
+        "num_params": 3,
+        "param_names": [
+          "day",
+          "month",
+          "year"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "day",
+          "month",
+          "year",
+          "day_count",
+          "परास",
+          "m",
+          "महीना_दिन"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "दिनांक_फॉर्मेट": {
+        "closure_names": [],
+        "code": [
+          2,
+          3,
+          3,
+          4,
+          2,
+          5,
+          2,
+          4,
+          1,
+          0,
+          0,
+          2,
+          6,
+          2,
+          7,
+          2,
+          0,
+          80,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          2,
+          80,
+          3,
+          80,
+          3,
+          3,
+          4,
+          2,
+          4,
+          4,
+          2,
+          5,
+          2,
+          4,
+          1,
+          0,
+          3,
+          2,
+          6,
+          2,
+          7,
+          2,
+          1,
+          80,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          2,
+          80,
+          3,
+          80,
+          3,
+          3,
+          4,
+          2,
+          4,
+          4,
+          2,
+          5,
+          2,
+          4,
+          1,
+          0,
+          4,
+          2,
+          7,
+          2,
+          2,
+          80,
+          1,
+          80,
+          3,
+          3,
+          4,
+          2,
+          4,
+          4,
+          2,
+          5,
+          2,
+          4,
+          1,
+          0,
+          5,
+          2,
+          7,
+          2,
+          2,
+          1,
+          0,
+          6,
+          20,
+          80,
+          1,
+          80,
+          3,
+          3,
+          4,
+          2,
+          4,
+          4,
+          2,
+          4,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "DD"
+          },
+          {
+            "kind": "int",
+            "value": 2
+          },
+          {
+            "kind": "str",
+            "value": "0"
+          },
+          {
+            "kind": "str",
+            "value": "MM"
+          },
+          {
+            "kind": "str",
+            "value": "YYYY"
+          },
+          {
+            "kind": "str",
+            "value": "YY"
+          },
+          {
+            "kind": "int",
+            "value": 100
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "str",
+            "value": "DD/MM/YYYY"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "day",
+          "format",
+          "month",
+          "result",
+          "year"
+        ],
+        "name": "दिनांक_फॉर्मेट",
+        "nonlocal_names": [],
+        "num_params": 4,
+        "param_names": [
+          "day",
+          "month",
+          "year",
+          "format"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "day",
+          "month",
+          "year",
+          "format",
+          "result",
+          "तार_प्रतिस्थापन",
+          "बायाँ_पैड",
+          "पाठ_कर"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "दिनांक_मान्य_है": {
+        "closure_names": [],
+        "code": [
+          2,
+          1,
+          1,
+          0,
+          0,
+          34,
+          2,
+          1,
+          1,
+          0,
+          1,
+          35,
+          49,
+          66,
+          0,
+          7,
+          1,
+          0,
+          2,
+          81,
+          64,
+          0,
+          0,
+          2,
+          0,
+          1,
+          0,
+          0,
+          34,
+          2,
+          0,
+          2,
+          3,
+          2,
+          1,
+          2,
+          2,
+          80,
+          2,
+          35,
+          49,
+          66,
+          0,
+          7,
+          1,
+          0,
+          2,
+          81,
+          64,
+          0,
+          0,
+          1,
+          0,
+          3,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "int",
+            "value": 1
+          },
+          {
+            "kind": "int",
+            "value": 12
+          },
+          {
+            "kind": "bool",
+            "value": false
+          },
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "day",
+          "month",
+          "year"
+        ],
+        "name": "दिनांक_मान्य_है",
+        "nonlocal_names": [],
+        "num_params": 3,
+        "param_names": [
+          "day",
+          "month",
+          "year"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "day",
+          "month",
+          "year",
+          "महीना_दिन"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "द्विआधारी_से_दशमलव": {
+        "closure_names": [],
+        "code": [
+          1,
+          0,
+          0,
+          3,
+          1,
+          1,
+          0,
+          0,
+          3,
+          2,
+          2,
+          3,
+          2,
+          0,
+          80,
+          1,
+          1,
+          0,
+          1,
+          17,
+          3,
+          4,
+          2,
+          4,
+          1,
+          0,
+          0,
+          37,
+          66,
+          0,
+          56,
+          2,
+          5,
+          2,
+          0,
+          2,
+          4,
+          98,
+          80,
+          1,
+          3,
+          6,
+          2,
+          1,
+          2,
+          6,
+          2,
+          7,
+          1,
+          0,
+          2,
+          2,
+          2,
+          80,
+          2,
+          18,
+          16,
+          3,
+          1,
+          2,
+          1,
+          4,
+          2,
+          2,
+          1,
+          0,
+          1,
+          16,
+          3,
+          2,
+          2,
+          2,
+          4,
+          2,
+          4,
+          1,
+          0,
+          1,
+          17,
+          3,
+          4,
+          2,
+          4,
+          4,
+          64,
+          255,
+          191,
+          2,
+          1,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "int",
+            "value": 0
+          },
+          {
+            "kind": "int",
+            "value": 1
+          },
+          {
+            "kind": "int",
+            "value": 2
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "binary_string",
+          "digit",
+          "i",
+          "power",
+          "result"
+        ],
+        "name": "द्विआधारी_से_दशमलव",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "binary_string"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "binary_string",
+          "result",
+          "power",
+          "तार_लंबाई",
+          "i",
+          "पूर्णांक_कर",
+          "digit",
+          "घात"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "पाउंड_से_किलोग्राम": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          1,
+          0,
+          0,
+          18,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "float",
+            "value": 0.453592
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "lbs"
+        ],
+        "name": "पाउंड_से_किलोग्राम",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "lbs"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "lbs"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "फ़ारेनहाइट_से_सेल्सियस": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          1,
+          0,
+          0,
+          17,
+          1,
+          0,
+          1,
+          18,
+          1,
+          0,
+          2,
+          19,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "int",
+            "value": 32
+          },
+          {
+            "kind": "int",
+            "value": 5
+          },
+          {
+            "kind": "int",
+            "value": 9
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "fahrenheit"
+        ],
+        "name": "फ़ारेनहाइट_से_सेल्सियस",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "fahrenheit"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "fahrenheit"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "फीट_से_मीटर": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          1,
+          0,
+          0,
+          18,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "float",
+            "value": 0.3048
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "feet"
+        ],
+        "name": "फीट_से_मीटर",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "feet"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "feet"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "महीना_दिन": {
+        "closure_names": [],
+        "code": [
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          2,
+          1,
+          0,
+          0,
+          1,
+          0,
+          2,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          2,
+          1,
+          0,
+          0,
+          1,
+          0,
+          2,
+          1,
+          0,
+          0,
+          96,
+          12,
+          3,
+          2,
+          2,
+          0,
+          1,
+          0,
+          3,
+          32,
+          2,
+          3,
+          2,
+          1,
+          80,
+          1,
+          48,
+          66,
+          0,
+          7,
+          1,
+          0,
+          4,
+          81,
+          64,
+          0,
+          0,
+          2,
+          2,
+          2,
+          0,
+          1,
+          0,
+          5,
+          17,
+          98,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "int",
+            "value": 31
+          },
+          {
+            "kind": "int",
+            "value": 28
+          },
+          {
+            "kind": "int",
+            "value": 30
+          },
+          {
+            "kind": "int",
+            "value": 2
+          },
+          {
+            "kind": "int",
+            "value": 29
+          },
+          {
+            "kind": "int",
+            "value": 1
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "days_in_month",
+          "month",
+          "year"
+        ],
+        "name": "महीना_दिन",
+        "nonlocal_names": [],
+        "num_params": 2,
+        "param_names": [
+          "month",
+          "year"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "month",
+          "year",
+          "days_in_month",
+          "लीप_वर्ष_जाँच"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "मीटर_से_फीट": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          1,
+          0,
+          0,
+          18,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "float",
+            "value": 3.28084
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "meters"
+        ],
+        "name": "मीटर_से_फीट",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "meters"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "meters"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "मील_से_किलोमीटर": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          1,
+          0,
+          0,
+          18,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "float",
+            "value": 1.60934
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "miles"
+        ],
+        "name": "मील_से_किलोमीटर",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "miles"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "miles"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "यादृच्छा_जनरेटर": {
+        "closure_names": [],
+        "code": [
+          1,
+          0,
+          0,
+          3,
+          0,
+          1,
+          0,
+          1,
+          3,
+          1,
+          1,
+          0,
+          2,
+          3,
+          2,
+          1,
+          0,
+          3,
+          3,
+          3,
+          82
+        ],
+        "constants": [
+          {
+            "callable_kind": "function",
+            "kind": "callable_ref",
+            "name": "प्रारम्भ"
+          },
+          {
+            "callable_kind": "function",
+            "kind": "callable_ref",
+            "name": "अगला"
+          },
+          {
+            "callable_kind": "function",
+            "kind": "callable_ref",
+            "name": "यादृच्छा_परास"
+          },
+          {
+            "callable_kind": "function",
+            "kind": "callable_ref",
+            "name": "यादृच्छा_दशमलव"
+          }
+        ],
+        "defaults": [],
+        "functions": {
+          "अगला": {
+            "closure_names": [],
+            "code": [
+              2,
+              0,
+              100,
+              0,
+              0,
+              2,
+              0,
+              100,
+              0,
+              1,
+              18,
+              2,
+              0,
+              100,
+              0,
+              2,
+              16,
+              2,
+              0,
+              100,
+              0,
+              3,
+              20,
+              3,
+              1,
+              2,
+              0,
+              2,
+              1,
+              101,
+              0,
+              1,
+              2,
+              1,
+              4,
+              2,
+              0,
+              100,
+              0,
+              1,
+              81
+            ],
+            "constants": [
+              {
+                "kind": "str",
+                "value": "a"
+              },
+              {
+                "kind": "str",
+                "value": "state"
+              },
+              {
+                "kind": "str",
+                "value": "c"
+              },
+              {
+                "kind": "str",
+                "value": "m"
+              }
+            ],
+            "defaults": [
+              {
+                "kind": "no_default"
+              }
+            ],
+            "functions": {},
+            "global_names": [],
+            "is_async": false,
+            "local_names": [
+              "__temp_assign_val",
+              "स्वयं"
+            ],
+            "name": "अगला",
+            "nonlocal_names": [],
+            "num_params": 1,
+            "param_names": [
+              "स्वयं"
+            ],
+            "source_path": null,
+            "type_hints": {},
+            "var_names": [
+              "स्वयं",
+              "__temp_assign_val"
+            ],
+            "varargs_name": null,
+            "vibhakti_signature": null
+          },
+          "प्रारम्भ": {
+            "closure_names": [],
+            "code": [
+              2,
+              1,
+              3,
+              2,
+              2,
+              0,
+              2,
+              2,
+              101,
+              0,
+              0,
+              2,
+              2,
+              4,
+              1,
+              0,
+              1,
+              3,
+              2,
+              2,
+              0,
+              2,
+              2,
+              101,
+              0,
+              2,
+              2,
+              2,
+              4,
+              1,
+              0,
+              3,
+              3,
+              2,
+              2,
+              0,
+              2,
+              2,
+              101,
+              0,
+              4,
+              2,
+              2,
+              4,
+              1,
+              0,
+              5,
+              3,
+              2,
+              2,
+              0,
+              2,
+              2,
+              101,
+              0,
+              6,
+              2,
+              2,
+              4,
+              1,
+              0,
+              7,
+              81
+            ],
+            "constants": [
+              {
+                "kind": "str",
+                "value": "state"
+              },
+              {
+                "kind": "int",
+                "value": 1103515245
+              },
+              {
+                "kind": "str",
+                "value": "a"
+              },
+              {
+                "kind": "int",
+                "value": 12345
+              },
+              {
+                "kind": "str",
+                "value": "c"
+              },
+              {
+                "kind": "int",
+                "value": 2147483648
+              },
+              {
+                "kind": "str",
+                "value": "m"
+              },
+              {
+                "kind": "null"
+              }
+            ],
+            "defaults": [
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "int",
+                "value": 12345
+              }
+            ],
+            "functions": {},
+            "global_names": [],
+            "is_async": false,
+            "local_names": [
+              "__temp_assign_val",
+              "seed",
+              "स्वयं"
+            ],
+            "name": "प्रारम्भ",
+            "nonlocal_names": [],
+            "num_params": 2,
+            "param_names": [
+              "स्वयं",
+              "seed"
+            ],
+            "source_path": null,
+            "type_hints": {},
+            "var_names": [
+              "स्वयं",
+              "seed",
+              "__temp_assign_val"
+            ],
+            "varargs_name": null,
+            "vibhakti_signature": null
+          },
+          "यादृच्छा_दशमलव": {
+            "closure_names": [],
+            "code": [
+              2,
+              0,
+              1,
+              0,
+              0,
+              84,
+              0,
+              2,
+              0,
+              100,
+              0,
+              1,
+              19,
+              81
+            ],
+            "constants": [
+              {
+                "kind": "str",
+                "value": "अगला"
+              },
+              {
+                "kind": "str",
+                "value": "m"
+              }
+            ],
+            "defaults": [
+              {
+                "kind": "no_default"
+              }
+            ],
+            "functions": {},
+            "global_names": [],
+            "is_async": false,
+            "local_names": [
+              "स्वयं"
+            ],
+            "name": "यादृच्छा_दशमलव",
+            "nonlocal_names": [],
+            "num_params": 1,
+            "param_names": [
+              "स्वयं"
+            ],
+            "source_path": null,
+            "type_hints": {},
+            "var_names": [
+              "स्वयं"
+            ],
+            "varargs_name": null,
+            "vibhakti_signature": null
+          },
+          "यादृच्छा_परास": {
+            "closure_names": [],
+            "code": [
+              2,
+              0,
+              1,
+              0,
+              0,
+              84,
+              0,
+              3,
+              3,
+              2,
+              1,
+              2,
+              3,
+              2,
+              2,
+              2,
+              1,
+              17,
+              1,
+              0,
+              1,
+              16,
+              20,
+              16,
+              81
+            ],
+            "constants": [
+              {
+                "kind": "str",
+                "value": "अगला"
+              },
+              {
+                "kind": "int",
+                "value": 1
+              }
+            ],
+            "defaults": [
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              }
+            ],
+            "functions": {},
+            "global_names": [],
+            "is_async": false,
+            "local_names": [
+              "max",
+              "min",
+              "value",
+              "स्वयं"
+            ],
+            "name": "यादृच्छा_परास",
+            "nonlocal_names": [],
+            "num_params": 3,
+            "param_names": [
+              "स्वयं",
+              "min",
+              "max"
+            ],
+            "source_path": null,
+            "type_hints": {},
+            "var_names": [
+              "स्वयं",
+              "min",
+              "max",
+              "value"
+            ],
+            "varargs_name": null,
+            "vibhakti_signature": null
+          }
+        },
+        "global_names": [],
+        "is_async": false,
+        "local_names": [],
+        "name": "<class यादृच्छा_जनरेटर>",
+        "nonlocal_names": [],
+        "num_params": 0,
+        "param_names": [],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "प्रारम्भ",
+          "अगला",
+          "यादृच्छा_परास",
+          "यादृच्छा_दशमलव"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "रोमन_से_दशमलव": {
+        "closure_names": [],
+        "code": [
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          2,
+          1,
+          0,
+          3,
+          1,
+          0,
+          4,
+          1,
+          0,
+          5,
+          1,
+          0,
+          6,
+          1,
+          0,
+          7,
+          1,
+          0,
+          8,
+          1,
+          0,
+          9,
+          1,
+          0,
+          10,
+          1,
+          0,
+          11,
+          1,
+          0,
+          12,
+          1,
+          0,
+          13,
+          97,
+          7,
+          3,
+          1,
+          1,
+          0,
+          14,
+          3,
+          2,
+          1,
+          0,
+          14,
+          3,
+          3,
+          2,
+          4,
+          2,
+          0,
+          80,
+          1,
+          1,
+          0,
+          0,
+          17,
+          3,
+          5,
+          2,
+          5,
+          1,
+          0,
+          14,
+          37,
+          66,
+          0,
+          62,
+          2,
+          1,
+          2,
+          0,
+          2,
+          5,
+          98,
+          98,
+          3,
+          6,
+          2,
+          6,
+          2,
+          3,
+          34,
+          66,
+          0,
+          13,
+          2,
+          2,
+          2,
+          6,
+          17,
+          3,
+          2,
+          2,
+          2,
+          4,
+          64,
+          0,
+          10,
+          2,
+          2,
+          2,
+          6,
+          16,
+          3,
+          2,
+          2,
+          2,
+          4,
+          2,
+          6,
+          3,
+          3,
+          2,
+          3,
+          4,
+          2,
+          5,
+          1,
+          0,
+          0,
+          17,
+          3,
+          5,
+          2,
+          5,
+          4,
+          64,
+          255,
+          185,
+          2,
+          2,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "int",
+            "value": 1
+          },
+          {
+            "kind": "str",
+            "value": "I"
+          },
+          {
+            "kind": "int",
+            "value": 5
+          },
+          {
+            "kind": "str",
+            "value": "V"
+          },
+          {
+            "kind": "int",
+            "value": 10
+          },
+          {
+            "kind": "str",
+            "value": "X"
+          },
+          {
+            "kind": "int",
+            "value": 50
+          },
+          {
+            "kind": "str",
+            "value": "L"
+          },
+          {
+            "kind": "int",
+            "value": 100
+          },
+          {
+            "kind": "str",
+            "value": "C"
+          },
+          {
+            "kind": "int",
+            "value": 500
+          },
+          {
+            "kind": "str",
+            "value": "D"
+          },
+          {
+            "kind": "int",
+            "value": 1000
+          },
+          {
+            "kind": "str",
+            "value": "M"
+          },
+          {
+            "kind": "int",
+            "value": 0
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "i",
+          "prev_value",
+          "result",
+          "roman",
+          "roman_map",
+          "value"
+        ],
+        "name": "रोमन_से_दशमलव",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "roman"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "roman",
+          "roman_map",
+          "result",
+          "prev_value",
+          "तार_लंबाई",
+          "i",
+          "value"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "लीटर_से_गैलन": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          1,
+          0,
+          0,
+          18,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "float",
+            "value": 0.264172
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "liters"
+        ],
+        "name": "लीटर_से_गैलन",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "liters"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "liters"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "लीप_वर्ष_जाँच": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          1,
+          0,
+          0,
+          20,
+          1,
+          0,
+          1,
+          32,
+          66,
+          0,
+          7,
+          1,
+          0,
+          2,
+          81,
+          64,
+          0,
+          0,
+          2,
+          0,
+          1,
+          0,
+          3,
+          20,
+          1,
+          0,
+          1,
+          32,
+          66,
+          0,
+          7,
+          1,
+          0,
+          4,
+          81,
+          64,
+          0,
+          0,
+          2,
+          0,
+          1,
+          0,
+          5,
+          20,
+          1,
+          0,
+          1,
+          32,
+          66,
+          0,
+          7,
+          1,
+          0,
+          2,
+          81,
+          64,
+          0,
+          0,
+          1,
+          0,
+          4,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "int",
+            "value": 400
+          },
+          {
+            "kind": "int",
+            "value": 0
+          },
+          {
+            "kind": "bool",
+            "value": true
+          },
+          {
+            "kind": "int",
+            "value": 100
+          },
+          {
+            "kind": "bool",
+            "value": false
+          },
+          {
+            "kind": "int",
+            "value": 4
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "year"
+        ],
+        "name": "लीप_वर्ष_जाँच",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "year"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "year"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "वैज्ञानिक_संकेतन": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          1,
+          0,
+          0,
+          32,
+          66,
+          0,
+          7,
+          1,
+          0,
+          1,
+          81,
+          64,
+          0,
+          0,
+          2,
+          0,
+          1,
+          0,
+          0,
+          34,
+          3,
+          1,
+          2,
+          1,
+          66,
+          0,
+          11,
+          2,
+          0,
+          22,
+          3,
+          0,
+          2,
+          0,
+          4,
+          64,
+          0,
+          0,
+          1,
+          0,
+          0,
+          3,
+          2,
+          2,
+          0,
+          1,
+          0,
+          2,
+          37,
+          66,
+          0,
+          25,
+          2,
+          0,
+          1,
+          0,
+          2,
+          19,
+          3,
+          0,
+          2,
+          0,
+          4,
+          2,
+          2,
+          1,
+          0,
+          3,
+          16,
+          3,
+          2,
+          2,
+          2,
+          4,
+          64,
+          255,
+          222,
+          2,
+          0,
+          1,
+          0,
+          3,
+          34,
+          66,
+          0,
+          25,
+          2,
+          0,
+          1,
+          0,
+          2,
+          18,
+          3,
+          0,
+          2,
+          0,
+          4,
+          2,
+          2,
+          1,
+          0,
+          3,
+          17,
+          3,
+          2,
+          2,
+          2,
+          4,
+          64,
+          255,
+          222,
+          2,
+          3,
+          2,
+          0,
+          1,
+          0,
+          4,
+          80,
+          2,
+          3,
+          4,
+          2,
+          1,
+          66,
+          0,
+          6,
+          1,
+          0,
+          5,
+          64,
+          0,
+          3,
+          1,
+          0,
+          6,
+          3,
+          5,
+          2,
+          5,
+          2,
+          6,
+          2,
+          4,
+          80,
+          1,
+          16,
+          1,
+          0,
+          7,
+          16,
+          2,
+          6,
+          2,
+          2,
+          80,
+          1,
+          16,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "int",
+            "value": 0
+          },
+          {
+            "kind": "str",
+            "value": "0e+0"
+          },
+          {
+            "kind": "int",
+            "value": 10
+          },
+          {
+            "kind": "int",
+            "value": 1
+          },
+          {
+            "kind": "int",
+            "value": 4
+          },
+          {
+            "kind": "str",
+            "value": "-"
+          },
+          {
+            "kind": "str",
+            "value": ""
+          },
+          {
+            "kind": "str",
+            "value": "e"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "exponent",
+          "mantissa",
+          "negative",
+          "number",
+          "sign"
+        ],
+        "name": "वैज्ञानिक_संकेतन",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "number"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "number",
+          "negative",
+          "exponent",
+          "गोल",
+          "mantissa",
+          "sign",
+          "पाठ_कर"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "षोडशभुज_से_दशमलव": {
+        "closure_names": [],
+        "code": [
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          2,
+          1,
+          0,
+          3,
+          1,
+          0,
+          4,
+          1,
+          0,
+          5,
+          1,
+          0,
+          6,
+          1,
+          0,
+          7,
+          1,
+          0,
+          8,
+          1,
+          0,
+          9,
+          1,
+          0,
+          10,
+          1,
+          0,
+          11,
+          1,
+          0,
+          12,
+          1,
+          0,
+          13,
+          1,
+          0,
+          14,
+          1,
+          0,
+          15,
+          1,
+          0,
+          16,
+          1,
+          0,
+          17,
+          1,
+          0,
+          18,
+          1,
+          0,
+          19,
+          1,
+          0,
+          20,
+          1,
+          0,
+          21,
+          1,
+          0,
+          22,
+          1,
+          0,
+          23,
+          1,
+          0,
+          24,
+          1,
+          0,
+          25,
+          1,
+          0,
+          26,
+          1,
+          0,
+          27,
+          1,
+          0,
+          28,
+          1,
+          0,
+          29,
+          1,
+          0,
+          30,
+          1,
+          0,
+          31,
+          1,
+          0,
+          20,
+          1,
+          0,
+          32,
+          1,
+          0,
+          22,
+          1,
+          0,
+          33,
+          1,
+          0,
+          24,
+          1,
+          0,
+          34,
+          1,
+          0,
+          26,
+          1,
+          0,
+          35,
+          1,
+          0,
+          28,
+          1,
+          0,
+          36,
+          1,
+          0,
+          30,
+          1,
+          0,
+          37,
+          97,
+          22,
+          3,
+          1,
+          1,
+          0,
+          0,
+          3,
+          2,
+          1,
+          0,
+          0,
+          3,
+          3,
+          2,
+          4,
+          2,
+          0,
+          80,
+          1,
+          1,
+          0,
+          2,
+          17,
+          3,
+          5,
+          2,
+          5,
+          1,
+          0,
+          0,
+          37,
+          66,
+          0,
+          55,
+          2,
+          1,
+          2,
+          0,
+          2,
+          5,
+          98,
+          98,
+          3,
+          6,
+          2,
+          2,
+          2,
+          6,
+          2,
+          7,
+          1,
+          0,
+          38,
+          2,
+          3,
+          80,
+          2,
+          18,
+          16,
+          3,
+          2,
+          2,
+          2,
+          4,
+          2,
+          3,
+          1,
+          0,
+          2,
+          16,
+          3,
+          3,
+          2,
+          3,
+          4,
+          2,
+          5,
+          1,
+          0,
+          2,
+          17,
+          3,
+          5,
+          2,
+          5,
+          4,
+          64,
+          255,
+          192,
+          2,
+          2,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "int",
+            "value": 0
+          },
+          {
+            "kind": "str",
+            "value": "0"
+          },
+          {
+            "kind": "int",
+            "value": 1
+          },
+          {
+            "kind": "str",
+            "value": "1"
+          },
+          {
+            "kind": "int",
+            "value": 2
+          },
+          {
+            "kind": "str",
+            "value": "2"
+          },
+          {
+            "kind": "int",
+            "value": 3
+          },
+          {
+            "kind": "str",
+            "value": "3"
+          },
+          {
+            "kind": "int",
+            "value": 4
+          },
+          {
+            "kind": "str",
+            "value": "4"
+          },
+          {
+            "kind": "int",
+            "value": 5
+          },
+          {
+            "kind": "str",
+            "value": "5"
+          },
+          {
+            "kind": "int",
+            "value": 6
+          },
+          {
+            "kind": "str",
+            "value": "6"
+          },
+          {
+            "kind": "int",
+            "value": 7
+          },
+          {
+            "kind": "str",
+            "value": "7"
+          },
+          {
+            "kind": "int",
+            "value": 8
+          },
+          {
+            "kind": "str",
+            "value": "8"
+          },
+          {
+            "kind": "int",
+            "value": 9
+          },
+          {
+            "kind": "str",
+            "value": "9"
+          },
+          {
+            "kind": "int",
+            "value": 10
+          },
+          {
+            "kind": "str",
+            "value": "A"
+          },
+          {
+            "kind": "int",
+            "value": 11
+          },
+          {
+            "kind": "str",
+            "value": "B"
+          },
+          {
+            "kind": "int",
+            "value": 12
+          },
+          {
+            "kind": "str",
+            "value": "C"
+          },
+          {
+            "kind": "int",
+            "value": 13
+          },
+          {
+            "kind": "str",
+            "value": "D"
+          },
+          {
+            "kind": "int",
+            "value": 14
+          },
+          {
+            "kind": "str",
+            "value": "E"
+          },
+          {
+            "kind": "int",
+            "value": 15
+          },
+          {
+            "kind": "str",
+            "value": "F"
+          },
+          {
+            "kind": "str",
+            "value": "a"
+          },
+          {
+            "kind": "str",
+            "value": "b"
+          },
+          {
+            "kind": "str",
+            "value": "c"
+          },
+          {
+            "kind": "str",
+            "value": "d"
+          },
+          {
+            "kind": "str",
+            "value": "e"
+          },
+          {
+            "kind": "str",
+            "value": "f"
+          },
+          {
+            "kind": "int",
+            "value": 16
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "digit",
+          "hex_map",
+          "hex_string",
+          "i",
+          "power",
+          "result"
+        ],
+        "name": "षोडशभुज_से_दशमलव",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "hex_string"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "hex_string",
+          "hex_map",
+          "result",
+          "power",
+          "तार_लंबाई",
+          "i",
+          "digit",
+          "घात"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "संख्या_फॉर्मेट": {
+        "closure_names": [],
+        "code": [
+          2,
+          2,
+          2,
+          0,
+          80,
+          1,
+          3,
+          3,
+          2,
+          4,
+          2,
+          3,
+          1,
+          0,
+          0,
+          80,
+          2,
+          3,
+          5,
+          2,
+          5,
+          1,
+          0,
+          1,
+          98,
+          3,
+          6,
+          1,
+          0,
+          2,
+          3,
+          7,
+          2,
+          6,
+          1,
+          0,
+          1,
+          98,
+          1,
+          0,
+          3,
+          32,
+          66,
+          0,
+          31,
+          1,
+          0,
+          4,
+          3,
+          7,
+          2,
+          7,
+          4,
+          2,
+          8,
+          2,
+          6,
+          1,
+          0,
+          5,
+          2,
+          9,
+          2,
+          6,
+          80,
+          1,
+          80,
+          3,
+          3,
+          6,
+          2,
+          6,
+          4,
+          64,
+          0,
+          0,
+          1,
+          0,
+          6,
+          3,
+          10,
+          1,
+          0,
+          1,
+          3,
+          11,
+          2,
+          9,
+          2,
+          6,
+          80,
+          1,
+          1,
+          0,
+          5,
+          17,
+          3,
+          12,
+          2,
+          12,
+          1,
+          0,
+          1,
+          37,
+          66,
+          0,
+          72,
+          2,
+          11,
+          1,
+          0,
+          1,
+          35,
+          2,
+          11,
+          1,
+          0,
+          7,
+          20,
+          1,
+          0,
+          1,
+          32,
+          48,
+          66,
+          0,
+          14,
+          1,
+          0,
+          8,
+          2,
+          10,
+          16,
+          3,
+          10,
+          2,
+          10,
+          4,
+          64,
+          0,
+          0,
+          2,
+          6,
+          2,
+          12,
+          98,
+          2,
+          10,
+          16,
+          3,
+          10,
+          2,
+          10,
+          4,
+          2,
+          11,
+          1,
+          0,
+          5,
+          16,
+          3,
+          11,
+          2,
+          11,
+          4,
+          2,
+          12,
+          1,
+          0,
+          5,
+          17,
+          3,
+          12,
+          2,
+          12,
+          4,
+          64,
+          255,
+          175,
+          2,
+          7,
+          66,
+          0,
+          14,
+          1,
+          0,
+          3,
+          2,
+          10,
+          16,
+          3,
+          10,
+          2,
+          10,
+          4,
+          64,
+          0,
+          0,
+          2,
+          13,
+          2,
+          5,
+          80,
+          1,
+          1,
+          0,
+          5,
+          35,
+          66,
+          0,
+          21,
+          2,
+          10,
+          1,
+          0,
+          0,
+          16,
+          2,
+          5,
+          1,
+          0,
+          5,
+          98,
+          16,
+          3,
+          10,
+          2,
+          10,
+          4,
+          64,
+          0,
+          0,
+          2,
+          10,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "."
+          },
+          {
+            "kind": "int",
+            "value": 0
+          },
+          {
+            "kind": "bool",
+            "value": false
+          },
+          {
+            "kind": "str",
+            "value": "-"
+          },
+          {
+            "kind": "bool",
+            "value": true
+          },
+          {
+            "kind": "int",
+            "value": 1
+          },
+          {
+            "kind": "str",
+            "value": ""
+          },
+          {
+            "kind": "int",
+            "value": 3
+          },
+          {
+            "kind": "str",
+            "value": ","
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "int",
+            "value": 2
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "count",
+          "decimal_places",
+          "i",
+          "integer_part",
+          "negative",
+          "number",
+          "parts",
+          "result",
+          "str_num"
+        ],
+        "name": "संख्या_फॉर्मेट",
+        "nonlocal_names": [],
+        "num_params": 2,
+        "param_names": [
+          "number",
+          "decimal_places"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "number",
+          "decimal_places",
+          "पाठ_कर",
+          "str_num",
+          "विभाजित",
+          "parts",
+          "integer_part",
+          "negative",
+          "तार_उपतार",
+          "तार_लंबाई",
+          "result",
+          "count",
+          "i",
+          "दीर्घता"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "सप्ताह_दिन": {
+        "closure_names": [],
+        "code": [
+          2,
+          1,
+          1,
+          0,
+          0,
+          34,
+          66,
+          0,
+          25,
+          2,
+          1,
+          1,
+          0,
+          1,
+          16,
+          3,
+          1,
+          2,
+          1,
+          4,
+          2,
+          2,
+          1,
+          0,
+          2,
+          17,
+          3,
+          2,
+          2,
+          2,
+          4,
+          64,
+          0,
+          0,
+          2,
+          0,
+          3,
+          3,
+          2,
+          1,
+          3,
+          4,
+          2,
+          2,
+          1,
+          0,
+          3,
+          20,
+          3,
+          5,
+          2,
+          2,
+          1,
+          0,
+          3,
+          23,
+          3,
+          6,
+          2,
+          3,
+          1,
+          0,
+          4,
+          2,
+          4,
+          1,
+          0,
+          2,
+          16,
+          18,
+          1,
+          0,
+          5,
+          23,
+          16,
+          2,
+          5,
+          16,
+          2,
+          5,
+          1,
+          0,
+          6,
+          23,
+          16,
+          2,
+          6,
+          1,
+          0,
+          6,
+          23,
+          16,
+          1,
+          0,
+          7,
+          2,
+          6,
+          18,
+          17,
+          1,
+          0,
+          8,
+          20,
+          3,
+          7,
+          2,
+          7,
+          1,
+          0,
+          9,
+          16,
+          1,
+          0,
+          8,
+          20,
+          3,
+          8,
+          2,
+          8,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "int",
+            "value": 3
+          },
+          {
+            "kind": "int",
+            "value": 12
+          },
+          {
+            "kind": "int",
+            "value": 1
+          },
+          {
+            "kind": "int",
+            "value": 100
+          },
+          {
+            "kind": "int",
+            "value": 13
+          },
+          {
+            "kind": "int",
+            "value": 25
+          },
+          {
+            "kind": "int",
+            "value": 4
+          },
+          {
+            "kind": "int",
+            "value": 2
+          },
+          {
+            "kind": "int",
+            "value": 7
+          },
+          {
+            "kind": "int",
+            "value": 6
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "day",
+          "day_of_week",
+          "h",
+          "j",
+          "k",
+          "m",
+          "month",
+          "q",
+          "year"
+        ],
+        "name": "सप्ताह_दिन",
+        "nonlocal_names": [],
+        "num_params": 3,
+        "param_names": [
+          "day",
+          "month",
+          "year"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "day",
+          "month",
+          "year",
+          "q",
+          "m",
+          "k",
+          "j",
+          "h",
+          "day_of_week"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "सप्ताह_दिन_नाम": {
+        "closure_names": [],
+        "code": [
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          2,
+          1,
+          0,
+          3,
+          1,
+          0,
+          4,
+          1,
+          0,
+          5,
+          1,
+          0,
+          6,
+          96,
+          7,
+          3,
+          1,
+          2,
+          1,
+          2,
+          0,
+          98,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "रविवार"
+          },
+          {
+            "kind": "str",
+            "value": "सोमवार"
+          },
+          {
+            "kind": "str",
+            "value": "मंगलवार"
+          },
+          {
+            "kind": "str",
+            "value": "बुधवार"
+          },
+          {
+            "kind": "str",
+            "value": "गुरुवार"
+          },
+          {
+            "kind": "str",
+            "value": "शुक्रवार"
+          },
+          {
+            "kind": "str",
+            "value": "शनिवार"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "day_of_week",
+          "names"
+        ],
+        "name": "सप्ताह_दिन_नाम",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "day_of_week"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "day_of_week",
+          "names"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "समय_फॉर्मेट": {
+        "closure_names": [],
+        "code": [
+          2,
+          3,
+          2,
+          4,
+          2,
+          0,
+          80,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          80,
+          3,
+          3,
+          5,
+          2,
+          3,
+          2,
+          4,
+          2,
+          1,
+          80,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          80,
+          3,
+          3,
+          6,
+          2,
+          3,
+          2,
+          4,
+          2,
+          2,
+          80,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          80,
+          3,
+          3,
+          7,
+          2,
+          5,
+          1,
+          0,
+          2,
+          16,
+          2,
+          6,
+          16,
+          1,
+          0,
+          2,
+          16,
+          2,
+          7,
+          16,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "int",
+            "value": 2
+          },
+          {
+            "kind": "str",
+            "value": "0"
+          },
+          {
+            "kind": "str",
+            "value": ":"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "h",
+          "hours",
+          "m",
+          "minutes",
+          "s",
+          "seconds"
+        ],
+        "name": "समय_फॉर्मेट",
+        "nonlocal_names": [],
+        "num_params": 3,
+        "param_names": [
+          "hours",
+          "minutes",
+          "seconds"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "hours",
+          "minutes",
+          "seconds",
+          "बायाँ_पैड",
+          "पाठ_कर",
+          "h",
+          "m",
+          "s"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "समय_से_सेकंड": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          1,
+          0,
+          0,
+          18,
+          2,
+          1,
+          1,
+          0,
+          1,
+          18,
+          16,
+          2,
+          2,
+          16,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "int",
+            "value": 3600
+          },
+          {
+            "kind": "int",
+            "value": 60
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "hours",
+          "minutes",
+          "seconds"
+        ],
+        "name": "समय_से_सेकंड",
+        "nonlocal_names": [],
+        "num_params": 3,
+        "param_names": [
+          "hours",
+          "minutes",
+          "seconds"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "hours",
+          "minutes",
+          "seconds"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "सरल_हैश": {
+        "closure_names": [],
+        "code": [
+          1,
+          0,
+          0,
+          3,
+          1,
+          2,
+          0,
+          102,
+          103,
+          0,
+          27,
+          3,
+          2,
+          2,
+          1,
+          1,
+          0,
+          1,
+          18,
+          2,
+          3,
+          2,
+          2,
+          80,
+          1,
+          16,
+          1,
+          0,
+          2,
+          20,
+          3,
+          1,
+          2,
+          1,
+          4,
+          64,
+          255,
+          226,
+          2,
+          1,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "int",
+            "value": 0
+          },
+          {
+            "kind": "int",
+            "value": 31
+          },
+          {
+            "kind": "int",
+            "value": 4294967296
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "char",
+          "hash_value",
+          "तार"
+        ],
+        "name": "सरल_हैश",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "तार"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "तार",
+          "hash_value",
+          "char",
+          "अक्षर_मान"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "सेकंड_से_समय": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          1,
+          0,
+          0,
+          23,
+          3,
+          1,
+          2,
+          0,
+          1,
+          0,
+          0,
+          20,
+          3,
+          2,
+          2,
+          2,
+          1,
+          0,
+          1,
+          23,
+          3,
+          3,
+          2,
+          2,
+          1,
+          0,
+          1,
+          20,
+          3,
+          4,
+          2,
+          1,
+          2,
+          3,
+          2,
+          4,
+          96,
+          3,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "int",
+            "value": 3600
+          },
+          {
+            "kind": "int",
+            "value": 60
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "hours",
+          "minutes",
+          "remaining",
+          "seconds",
+          "total_seconds"
+        ],
+        "name": "सेकंड_से_समय",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "total_seconds"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "total_seconds",
+          "hours",
+          "remaining",
+          "minutes",
+          "seconds"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "सेल्सियस_से_फ़ारेनहाइट": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          1,
+          0,
+          0,
+          18,
+          1,
+          0,
+          1,
+          19,
+          1,
+          0,
+          2,
+          16,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "int",
+            "value": 9
+          },
+          {
+            "kind": "int",
+            "value": 5
+          },
+          {
+            "kind": "int",
+            "value": 32
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "celsius"
+        ],
+        "name": "सेल्सियस_से_फ़ारेनहाइट",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "celsius"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "celsius"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      }
+    },
+    "global_names": [],
+    "is_async": false,
+    "local_names": [
+      "__imported_module_6",
+      "__imported_module_7"
+    ],
+    "name": "<module>",
+    "nonlocal_names": [],
+    "num_params": 0,
+    "param_names": [],
+    "source_path": "/home/z/my-project/download/VakyaLang/runtime/stdlib/upayogita.vak",
+    "type_hints": {},
+    "var_names": [
+      "पाई",
+      "__imported_module_6",
+      "गोल",
+      "घात",
+      "__imported_module_7",
+      "तार_लंबाई",
+      "तार_उपतार",
+      "तार_प्रतिस्थापन",
+      "वर्ण_सूची",
+      "विभाजित",
+      "बायाँ_पैड",
+      "दशमलव_से_द्विआधारी",
+      "द्विआधारी_से_दशमलव",
+      "दशमलव_से_अष्टभुज",
+      "अष्टभुज_से_दशमलव",
+      "दशमलव_से_षोडशभुज",
+      "षोडशभुज_से_दशमलव",
+      "लीप_वर्ष_जाँच",
+      "महीना_दिन",
+      "दिनांक_मान्य_है",
+      "दिन_संख्या",
+      "सप्ताह_दिन",
+      "सप्ताह_दिन_नाम",
+      "दिनांक_फॉर्मेट",
+      "सेकंड_से_समय",
+      "समय_से_सेकंड",
+      "समय_फॉर्मेट",
+      "सेल्सियस_से_फ़ारेनहाइट",
+      "फ़ारेनहाइट_से_सेल्सियस",
+      "किलोमीटर_से_मील",
+      "मील_से_किलोमीटर",
+      "किलोग्राम_से_पाउंड",
+      "पाउंड_से_किलोग्राम",
+      "मीटर_से_फीट",
+      "फीट_से_मीटर",
+      "लीटर_से_गैलन",
+      "गैलन_से_लीटर",
+      "USD_से_INR",
+      "INR_से_USD",
+      "EUR_से_INR",
+      "INR_से_EUR",
+      "दशमलव_से_रोमन",
+      "रोमन_से_दशमलव",
+      "RGB_से_HEX",
+      "HEX_से_RGB",
+      "LUV_checksum",
+      "सरल_हैश",
+      "CRC8",
+      "RLE_एन्कोड",
+      "RLE_डिकोड",
+      "यादृच्छा_जनरेटर",
+      "संख्या_फॉर्मेट",
+      "वैज्ञानिक_संकेतन"
+    ],
+    "varargs_name": null,
+    "vibhakti_signature": null
+  },
+  "format": "vak_bytecode_abi",
+  "version": 1
+}

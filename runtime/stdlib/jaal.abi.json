@@ -1,0 +1,213 @@
+{
+  "bytecode": {
+    "closure_names": [],
+    "code": [
+      1,
+      0,
+      0,
+      3,
+      0,
+      1,
+      0,
+      1,
+      1,
+      0,
+      2,
+      83,
+      3,
+      1,
+      1,
+      0,
+      3,
+      112,
+      1,
+      0,
+      4,
+      112,
+      255
+    ],
+    "constants": [
+      {
+        "kind": "float",
+        "value": 3.141592653589793
+      },
+      {
+        "kind": "null"
+      },
+      {
+        "kind": "str",
+        "value": "जाल"
+      },
+      {
+        "kind": "str",
+        "value": "जाल (Network) पुस्तकालय लोड हुआ।"
+      },
+      {
+        "kind": "str",
+        "value": "\n"
+      }
+    ],
+    "defaults": [],
+    "functions": {
+      "जाल": {
+        "closure_names": [],
+        "code": [
+          1,
+          0,
+          0,
+          3,
+          0,
+          1,
+          0,
+          1,
+          3,
+          1,
+          82
+        ],
+        "constants": [
+          {
+            "callable_kind": "function",
+            "kind": "callable_ref",
+            "name": "लाओ"
+          },
+          {
+            "callable_kind": "function",
+            "kind": "callable_ref",
+            "name": "भेजो"
+          }
+        ],
+        "defaults": [],
+        "functions": {
+          "भेजो": {
+            "closure_names": [],
+            "code": [
+              2,
+              3,
+              2,
+              1,
+              2,
+              2,
+              80,
+              2,
+              81
+            ],
+            "constants": [],
+            "defaults": [
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              }
+            ],
+            "functions": {},
+            "global_names": [],
+            "is_async": false,
+            "local_names": [
+              "पता",
+              "सामग्री",
+              "स्वयं"
+            ],
+            "name": "भेजो",
+            "nonlocal_names": [],
+            "num_params": 3,
+            "param_names": [
+              "स्वयं",
+              "पता",
+              "सामग्री"
+            ],
+            "source_path": null,
+            "type_hints": {},
+            "var_names": [
+              "स्वयं",
+              "पता",
+              "सामग्री",
+              "जाल_भेजो"
+            ],
+            "varargs_name": null,
+            "vibhakti_signature": null
+          },
+          "लाओ": {
+            "closure_names": [],
+            "code": [
+              2,
+              2,
+              2,
+              1,
+              80,
+              1,
+              81
+            ],
+            "constants": [],
+            "defaults": [
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              }
+            ],
+            "functions": {},
+            "global_names": [],
+            "is_async": false,
+            "local_names": [
+              "पता",
+              "स्वयं"
+            ],
+            "name": "लाओ",
+            "nonlocal_names": [],
+            "num_params": 2,
+            "param_names": [
+              "स्वयं",
+              "पता"
+            ],
+            "source_path": null,
+            "type_hints": {},
+            "var_names": [
+              "स्वयं",
+              "पता",
+              "जाल_लाओ"
+            ],
+            "varargs_name": null,
+            "vibhakti_signature": null
+          }
+        },
+        "global_names": [],
+        "is_async": false,
+        "local_names": [],
+        "name": "<class जाल>",
+        "nonlocal_names": [],
+        "num_params": 0,
+        "param_names": [],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "लाओ",
+          "भेजो"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      }
+    },
+    "global_names": [],
+    "is_async": false,
+    "local_names": [],
+    "name": "<module>",
+    "nonlocal_names": [],
+    "num_params": 0,
+    "param_names": [],
+    "source_path": "/home/z/my-project/download/VakyaLang/runtime/stdlib/jaal.vak",
+    "type_hints": {},
+    "var_names": [
+      "पाई",
+      "जाल"
+    ],
+    "varargs_name": null,
+    "vibhakti_signature": null
+  },
+  "format": "vak_bytecode_abi",
+  "version": 1
+}
