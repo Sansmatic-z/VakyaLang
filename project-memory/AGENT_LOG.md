@@ -847,3 +847,58 @@ Remaining 2 are the documented analysis-phase gaps (B6 scope, not B5):
 Gates re-run all green after the fix (differential 22/22, bootstrap 20/20,
 regressions 101/101, master 5/5, run_tests all-pass). Survey artifacts
 cleaned before commit.
+
+
+### Session 11 — B6 complete: the full examples/ corpus through both compilers
+
+B6 done. `tests/test_b6_examples_differential.py` (32 tests) compiles every
+`examples/*.vak` through the reference pipeline, the native emitter (source
+driver) AND the compiled driver (compiler.vakc running compiler.vak's own
+artifact), classifies artifacts byte > id()-normalised > reasoned-allowlist,
+and runs reference/native artifacts in fresh identical working directories
+comparing stdout+returncode (determinism probe gates any masking).
+
+**Result: 32/32 green — 28 byte-exact (artifact+driver+run), 4
+normalised-identical (dosh, tier2, tier3, type_system_v1 — the documented
+id() precedent), every run identical.** Stage 3 (native emitter growth) is
+therefore CLOSED: compiler.vak now covers the whole language 1:1, enforced
+permanently.
+
+What fell out of the gate and was fixed (all four are real compiler work):
+1. **Phase-1 MacroExpander ported into compiler.vak** — सूत्र/उत्सर्ग
+   keywords + alias, `_sutra_decl` parser (single-line, block form,
+   अधिकार scope), and the full transform/match/substitute/specificity/
+   fixed-point machinery over native dict ASTs, mirroring reference
+   coverage INCLUDING its quirks (MatchStmt/ThrowStmt/SliceExpr/
+   SetLiteral stay leaf; defaults untouched in FuncDecl; registration
+   order decides expansion — the B5 parinama probe stays byte-exact).
+   macro_examples.vak: byte-exact.
+2. **DCE pass ported** — reference PHASE 2.75 runs on EVERY compile
+   (optimize defaults True; _constant_fold lacks Program recursion, so
+   folding is inert — B1's note corrected). Completion-kinds analysis
+   (_stmt_completion_kinds/_block_completion_kinds semantics incl.
+   While-bool/For-fallthrough/Match-catchall/Try-finally rules) + tail
+   pruning at every body-list emission entry. Scope analysis remains
+   pre-DCE (reference freezes scope metadata first); generator check and
+   emission see the pruned body (reference order). dosh (print after
+   उत्क्षिप) byte-normalises.
+3. **match catchall-requirement removed** — the native emitter invented a
+   restriction the reference never had (tier3's match has no wildcard; the
+   mismatch THROW path was already emitted correctly).
+4. **vibhakti_signature into the ABI** — B5's note that the ABI omits it
+   was wrong (tier2's दिखाओ_परिणाम serialises it). Native emitter builds
+   the ABI-shaped signature (कर्ता→KARTA … map, sig-default constant
+   {"kind":"null"}, param line captured after type-hint like reference
+   VibhaktiParam.line), legacy_backend._apply_spec decodes it so the
+   encoder round-trips byte-exactly.
+
+Harness fix en route: the .meta.json sidecar embeds the same bytecode
+payload, so its comparison is id()-normalised like the .vakc.
+
+**Gates:** B6 differential 32/32; B5 probes 22/22; master 5/5; run_tests
+all-pass; bootstrap 20/20; compiler.vakc/.meta.json/kaarya_soochi.txt
+restored pre-commit.
+
+**Next:** **B7** — compiler.vak-on-Rust-VM compiles compiler.vak itself
+(hash match), then B8 three-generation reproducibility, B9 harness
+fixed-point stage. Rust toolchain must be reinstalled (sandbox recycle).

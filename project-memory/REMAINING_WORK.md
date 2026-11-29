@@ -256,11 +256,49 @@ verified differentially the day it lands.
       PRE-EXISTING Rust-side subsystem gaps (no __make_parinama__/
       VERIFY_PROOF opcode/yield-object support) — same gaps the Stage-2
       corpus exclusions document; not emitter regressions.
-- [ ] **B6 — Stage 3 acceptance gate: all of `examples/`.**
-      For every `examples/*.vak`: `compiler.vak` output runs identically to
-      Python-compiler output (the ROADMAP acceptance criterion). Wire a
-      differential harness test so CI enforces it forever. Done when: the
-      full examples set passes on both paths. Size: ~1 session + fixes.
+- [x] **B6 — Stage 3 acceptance gate: all of `examples/`.**
+      DONE 2026-11-28. New enforcement suite
+      `tests/test_b6_examples_differential.py` compiles every
+      `examples/*.vak` (32 programs) through BOTH compilers AND the
+      compiled driver (compiler.vak compiled by itself) in private
+      sandboxes, classifies artifacts (byte > id()-normalised >
+      reasoned-allowlist), and runs the reference+native artifacts each in
+      a fresh identical working directory comparing stdout+returncode,
+      with a determinism probe (same-artifact rerun) gating any
+      digit-masking for self-nondeterministic programs. Result: **32/32
+      green — 28 byte-exact (artifact+driver+run), 4
+      normalised-identical (dosh, tier2_pratyabhijna_phala,
+      tier3_data_types, type_system_v1 — the B3/B5 id()-name
+      precedent), all run-identical.** macro_examples.vak went
+      byte-exact by closing the documented pipeline gap: the native
+      pipeline now HAS the Phase-1 MacroExpander — सूत्र/उत्सर्ग/अपवाद
+      keywords, `_sutra_decl` parser (single-line+block+अधिकार forms),
+      and a full port of MacroExpander._transform_node coverage (incl.
+      its quirks: MatchStmt/ThrowStmt/SliceExpr/SetLiteral stay leaf),
+      match_pattern/structural_equal/substitute_bindings/
+      pattern_specificity/rewrite_fixed_point over native dict ASTs —
+      sutra decls register-and-remove, पारिणाम calls rewrite at fixed
+      point, ordering-sensitive registration preserved (the B5 parinama
+      probe stays byte-identical). Four emitter gaps fixed en route:
+      (a) **DCE pass ported** (reference PHASE 2.75 runs by default —
+      optimize=True; _constant_fold has NO Program recursion so folding
+      is practically inert — B1's note corrected): completion-kinds
+      analysis + list-level tail pruning at every body's emission entry;
+      function scope analysis stays pre-DCE (reference freezes
+      _scope_metadata before DCE), generator check + emission post-DCE;
+      (b) match's extra catchall-requirement removed (reference has
+      none — mismatch throws at runtime; tier3 hit it); (c)
+      **vibhakti_signature now flows into the ABI** (B5's note that it
+      was absent was wrong — tier2 proved it): native emitter builds the
+      ABI-shaped signature (कर्ता→KARTA map, sig-default always
+      {"kind":"null"}, param line after type-hint), legacy_backend
+      decodes it for exact round-trip; (d) catch-handler dicts are
+      copied field-faithfully in the macro transform. Harness corrected
+      en route: the .meta.json sidecar embeds the bytecode payload, so
+      its comparison is id()-normalised like the .vakc. Gates:
+      differential 32/32, B5 probes 22/22, master 5/5, run_tests
+      all-pass, bootstrap 20/20.
+      Size: ~1 session.
 
 ### Stage 4 — fixed-point bootstrap
 

@@ -112,6 +112,11 @@ def _apply_spec(bytecode: Bytecode, spec: dict[str, Any]) -> Bytecode:
     bytecode.closure_names = set(spec.get("closure_names", []))
     bytecode.type_hints = dict(spec.get("type_hints", {}))
     bytecode.is_async = bool(spec.get("is_async", False))
+    # B6: native emitter carries the ABI-shaped VibhaktiSignature dict —
+    # decode it so the artifact encoder round-trips it exactly
+    bytecode.vibhakti_signature = Bytecode._decode_vibhakti_signature(
+        spec.get("vibhakti_signature")
+    )
 
     for function_name, function_spec in (spec.get("functions") or {}).items():
         nested = Bytecode(function_spec.get("name", function_name))
