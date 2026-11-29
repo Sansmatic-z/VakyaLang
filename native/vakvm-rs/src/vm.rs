@@ -1285,6 +1285,10 @@ pub struct VakModule {
 #[derive(Debug, Clone)]
 pub enum Value {
     MissingDefault,
+    /// B7: Python VM's `UNSET` sentinel — a slot that was never assigned.
+    /// A stored `Null` is a real value and must NOT trigger the
+    /// name-fallback chain (Python `_load_named_value` semantics).
+    Unset,
     Null,
     Bool(bool),
     Int(i64),
@@ -1387,9 +1391,15 @@ impl Value {
         matches!(self, Self::Null)
     }
 
+    /// B7: true only for the never-assigned slot sentinel.
+    fn is_unset(&self) -> bool {
+        matches!(self, Self::Unset)
+    }
+
     pub(crate) fn truthy(&self) -> bool {
         match self {
             Self::MissingDefault => true,
+            Self::Unset => false,
             Self::Null => false,
             Self::Bool(value) => *value,
             Self::Int(value) => *value != 0,
@@ -1709,6 +1719,7 @@ impl Value {
     pub(crate) fn type_name(&self) -> &'static str {
         match self {
             Self::MissingDefault => "missing_default",
+            Self::Unset => "unset",
             Self::Null => "null",
             Self::Bool(_) => "bool",
             Self::Int(_) => "int",
@@ -1746,6 +1757,7 @@ impl Value {
     pub(crate) fn classify(&self) -> String {
         match self {
             Self::MissingDefault => "आन्तरिक".to_string(),
+            Self::Unset => "शून्य".to_string(),
             Self::Null => "शून्य".to_string(),
             Self::Bool(_) => "बूलियन".to_string(),
             Self::Int(_) | Self::Float(_) => "संख्या".to_string(),
@@ -1790,6 +1802,7 @@ impl Value {
     pub(crate) fn stringify(&self) -> String {
         match self {
             Self::MissingDefault => "<missing-default>".to_string(),
+            Self::Unset => "None".to_string(),
             Self::Null => "None".to_string(),
             Self::Bool(true) => "True".to_string(),
             Self::Bool(false) => "False".to_string(),
@@ -1955,6 +1968,10 @@ impl VmError {
 pub enum VmError {
     #[error("stack underflow")]
     StackUnderflow,
+    #[error("Name not found: {0}")]
+    NameNotFound(String),
+    #[error("Local variable '{0}' referenced before assignment")]
+    LocalUnassigned(String),
     #[error("invalid local slot {0}")]
     InvalidLocalSlot(usize),
     #[error("invalid constant index {0}")]
@@ -2056,6 +2073,107 @@ pub struct ExecutionResult {
     pub top: Option<Value>,
 }
 
+
+/// B7: Python `int()`/`float()` accept every Unicode decimal-digit (Nd)
+/// string; Rust's `parse::<i64>()` accepts ASCII only. Translate each Nd
+/// code point to its ASCII digit value first (table = all 68 Nd ranges).
+fn translate_unicode_digits(text: &str) -> String {
+    const ND_RANGES: &[(u32, u32, u32)] = &[
+    (0x0030, 0x0039, 48),
+    (0x0660, 0x0669, 1632),
+    (0x06f0, 0x06f9, 1776),
+    (0x07c0, 0x07c9, 1984),
+    (0x0966, 0x096f, 2406),
+    (0x09e6, 0x09ef, 2534),
+    (0x0a66, 0x0a6f, 2662),
+    (0x0ae6, 0x0aef, 2790),
+    (0x0b66, 0x0b6f, 2918),
+    (0x0be6, 0x0bef, 3046),
+    (0x0c66, 0x0c6f, 3174),
+    (0x0ce6, 0x0cef, 3302),
+    (0x0d66, 0x0d6f, 3430),
+    (0x0de6, 0x0def, 3558),
+    (0x0e50, 0x0e59, 3664),
+    (0x0ed0, 0x0ed9, 3792),
+    (0x0f20, 0x0f29, 3872),
+    (0x1040, 0x1049, 4160),
+    (0x1090, 0x1099, 4240),
+    (0x17e0, 0x17e9, 6112),
+    (0x1810, 0x1819, 6160),
+    (0x1946, 0x194f, 6470),
+    (0x19d0, 0x19d9, 6608),
+    (0x1a80, 0x1a89, 6784),
+    (0x1a90, 0x1a99, 6800),
+    (0x1b50, 0x1b59, 6992),
+    (0x1bb0, 0x1bb9, 7088),
+    (0x1c40, 0x1c49, 7232),
+    (0x1c50, 0x1c59, 7248),
+    (0xa620, 0xa629, 42528),
+    (0xa8d0, 0xa8d9, 43216),
+    (0xa900, 0xa909, 43264),
+    (0xa9d0, 0xa9d9, 43472),
+    (0xa9f0, 0xa9f9, 43504),
+    (0xaa50, 0xaa59, 43600),
+    (0xabf0, 0xabf9, 44016),
+    (0xff10, 0xff19, 65296),
+    (0x104a0, 0x104a9, 66720),
+    (0x10d30, 0x10d39, 68912),
+    (0x11066, 0x1106f, 69734),
+    (0x110f0, 0x110f9, 69872),
+    (0x11136, 0x1113f, 69942),
+    (0x111d0, 0x111d9, 70096),
+    (0x112f0, 0x112f9, 70384),
+    (0x11450, 0x11459, 70736),
+    (0x114d0, 0x114d9, 70864),
+    (0x11650, 0x11659, 71248),
+    (0x116c0, 0x116c9, 71360),
+    (0x11730, 0x11739, 71472),
+    (0x118e0, 0x118e9, 71904),
+    (0x11950, 0x11959, 72016),
+    (0x11c50, 0x11c59, 72784),
+    (0x11d50, 0x11d59, 73040),
+    (0x11da0, 0x11da9, 73120),
+    (0x11f50, 0x11f59, 73552),
+    (0x16a60, 0x16a69, 92768),
+    (0x16ac0, 0x16ac9, 92864),
+    (0x16b50, 0x16b59, 93008),
+    (0x1d7ce, 0x1d7d7, 120782),
+    (0x1d7d8, 0x1d7e1, 120792),
+    (0x1d7e2, 0x1d7eb, 120802),
+    (0x1d7ec, 0x1d7f5, 120812),
+    (0x1d7f6, 0x1d7ff, 120822),
+    (0x1e140, 0x1e149, 123200),
+    (0x1e2f0, 0x1e2f9, 123632),
+    (0x1e4f0, 0x1e4f9, 124144),
+    (0x1e950, 0x1e959, 125264),
+    (0x1fbf0, 0x1fbf9, 130032),
+    ];
+    let mut out = String::with_capacity(text.len());
+    for ch in text.chars() {
+        let code = ch as u32;
+        let mut translated = false;
+        for &(start, end, base) in ND_RANGES {
+            if code >= start && code <= end {
+                out.push((b'0' + (code - base) as u8) as char);
+                translated = true;
+                break;
+            }
+        }
+        if !translated {
+            out.push(ch);
+        }
+    }
+    out
+}
+
+fn parse_int_like(text: &str) -> Result<i64, ()> {
+    translate_unicode_digits(text.trim()).parse::<i64>().map_err(|_| ())
+}
+
+fn parse_float_like(text: &str) -> Result<f64, ()> {
+    translate_unicode_digits(text.trim()).parse::<f64>().map_err(|_| ())
+}
+
 pub struct Vm {
     output: String,
     globals: BTreeMap<String, Value>,
@@ -2122,7 +2240,7 @@ impl Vm {
         let top = self.execute_bytecode(
             &bytecode,
             &bytecode,
-            vec![Value::Null; bytecode.var_names.len()],
+            vec![Value::Unset; bytecode.var_names.len()],
             true,
             None,
             None,
@@ -2328,18 +2446,21 @@ impl Vm {
                             }
                         }
                     };
-                    if value.is_null() {
+                    // B7: Python `_load_named_value` — the fallback chain runs
+                    // ONLY for never-assigned slots (UNSET); a stored Null is a
+                    // real value and is returned as-is.
+                    if value.is_unset() {
                         if let Some(env) = &env {
                             // Closure lookup by name (Python closure_env).
                             if let Some(cell) = env.borrow().get(name) {
                                 let found = cell.borrow().clone();
-                                if !found.is_null() {
+                                if !found.is_null() && !found.is_unset() {
                                     value = found;
                                 }
                             }
                         }
                     }
-                    if value.is_null() {
+                    if value.is_unset() {
                         if let Some(env) = &module_env {
                             // Python resolves bare names through the function's
                             // module_env (closure) BEFORE the caller's globals.
@@ -2348,18 +2469,31 @@ impl Vm {
                             }
                         }
                     }
-                    if value.is_null() {
-                        if let Some(global) = self.globals.get(name) {
-                            value = global.clone();
-                        } else if let Some(imported) =
-                            lookup_imported_module_attr(&locals, name)
-                        {
-                            // Python `_load_named_value` falls back to scanning
-                            // the frame's locals for imported module attributes
-                            // (`आयात ganit_vistarit` then bare `निरपेक्ष(...)`).
-                            value = imported;
-                        } else if let Some(builtin) = Builtin::from_name(name) {
-                            value = Value::Builtin(builtin);
+                    if value.is_unset() {
+                        // Python's final gate: globals/imported/builtins only
+                        // for names that are NOT declared locals of this frame
+                        // (or are global names); a declared local raises.
+                        let in_local_names = bytecode
+                            .local_names
+                            .iter()
+                            .any(|local| local == name);
+                        if !in_local_names || is_global_name {
+                            if let Some(global) = self.globals.get(name) {
+                                value = global.clone();
+                            } else if let Some(imported) =
+                                lookup_imported_module_attr(&locals, name)
+                            {
+                                // Python `_load_named_value` falls back to scanning
+                                // the frame's locals for imported module attributes
+                                // (`आयात ganit_vistarit` then bare `निरपेक्ष(...)`).
+                                value = imported;
+                            } else if let Some(builtin) = Builtin::from_name(name) {
+                                value = Value::Builtin(builtin);
+                            } else {
+                                return Err(VmError::NameNotFound(name.clone()));
+                            }
+                        } else {
+                            return Err(VmError::LocalUnassigned(name.clone()));
                         }
                     }
                     stack.push(value);
@@ -3451,7 +3585,7 @@ impl Vm {
         let function = find_function(&root_rc, name)
             .ok_or_else(|| VmError::UnknownFunction(name.clone()))?
             .clone();
-        let mut locals = vec![Value::Null; function.var_names.len()];
+        let mut locals = vec![Value::Unset; function.var_names.len()];
         for (index, value) in args_list.into_iter().enumerate() {
             if index < locals.len() {
                 locals[index] = value;
@@ -3686,7 +3820,7 @@ impl Vm {
         receiver: Option<Value>,
     ) -> Result<Vec<Value>, VmError> {
         let num_params = bytecode.num_params as usize;
-        let mut locals = vec![Value::Null; bytecode.var_names.len()];
+        let mut locals = vec![Value::Unset; bytecode.var_names.len()];
         let self_offset = usize::from(receiver.is_some());
         if let Some(receiver_value) = receiver {
             if !locals.is_empty() {
@@ -4321,14 +4455,10 @@ impl Vm {
                             0
                         }
                     }
-                    Value::Str(text) => {
-                        text.trim()
-                            .parse::<i64>()
-                            .map_err(|_| VmError::TypeMismatch {
-                                expected: "int-compatible string",
-                                actual: "str",
-                            })?
-                    }
+                    Value::Str(text) => parse_int_like(&text).map_err(|_| VmError::TypeMismatch {
+                        expected: "int-compatible string",
+                        actual: "str",
+                    })?,
                     other => {
                         return Err(VmError::TypeMismatch {
                             expected: "int-compatible value",
@@ -4351,14 +4481,10 @@ impl Vm {
                             0.0
                         }
                     }
-                    Value::Str(text) => {
-                        text.trim()
-                            .parse::<f64>()
-                            .map_err(|_| VmError::TypeMismatch {
-                                expected: "float-compatible string",
-                                actual: "str",
-                            })?
-                    }
+                    Value::Str(text) => parse_float_like(&text).map_err(|_| VmError::TypeMismatch {
+                        expected: "float-compatible string",
+                        actual: "str",
+                    })?,
                     other => {
                         return Err(VmError::TypeMismatch {
                             expected: "float-compatible value",

@@ -902,3 +902,41 @@ restored pre-commit.
 **Next:** **B7** — compiler.vak-on-Rust-VM compiles compiler.vak itself
 (hash match), then B8 three-generation reproducibility, B9 harness
 fixed-point stage. Rust toolchain must be reinstalled (sandbox recycle).
+
+
+### Session 11 addendum — B7 complete: the fixed point's first half
+
+**B7 done.** The Python-compiled compiler.vakc now runs on `native/vakvm-rs`
+and compiles compiler.vak to an artifact BYTE-IDENTICAL to the Python
+reference compiler's (byte_hash + meta_hash match, verified across
+pre-LTO and LTO builds). The Python bridge left the native compile path:
+spec→ABI assembly (opcode table, value encoder, exact json.dumps replica,
+real pure-Vak SHA-256 — verified against FIPS vectors), file/env builtins,
+lazy bridge import.
+
+Work it forced (each a real bug with its own fix):
+- Rust VM ToInt/ToFloat: full Unicode Nd digit table (68 ranges, generated
+  from unicodedata) — Python int()/float() parity; compiler.vak's own
+  Devanagari digit literals parse through it.
+- Rust VM LOAD_VAR: stored Null was conflated with an unassigned slot and
+  silently fell back to builtins-by-name (मान → the चर alias builtin!).
+  New Value::Unset sentinel + the Python _load_named_value semantics
+  (fallback only for never-assigned slots; declared locals raise
+  "referenced before assignment"). cargo test 22/22 green.
+- Native lexer: DOT context-demotion restored (reference
+  IDENTIFIER_CONTEXT_TOKENS includes DOT) — स्वयं.मान member access.
+- Native lexer: reference NEWLINE dedup guard (blank/comment lines).
+- Native parser: reference _block inline single-statement path; `अन्यथा
+  यदि` treated as elif.
+- Default encoding aligned (=[] → NO_DEFAULT, reference rule).
+- Lazy bridge getter needed वैश्विक (UnboundLocalError rule).
+
+i64 audit: max int magnitude in compiler.vakc = 100000 (limit 2^63-1).
+
+Gates after the changes: B6 differential 32/32 (28 byte + 4 normalized),
+B5 probes 22/22, master 5/5, run_tests all-pass, bootstrap harness OK,
+cargo test 22/22. Tracked artifacts restored.
+
+**Next:** **B8** — three-generation reproducibility (Gen2 already proven
+byte-identical twice; run the Rust-VM Gen2 artifact as Gen3's driver), then
+**B9** — bootstrap_compiler.py Stage-6 fixed-point check.

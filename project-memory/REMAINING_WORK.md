@@ -302,14 +302,45 @@ verified differentially the day it lands.
 
 ### Stage 4 — fixed-point bootstrap
 
-- [ ] **B7 — compiler.vak-on-Rust-VM compiles compiler.vak itself.**
-      Run the Python-compiled `compiler.vakc` on `native/vakvm-rs`, feed it
-      `compiler.vak` source, produce a `.vakc` artifact; compare hash with
-      the Python-compiler artifact of the same source. Extend
-      `_assert_matching_artifacts`. Risk to watch: the Rust VM's i64-only
-      ints — audit that compiler-internal arithmetic (token positions,
-      lengths, hashes) never exceeds i64; if it does, bigint is a new step.
-      Done when: hashes match. Size: ~1–2 sessions (this is the milestone).
+- [x] **B7 — compiler.vak-on-Rust-VM compiles compiler.vak itself.**
+      DONE 2026-11-29. The Python-compiled `compiler.vakc` runs on
+      `native/vakvm-rs` (release, LTO) and compiles `compiler.vak` to a
+      `.vakc` artifact **byte-identical to the Python reference compiler's
+      artifact (byte_hash AND meta_hash match, verified repeatedly across
+      pre-LTO and LTO builds)**. The Python bridge is GONE from the native
+      compile path: `स्वदेशी_संकलन_चलाओ`/`असेंबली_संकलन` assemble the
+      artifact in PURE VAK — spec→ABI payload converter (opcode table, all
+      68 opcodes; instruction widths; spec-value→ABI encoder incl.
+      callable_ref/tuple rules), an exact `json.dumps(indent=2,
+      sort_keys=True, ensure_ascii=False)` replica, and a real pure-Vak
+      SHA-256 (FIPS 180-4, verified against known vectors incl. Devanagari
+      input) for the report hashes; लेखन/पठन/अस्तित्व/परिवेश_प्राप्त builtins
+      replace the pathlib/os bridge; the bridge import is lazy (only the
+      staged bootstrap/proof modes touch Python). Bootstrap-harness note:
+      the fixed-point stage that machine-checks this forever lands as B9
+      (extends `_assert_matching_artifacts` as planned there). En-route
+      fixes, all real compiler/VM work: (a) Rust VM's पूर्णांक_कर/दशमलव
+      accepted ASCII digits only — full Unicode Nd table (68 ranges)
+      generated from unicodedata and wired into ToInt/ToFloat (Python
+      int()/float() parity); (b) Rust VM conflated a stored Null with an
+      unassigned local slot and fell back to builtins by name — new
+      `Value::Unset` sentinel (3 locals-construction sites) + LOAD_VAR
+      fallback chain rewritten to Python `_load_named_value` semantics
+      (fallback only for never-assigned slots; declared locals raise
+      "referenced before assignment"; NameNotFound message parity), cargo
+      test 22/22; (c) native lexer's keyword context-demotion dropped the
+      DOT context (reference IDENTIFIER_CONTEXT_TOKENS has DOT) —
+      `स्वयं.मान`-style member access broke self-hosting; (d) reference
+      NEWLINE dedup guard ported (blank/comment lines emit NEWLINE only if
+      prev token is not NEWLINE/INDENT/DEDENT/EOF); (e) reference _block
+      inline single-statement path ported (`यदि शर्त: वाक्य` one-liners —
+      compiler.vak's own source uses them); (f) `अन्यथा यदि` treated as
+      elif (reference parser.py:579-584); (g) function-default encoding
+      aligned to the reference (only number/string/bool/null encode; `=[]`
+      defaults are NO_DEFAULT); (h) lazy-bridge getter needed a वैश्विक
+      declaration (assignment inside the function made the module name
+      function-local — UnboundLocalError rule). i64 audit: max int
+      magnitude in compiler.vakc = 100000 « 2^63. Size: ~2 sessions.
 - [ ] **B8 — three-generation reproducibility.**
       Gen1: Python compiles compiler.vak → runs on Rust VM → compiles
       compiler.vak again → Gen2 → Gen3. All three artifact hashes
