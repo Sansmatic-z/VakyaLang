@@ -17,6 +17,7 @@ except Exception:
 sys.path.insert(0, str(Path(__file__).parent))
 
 from runtime.src.interpreter import VakInterpreter
+from runtime.src.branching import BranchActivationError
 from runtime.src.bytecode import Bytecode
 from runtime.src.codex import build_default_codex
 from runtime.src.errors import VakError, format_vak_error_with_suggestions
@@ -166,6 +167,28 @@ Examples:
     
     args = parser.parse_args(raw_args)
 
+    if "list" in args.branches:
+        # Audit fix: `--branch list` used to activate a branch literally
+        # named "list" and crash with an uncaught BranchActivationError
+        # (no file → the error escaped before any handler). It now lists
+        # the registered branches and exits cleanly.
+        from branches.registry import create_default_registry
+
+        registry = create_default_registry()
+        report = registry.branch_report()
+        print("उपलब्ध वाक् शाखाएँ (Available Vak branches):")
+        if not report:
+            print("  (कोई पंजीकृत शाखा नहीं — no registered branches)")
+        for name, info in report.items():
+            manifest = info.get("manifest")
+            default_marker = (
+                " [default]"
+                if isinstance(manifest, dict) and manifest.get("default_activation")
+                else ""
+            )
+            print(f"  {name}: state={info.get('state', 'unknown')}{default_marker}")
+        return
+
     if args.rupantar:
         input_path = Path(args.rupantar[0]).resolve()
         output_path = Path(args.rupantar[1]).resolve()
@@ -228,10 +251,19 @@ Examples:
             print(format_vak_error_with_suggestions(e), file=sys.stderr)
             sys.exit(1)
 
-    interpreter = VakInterpreter(
-        active_branches=args.branches,
-        deep_meaning_mode=args.gudhartha,
-    )
+    try:
+        interpreter = VakInterpreter(
+            active_branches=args.branches,
+            deep_meaning_mode=args.gudhartha,
+        )
+    except BranchActivationError as e:
+        from branches.registry import create_default_registry
+
+        available = ", ".join(sorted(create_default_registry().branch_report())) or "(none)"
+        print(f"Error: {e}", file=sys.stderr)
+        print(f"Available branches: {available}", file=sys.stderr)
+        print("Tip: `vak.py --branch list` shows the registered branches.", file=sys.stderr)
+        sys.exit(1)
     
     if args.file:
         try:
@@ -282,6 +314,13 @@ Examples:
                     
         except FileNotFoundError:
             print(f"Error: File not found: {args.file}", file=sys.stderr)
+            sys.exit(1)
+        except BranchActivationError as e:
+            from branches.registry import create_default_registry
+
+            available = ", ".join(sorted(create_default_registry().branch_report())) or "(none)"
+            print(f"Error: {e}", file=sys.stderr)
+            print(f"Available branches: {available}", file=sys.stderr)
             sys.exit(1)
         except VakError as e:
             print(

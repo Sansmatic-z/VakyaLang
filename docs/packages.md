@@ -43,9 +43,14 @@ my-project/
 - Version syntax `pkg@1.0.0`, `pkg@^1.0.0`, `pkg@~1.0.0`, `pkg@*` is accepted;
   for remote packages the latest published version is resolved (constraint
   resolution is on the roadmap — see `project-memory/ROADMAP.md`).
-- The lockfile records SHA256 hashes of installed files. **Verification of
-  downloads against published checksums is not implemented yet** — treat the
-  registry as trusted until then.
+- The lockfile records SHA256 hashes of installed files. Downloaded
+  archives are verified against checksums published by the registry
+  (package-level `sha256` path→digest maps and the single-file `हैश`
+  digest); a mismatch aborts the install and removes the partial
+  download atomically. **Registry status**: the default registry
+  (`Sansmatic-z/vak-packages`) is not live yet — `search`/`install`
+  against it report `HTTP 404` and point at `VPM_REGISTRY` instead of
+  pretending the registry is empty.
 
 ## Security model (current state)
 

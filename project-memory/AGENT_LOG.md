@@ -991,3 +991,125 @@ the collector lands — recorded honestly as such in REMAINING_WORK.md.
 
 **BOOTSTRAP STATUS: B1–B10 + B12 done; B11 decided/deferred.** The strict
 fixed point (B1–B9) and the native distribution (B10/B12) are complete.
+
+## [2026-11-30 21:40 IST] — Session 13: external audit response — regressions fixed, 5 carried-over bugs fixed, O(n²) VM/compiler perf fixed, fixed point re-verified (AI agent, Z.ai)
+
+**Trigger:** an external comparison report (Sansmatic-z/VakyaLang OG vs this
+fork) audited the repo at ed4fbca and flagged 2 new regressions, 5
+carried-over bugs, and several verification gaps. Directive: fix everything
+carefully, no shortcuts.
+
+**Environment note:** the local sandbox had been recycled to a pre-B6
+snapshot (HEAD 9ad9972 + stale uncommitted partials); synced to
+origin/main ed4fbca first, then the cargo toolchain was reinstalled
+(rustc/cargo 1.100.1, matching the auditor's).
+
+**Regression 1 fixed — `assemble` mode crash (`_spec_से_abi`):** the pure-Vak
+spec→ABI converter indexed `defaults`/`functions`/`var_names`/… unconditionally;
+the reference `_apply_spec` defaults missing keys via `.get(...)`. The pure-Vak
+path now mirrors every reference default (null/[]/{}/0/false semantics, nested
+function name fallback = its map key, `<assembly>` report fallback), and the
+instruction encoder gained the reference's full semantics: width-16 requires an
+operand (clean raise instead of KeyError), `operands` lists encode one byte per
+item, `operand:null` treated as absent. Proven byte-identical to
+`assemble_spec_to_artifact` on BOTH the minimal spec (name/constants/instructions
+only) and a full-coverage spec (nested functions, defaults incl. no_default
+markers, vibhakti_signature, all name tables, operands lists). Test suite:
+20/20.
+
+**Regression 2 fixed — B6 harness `run_artifact`:** it invoked the relative
+`"vak.py"` from fresh temp CWDs, so both VMs exited rc=2 with empty stdout and
+the run-equivalence step compared two interpreter failures. Now uses the
+absolute repo path + an explicit guard that an interpreter startup failure can
+never count as equivalence. Full B6 re-run (32/32) with REAL run comparisons:
+26 IDENTICAL, mission_control_showcase/tooling_diagnostics_showcase
+MASKED (digit entropy), py_bridge_udaharan/kootlekh_udaharan
+LINES_MASKED. Enabling the real runs exposed that kootlekh_udaharan's
+entropy (secrets.choice salts/tokens/hashes — the program's FEATURE) defeats
+digit masking, so the harness gained a precise second stage: lines that differ
+between the reference's OWN two runs are projected out and every remaining
+line, the line count and rc are compared exactly (verdict
+SELF_NONDETERMINISTIC_LINES_MASKED_MATCH — reported, never silent).
+
+**Carried-over bug fixed — Python VM Stack Underflow (vm.py CALL_METHOD):**
+instantiating any module class without __init__/प्रारम्भ popped len(args)+1
+phantom operands (the confused in-line comments admitted the double-pop).
+repro_net / repro_regex / repro_time_thread now exit rc=0 on the Python VM
+(repro_net performs a real HTTPS fetch); root corpus is 34/34 (was 30/34).
+
+**Carried-over bug fixed — repro_closure.vak:** added the required
+`अस्थानिक गणना` declaration; runs (15/20) on both VMs.
+
+**Carried-over bug fixed — √भू conjugation:** the engine applied generic यण
+sandhi (भू+अ → भ्वति); implemented the इदाग्नेः (7.3.84) + एङः पदान्तादति
+(6.1.78) chain so √भू → भवति; पठ् → पठति unchanged; sanskrit_coder 19/19.
+
+**Carried-over bug fixed — `vak.py --branch list`:** now lists registered
+branches (name/state/default marker) and exits 0; unknown branch names fail
+with a clean message + the available list instead of a traceback.
+
+**Carried-over bug addressed — VPM default registry 404:** the upstream
+`Sansmatic-z/vak-packages` repo does not exist (404 verified on the raw +
+HTML endpoints) and cannot be created from here. The client now tells the
+truth: `search` distinguishes "registry unreachable (HTTP 404)" from "no
+packages found" (returns None vs []), `info`/`install` errors carry the
+exact URL and the VPM_REGISTRY hint; docs/packages.md updated (checksum
+verification is implemented — the stale "not implemented" claim removed —
+plus the registry status). vpm contract tests 25/25.
+
+**Docs drift fixed:** docs/packages.md (checksum claim + registry status);
+FEATURES.md गणित/संग्रह/closure snippets corrected and each re-verified by
+executing it (वर्गफल/pi/ज्या, डालो/निकालो/आकार, अस्थानिक closure).
+
+**Bonus bugs found while re-verifying (all fixed):**
+- Python VM `साथ` cleanup never called `__exit__` on Vak instances (it only
+  recognized the legacy `बंद_कर` alias) — now `__exit__` first, `बंद_कर`
+  fallback, args (None, None, None) like the native VM.
+- Rust VM ZeroDivision texts now CPython-exact per operation: int `//`/`%` →
+  "integer division or modulo by zero", float `//` → "float floor division by
+  zero", float `%` → "float modulo" (`/` keeps "division by zero"); the
+  pybridge exception-name matcher accepts all four.
+- tests/test_rust_vm_smoke.py enabled on Linux (host target build instead of
+  the Windows-only toolchain) — 8 previously-skipped parity tests now run and
+  pass; test_threads_match_python_schedule asserts the honest OS contract on
+  the Python side (same line multiset, main-start first) while the Rust side
+  keeps the exact deterministic schedule — 8/8 stable runs.
+- Cargo warnings cleared (PySession visibility, fact_set_contains wired into
+  find_contradiction, Atom::Text unit variant, EventLoopTask.name parity
+  note) — zero warnings, 22/22, B12 native acceptance PASS.
+
+**Performance (root cause of the auditor's 6-minute Stage-6 timeout):** two
+quadratic bugs found and fixed:
+1. Rust VM `Builtin::Len` on strings = `chars().count()` (O(n) per call) and
+   `index_get` on strings collected ALL chars per single-char access (O(n)
+   alloc per index) — every `यावत् i < दीर्घता(स्रोत)` scan loop was O(n²).
+   Fixes: ASCII fast paths for both (byte length / byte indexing — exact for
+   ASCII), plus compiler.vak hoists (`स्वयं.स्रोत_कुल` once in the lexer,
+   `पाठ_कुल` in the JSON escaper and the UTF-8 encoder) and char-list
+   iteration (`list(स्रोत)`) for per-char loops.
+2. Rust VM LOAD_CONST re-converted the ABI constant on EVERY execution and
+   user-function CALL re-converted `defaults` every call — the Python VM
+   shares `constants[idx]` by reference. Constants/defaults are now converted
+   once per BytecodeAbi (serde-skipped RefCell memoization; CallableRef stays
+   uncached — frame-dependent closure hydration) — a parity fix as well.
+   Result: namaste native compile 0.12s → 0.036s; full self-compile
+   Gen1→Gen2 ~585s+ (timeout on 2 vCPU) → **94s**; pure-Vak SHA-256 of the
+   1.6MB JSON ~hours → 19s (verified against Python hashlib).
+
+**Fixed point re-verified:** compiler.vakc regenerated from the fixed
+compiler.vak (sha256 5eb1895f…); Gen2 and Gen3 (native VM, each as the next
+driver) are byte-identical to Gen1 — bootstrap_compiler.py Stage-6 prints
+Gen1 == Gen2 == Gen3, full script green in ~6 min on 2 vCPU.
+
+**Gates (all green after every fix):** master_test 5/5; runtime/run_tests
+ALL; root *.vak 34/34; tests/*.vak + stress/*.vak 18/18; manual_checks 4/4;
+fast unittest battery 495 passed (incl. the 8 newly-enabled Linux smoke
+tests); month2_3 37/37 + live 5/5 + sanskrit 19/19 direct; bootstrap 20/20
+with Stage-6 fixed point; parity 19/19 + emitter differential 22/22; B6 32/32
+with real run comparisons; cargo test 22/22 zero warnings; native_acceptance
+PASS.
+
+**Not done (honest):** B11 (memory collector) stays deferred per D1; H2
+(TLS in the native VM) and the two documented hybrid bridges (सिद्धि proof,
+पायथन_* child process) stay as designed; the default VPM registry still 404s
+until the upstream repo exists.

@@ -473,8 +473,26 @@ class RustVmParityTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             source_path = Path(td) / "threads.vak"
             source_path.write_text(source, encoding="utf-8")
+            # The Rust VM's cooperative green-thread clock is deterministic:
+            # equal sleeps always wake in start order, so the exact schedule
+            # is assertable there.
             self.assertEqual(self._run_rust_vak(source_path), expected)
-            self.assertEqual(_run_python_vak(source_path), expected)
+            # CPython's OS threads guarantee nothing about interleaving for
+            # equal sleeps — the GIL hands control to whichever thread the
+            # OS picked, so अ may run to completion before बी starts, the
+            # wake order may reverse, or the audit's exact order may appear.
+            # The only Python-side contract: the same six lines, with
+            # main-start first (printed before धागा_शुरू spawns anything).
+            # The exact deterministic schedule is asserted on the Rust side
+            # above.
+            python_out = _run_python_vak(source_path)
+            python_lines = python_out.strip().splitlines()
+            self.assertEqual(python_lines[0], "main-start", msg=python_out)
+            self.assertEqual(
+                sorted(python_lines),
+                sorted(expected.strip().splitlines()),
+                msg=python_out,
+            )
 
     # ── पायथन_* bridge (native VM drives a persistent Python session) ──────
 

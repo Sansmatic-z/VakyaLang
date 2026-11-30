@@ -479,3 +479,47 @@ on them, but B1–B12 take priority.
 
 _Progress rule: a step is done when its "Done when" clause is verified in
 the repo, not when the code "should work"._
+
+---
+
+## 6. External audit response (2026-11-30) — all resolved items recorded
+
+Source: an independent comparison audit of Sansmatic-z/VakyaLang vs this
+fork at ed4fbca. Every verified regression/bug it listed is fixed and
+gate-verified (evidence in AGENT_LOG.md Session 13):
+
+- [x] `assemble`-mode crash in `_spec_से_abi` — reference `.get(...)` defaults
+      mirrored; byte-identical to the legacy path on minimal AND full-coverage
+      specs; bootstrap suite 20/20.
+- [x] B6 harness `run_artifact` relative-`vak.py` bug — absolute path +
+      interpreter-startup guard; full 32/32 re-run with REAL run comparisons.
+- [x] Python VM Stack Underflow on init-less module classes — root corpus
+      34/34 (repro_net/regex/time_thread now rc=0).
+- [x] repro_closure.vak missing `अस्थानिक` — runs on both VMs.
+- [x] √भू → भवति (इदाग्नेः + एङः पदान्तादति); sanskrit_coder 19/19.
+- [x] `vak.py --branch list` — real branch listing + clean unknown-branch
+      errors.
+- [x] VPM registry 404 — honest unreachable-vs-empty messaging + URL in
+      errors + docs; upstream repo creation stays a hard blocker (§4).
+- [x] docs drift — packages.md checksum claim corrected (verification IS
+      implemented), FEATURES.md snippets fixed and execution-verified.
+- [x] Flaky thread parity test — Python side asserts the honest OS contract;
+      8/8 stable; Rust side keeps the exact schedule.
+- [x] 4 cargo warnings — zero-warning build, 22/22.
+
+Bonus fixes discovered while re-verifying (same session):
+
+- [x] Python VM `साथ` never called `__exit__` on Vak instances (legacy
+      `बंद_कर`-only check) — Python-parity order restored.
+- [x] Rust VM ZeroDivision texts now CPython-exact per operation kind.
+- [x] test_rust_vm_smoke enabled on Linux (8 previously-skipped tests now
+      run and pass).
+- [x] O(n²) performance bugs in BOTH the Rust VM (string Len/index, LOAD_CONST
+      re-conversion, per-call defaults re-conversion) and compiler.vak
+      (unhoisted length conditions) — self-compile ~585s+ → 94s per
+      generation on 2 vCPU; Stage-6 fixed point (Gen1==Gen2==Gen3) verified
+      in one command for the first time in this environment.
+
+Still open (unchanged, honestly): B11 memory collector (deferred per D1,
+re-open trigger recorded), H2 native TLS, the two documented hybrid bridges,
+upstream `vak-packages` repo creation.

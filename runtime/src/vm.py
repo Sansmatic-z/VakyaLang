@@ -3356,16 +3356,16 @@ class VakVM:
                                 frame.pc = 0
                                 continue
                             else:
-                                # No constructor, push instance
-                                # Wait, the stack has func and args on top because we did:
-                                # frame.stack.append(func); for arg in args: frame.stack.append(arg)
-                                # But we popped them earlier in CALL_METHOD!
-                                # So the stack is clean. We just push the instance.
-                                # Actually, I pushed them back earlier!
-                                # "frame.stack.append(func); for arg in args: frame.stack.append(arg)"
-                                # I need to POP them back out.
-                                for _ in range(len(args) + 1):
-                                    self._pop()
+                                # No constructor: the CALL_METHOD head already
+                                # popped obj, method_name and all argc args —
+                                # nothing further belonging to this call is on
+                                # the stack. (The old
+                                # `for _ in range(len(args)+1): self._pop()`
+                                # popped operands the CALLER had pushed, so
+                                # instantiating any module class without
+                                # __init__/प्रारम्भ corrupted the frame and
+                                # crashed with "Stack Underflow".) Just push
+                                # the fresh instance.
                                 frame.stack.append(instance)
                                 continue
                         elif callable(func):
@@ -3570,20 +3570,36 @@ class VakVM:
                     raise VMError(f"Unhandled exception: {exception_val}")
 
             elif op == OpCode.WITH_CLEANUP.value:
-                # Pop the context manager object and call its cleanup method
+                # Pop the context manager object and call its cleanup method.
+                # Python parity (and the native VM): `__exit__` first, the
+                # legacy `बंद_कर` alias second. (The old handler only
+                # recognized `बंद_कर` on VakInstances, so a context manager
+                # defining `__exit__` — the documented Python-parity dunder —
+                # never had its cleanup invoked.)
                 obj = self._pop()
-                if isinstance(obj, VakInstance) and 'बंद_कर' in obj.klass.methods:
-                    close_method = obj.klass.methods['बंद_कर']
-                    new_frame = CallFrame(close_method)
-                    if len(new_frame.locals) > 0:
-                        new_frame.locals[0] = obj
-                    self.frames.append(new_frame)
-                    self.current_frame = new_frame
-                    frame = new_frame
-                    code = frame.bytecode.code
-                    constants = frame.bytecode.constants
-                    frame.pc = 0
-                    continue
+                if isinstance(obj, VakInstance):
+                    if '__exit__' in obj.klass.methods:
+                        exit_method = obj.klass.methods['__exit__']
+                    elif 'बंद_कर' in obj.klass.methods:
+                        exit_method = obj.klass.methods['बंद_कर']
+                    else:
+                        exit_method = None
+                    if exit_method is not None:
+                        new_frame = CallFrame(exit_method)
+                        if len(new_frame.locals) > 0:
+                            new_frame.locals[0] = obj
+                        # Normal-path exit: Python passes (None, None, None)
+                        # for (exc_type, exc_value, traceback).
+                        for arg_index in range(1, 4):
+                            if len(new_frame.locals) > arg_index:
+                                new_frame.locals[arg_index] = None
+                        self.frames.append(new_frame)
+                        self.current_frame = new_frame
+                        frame = new_frame
+                        code = frame.bytecode.code
+                        constants = frame.bytecode.constants
+                        frame.pc = 0
+                        continue
                 elif hasattr(obj, '__exit__'):
                     obj.__exit__(None, None, None)
                 frame.pc += 1

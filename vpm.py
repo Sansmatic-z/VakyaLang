@@ -810,13 +810,30 @@ class VakPackageManager:
         
         return packages
     
-    def search(self, query: str) -> List[Dict[str, Any]]:
-        """Search for packages in the registry."""
+    def search(self, query: str) -> Optional[List[Dict[str, Any]]]:
+        """Search for packages in the registry.
+
+        Returns a list of matching packages, an empty list when the registry
+        answered with no matches, or ``None`` when the registry itself could
+        not be reached (the CLI distinguishes these so a dead registry is
+        not reported as an empty one).
+        """
         try:
             url = self.registry_url + "search.json?q=" + urllib.parse.quote(query)
             with urllib.request.urlopen(url, timeout=30) as response:
                 data = json.loads(response.read().decode('utf-8'))
                 return data.get('packages', [])
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                # The default registry (Sansmatic-z/vak-packages) is not live
+                # yet — surface that instead of pretending the registry
+                # answered with zero matches.
+                print(f"❌ Registry unreachable (HTTP 404): {self.registry_url}")
+                print("   The package registry is not live; point VPM_REGISTRY")
+                print("   at a live registry to search it.")
+                return None
+            print(f"❌ Search failed: {e}")
+            return []
         except Exception as e:
             print(f"❌ Search failed: {e}")
             return []
@@ -847,7 +864,7 @@ class VakPackageManager:
             metadata['स्थिति'] = 'registry'
             return metadata
         except Exception as e:
-            print(f"❌ Package not found: {package_name}")
+            print(f"❌ {e}")
             return None
     
     def _load_manifest(self) -> Optional[Dict[str, Any]]:
@@ -882,7 +899,11 @@ class VakPackageManager:
                 return metadata
         except urllib.error.HTTPError as e:
             if e.code == 404:
-                raise Exception(f"Package not found: {package_name}")
+                raise Exception(
+                    f"Package not found: {package_name} "
+                    f"({url} returned HTTP 404 — the registry may not be live; "
+                    f"check VPM_REGISTRY)"
+                )
             raise
         except urllib.error.URLError as e:
             # Offline mode - check if package exists in cache
@@ -1135,6 +1156,10 @@ Examples:
             print(f"🔍 Search results for '{args.query}':")
             for pkg in results:
                 print(f"  {pkg.get('नाम')} - {pkg.get('विवरण', '')}")
+        elif results is None:
+            # search() already explained that the registry itself is
+            # unreachable — do not also claim an empty result set.
+            pass
         else:
             print("No packages found")
         success = True

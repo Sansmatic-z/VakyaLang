@@ -20,9 +20,14 @@ Per example this harness:
      directory (identical starting state) and compares stdout + returncode;
   6. when outputs differ, re-runs the reference artifact a second time: if
      the program disagrees with itself the divergence is the program's own
-     non-determinism (timestamps, random salts — the documented W13 class),
-     and only then are digit-runs masked before comparing; the masking is
-     reported in the verdict, never applied silently.
+     non-determinism (timestamps, random salts — the documented W13 class).
+     Masking then applies in two stages: digit-runs first; if that is not
+     enough (entropy spanning alphanumerics and symbols — e.g.
+     kootlekh_udaharan's secrets.choice output), the exact lines that
+     differ between the reference's own two runs are projected out and
+     every remaining line, the line count and the return code are compared
+     exactly. The masking is always reported in the verdict, never
+     applied silently.
 
 No example is special-cased by name except through the explicit
 ALLOWED_ARTIFACT_DIVERGENCE allowlist, which must carry a documented reason.
@@ -175,7 +180,18 @@ class B6ExamplesDifferential(unittest.TestCase):
         return Path(output_path)
 
     def run_artifact(self, vakc_path, cwd):
-        result = self.run_command("vak.py", str(vakc_path), cwd=cwd)
+        # audit fix: vak.py must be referenced by its ABSOLUTE repo path —
+        # the comparison runs from fresh temp working directories, and a
+        # relative "vak.py" made both VMs exit rc=2 with empty stdout, so
+        # the run-equivalence step silently compared two interpreter
+        # startup failures instead of the compiled programs.
+        result = self.run_command(str(PROJECT_ROOT / "vak.py"), str(vakc_path), cwd=cwd)
+        # guard: an interpreter startup failure must never count as run
+        # equivalence (identical (rc=2, "") pairs would pass vacuously)
+        if result.returncode == 2 and "can't open file" in result.stderr:
+            raise AssertionError(
+                f"interpreter failed to start for {vakc_path}:\n{result.stderr}"
+            )
         return result.returncode, result.stdout
 
     # ── artifact classification ──────────────────────────────────────────
@@ -250,13 +266,46 @@ class B6ExamplesDifferential(unittest.TestCase):
                         f"program is deterministic.\n--- reference stdout ---\n{ref_out[-1500:]}"
                         f"\n--- native stdout ---\n{nat_out[-1500:]}"
                     )
-                # program is self-nondeterministic: masked comparison only
-                self.assertEqual(
-                    (ref_rc, _mask_digits(ref_out)),
-                    (nat_rc, _mask_digits(nat_out)),
-                    msg=f"{stem}: masked outputs still differ across compilers",
-                )
-                run_class = "SELF_NONDETERMINISTIC_MASKED_MATCH"
+                # program is self-nondeterministic: masked comparison only.
+                # Stage 1 masks digit runs (timestamps/counters). Stage 2 is
+                # precise per-line localization: the harness already holds
+                # TWO reference runs, so any line that differs between them
+                # is exactly the program's own entropy line (crypto salts,
+                # tokens, hashes — kootlekh_udaharan's secrets.choice output,
+                # whose alphabet spans alphanumerics AND symbols); those
+                # lines are projected out and every remaining line is
+                # compared EXACTLY, along with the return code and line
+                # count. The masking is always reported in the verdict.
+                if (ref_rc, _mask_digits(ref_out)) == (nat_rc, _mask_digits(nat_out)):
+                    run_class = "SELF_NONDETERMINISTIC_MASKED_MATCH"
+                else:
+                    ref_lines = ref_out.splitlines()
+                    ref2_lines = ref2_out.splitlines()
+                    nat_lines = nat_out.splitlines()
+                    if len(ref_lines) != len(ref2_lines) or len(ref_lines) != len(nat_lines):
+                        self.fail(
+                            f"{stem}: line counts differ across runs/compilers "
+                            f"(ref={len(ref_lines)}, ref2={len(ref2_lines)}, "
+                            f"native={len(nat_lines)})"
+                        )
+                    volatile = {
+                        index
+                        for index in range(len(ref_lines))
+                        if ref_lines[index] != ref2_lines[index]
+                    }
+
+                    def project(lines):
+                        return tuple(
+                            "<self-nondeterministic>" if index in volatile else lines[index]
+                            for index in range(len(lines))
+                        )
+
+                    if project(ref_lines) == project(nat_lines):
+                        run_class = "SELF_NONDETERMINISTIC_LINES_MASKED_MATCH"
+                    else:
+                        self.fail(
+                            f"{stem}: masked outputs still differ across compilers"
+                        )
             else:
                 run_class = "IDENTICAL"
 

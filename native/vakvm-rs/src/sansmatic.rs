@@ -357,7 +357,7 @@ impl SansmaticEngine {
     fn coerce_atom(text: &str) -> Result<Atom, ()> {
         let text = text.trim();
         if text.is_empty() {
-            return Ok(Atom::Text(String::new()));
+            return Ok(Atom::Text);
         }
         match text {
             "True" | "true" | "सत्य" => return Ok(Atom::Flag(true)),
@@ -367,7 +367,7 @@ impl SansmaticEngine {
         if (text.starts_with('"') && text.ends_with('"') && text.len() >= 2)
             || (text.starts_with('\'') && text.ends_with('\'') && text.len() >= 2)
         {
-            return Ok(Atom::Text(text[1..text.len() - 1].to_string()));
+            return Ok(Atom::Text);
         }
         if let Ok(int) = text.parse::<i64>() {
             return Ok(Atom::Number(int as f64));
@@ -375,7 +375,7 @@ impl SansmaticEngine {
         if let Ok(float) = text.parse::<f64>() {
             return Ok(Atom::Number(float));
         }
-        Ok(Atom::Text(text.to_string()))
+        Ok(Atom::Text)
     }
 
     fn as_int(value: &Atom) -> Result<i64, ()> {
@@ -409,7 +409,7 @@ impl SansmaticEngine {
 
     /// Python `_evaluate_predicate` — the fixed default predicate set.
     fn evaluate_predicate(&self, name: &str, args: &[String]) -> bool {
-        let atoms: Vec<Atom> = args.iter().map(|arg| Self::coerce_atom(arg).unwrap_or(Atom::Text(arg.clone()))).collect();
+        let atoms: Vec<Atom> = args.iter().map(|arg| Self::coerce_atom(arg).unwrap_or(Atom::Text)).collect();
         let result: Result<bool, ()> = match name {
             "अभाज्य_है" | "prime" | "is_prime" => {
                 if atoms.len() != 1 {
@@ -482,7 +482,7 @@ impl SansmaticEngine {
             if text.starts_with(prefix) {
                 let stripped = Self::normalize_text(&text[prefix.len()..]);
                 let candidate: Fact = [fact[0].clone(), fact[1].clone(), stripped];
-                if self.facts.contains(&candidate) || self.derived.contains(&candidate) {
+                if self.fact_set_contains(&candidate) {
                     return Some(candidate);
                 }
                 return None;
@@ -1537,7 +1537,9 @@ impl Default for SansmaticEngine {
 enum Atom {
     Number(f64),
     Flag(bool),
-    Text(String),
+    /// Non-numeric atom — predicates never read the payload, only the
+    /// discrimination matters (as_int/as_float have no Text arm).
+    Text,
 }
 
 // ── Parsed statements, explanations, tree formatting ─────────────────────────

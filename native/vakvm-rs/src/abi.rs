@@ -1,3 +1,4 @@
+use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::Path;
@@ -5,17 +6,19 @@ use std::path::Path;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
+use crate::vm::Value;
+
 pub const ABI_FORMAT: &str = "vak_bytecode_abi";
 pub const ABI_VERSION: u32 = 1;
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AbiEnvelope {
     pub format: String,
     pub version: u32,
     pub bytecode: BytecodeAbi,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BytecodeAbi {
     pub name: String,
     #[serde(default)]
@@ -52,6 +55,20 @@ pub struct BytecodeAbi {
     pub is_async: bool,
     #[serde(default)]
     pub vibhakti_signature: Option<VibhaktiSignatureAbi>,
+    /// Runtime memoization of `Value::from_abi` conversions. The Python VM
+    /// pushes `constants[idx]` by shared reference; rebuilding the Value on
+    /// every LOAD_CONST was both measurably slower and divergent from the
+    /// reference whenever program code mutated a loaded container. Constant
+    /// pools are immutable after load, so each converted entry is cached
+    /// once per `BytecodeAbi` (per function, matching the reference's
+    /// per-Bytecode constant pools). CallableRef entries stay uncached —
+    /// their hydration is frame-dependent (closure capture).
+    #[serde(skip)]
+    pub constants_values: RefCell<Vec<Option<Value>>>,
+    /// Same memoization for `defaults` (converted on every user-function
+    /// call in the pre-cache dispatch).
+    #[serde(skip)]
+    pub defaults_values: RefCell<Vec<Option<Value>>>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]

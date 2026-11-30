@@ -388,6 +388,10 @@ fn unix_now() -> f64 {
 /// a Vec of these mirrors `EventLoop.tasks`.
 #[derive(Debug, Clone)]
 struct EventLoopTask {
+    /// Mirrors Python `Task.__name` (repr parity in `event_loop.py`); the
+    /// Rust VM identifies tasks by the coroutine itself, so the name is
+    /// carried but not read.
+    #[allow(dead_code)]
     name: String,
     coro: CoroutineRef,
 }
@@ -439,7 +443,7 @@ struct ResumeState {
 /// bridge lives in-process; the native VM needs Python for the same calls,
 /// so it drives a child interpreter — same contract, one process boundary.
 #[derive(Debug)]
-struct PySession {
+pub(crate) struct PySession {
     child: Option<std::process::Child>,
     stdin: Option<std::process::ChildStdin>,
     /// BufReader over the child's stdout: one JSON response per request line.
@@ -545,7 +549,10 @@ pub enum PyWrapperKind {
 #[derive(Debug, Clone)]
 pub struct PyObjectHandle {
     pub id: u64,
-    pub session: Rc<RefCell<PySession>>,
+    /// Shared bridge session — `pub(crate)` because `PySession` internals
+    /// are an implementation detail of this module, not of the crate's
+    /// public API.
+    pub(crate) session: Rc<RefCell<PySession>>,
     /// py_bridge wrapper module name — every error string carries it.
     pub module_name: String,
     /// `type(obj).__name__` as reported by the driver.
@@ -1538,7 +1545,7 @@ impl Value {
         match (left, right) {
             (Self::Int(a), Self::Int(b)) => {
                 if b == 0 {
-                    return Err(VmError::DivisionByZero);
+                    return Err(VmError::IntDivisionByZero);
                 }
                 // Python "//" is floor division; Rust "/" truncates toward zero.
                 let quotient = a / b;
@@ -1551,7 +1558,7 @@ impl Value {
             (left, right) => {
                 let divisor = right.to_f64()?;
                 if divisor == 0.0 {
-                    return Err(VmError::DivisionByZero);
+                    return Err(VmError::FloatFloorDivisionByZero);
                 }
                 // Python float "//" yields a floored float (e.g. -7.0 // 2 == -4.0).
                 Ok(Self::Float((left.to_f64()? / divisor).floor()))
@@ -1566,7 +1573,7 @@ impl Value {
         match (left, right) {
             (Self::Int(a), Self::Int(b)) => {
                 if b == 0 {
-                    return Err(VmError::DivisionByZero);
+                    return Err(VmError::IntDivisionByZero);
                 }
                 // Python "%" takes the sign of the divisor; Rust "%" truncates.
                 let remainder = a % b;
@@ -1579,7 +1586,7 @@ impl Value {
             (left, right) => {
                 let divisor = right.to_f64()?;
                 if divisor == 0.0 {
-                    return Err(VmError::DivisionByZero);
+                    return Err(VmError::FloatModuloByZero);
                 }
                 // Normalize toward the divisor's sign like Python's float "%".
                 let dividend = left.to_f64()?;
@@ -1992,6 +1999,16 @@ pub enum VmError {
     TypeMismatch { expected: &'static str, actual: &'static str },
     #[error("division by zero")]
     DivisionByZero,
+    // CPython's exact ZeroDivisionError texts per operation kind:
+    //   int // 0, int % 0 -> "integer division or modulo by zero"
+    //   float // 0.0       -> "float floor division by zero"
+    //   float % 0.0        -> "float modulo"
+    #[error("integer division or modulo by zero")]
+    IntDivisionByZero,
+    #[error("float floor division by zero")]
+    FloatFloorDivisionByZero,
+    #[error("float modulo")]
+    FloatModuloByZero,
     #[error("invalid jump target {0}")]
     InvalidJump(isize),
     #[error("unknown function: {0}")]
@@ -2258,6 +2275,34 @@ impl Vm {
         })
     }
 
+    /// Memoized `Value::from_abi` for one constant/defaults-pool entry.
+    /// The Python VM shares `constants[idx]` between every LOAD_CONST of
+    /// the same index; the Rust VM rebuilt the Value on each execution,
+    /// which dominated the self-hosting compile workload and diverged from
+    /// the reference if program code mutated a loaded container. Pool
+    /// entries are immutable after load, so conversion happens once per
+    /// `BytecodeAbi`. `CallableRef` entries bypass this cache — their
+    /// hydration is frame-dependent (closure capture).
+    fn cached_abi_value(
+        cache: &RefCell<Vec<Option<Value>>>,
+        index: usize,
+        abi_value: &AbiValue,
+    ) -> Result<Value, VmError> {
+        if matches!(abi_value, AbiValue::CallableRef { .. }) {
+            return Value::from_abi(abi_value);
+        }
+        let mut guard = cache.borrow_mut();
+        if guard.len() <= index {
+            guard.resize(index + 1, None);
+        }
+        if let Some(value) = guard[index].as_ref() {
+            return Ok(value.clone());
+        }
+        let value = Value::from_abi(abi_value)?;
+        guard[index] = Some(value.clone());
+        Ok(value)
+    }
+
     fn execute_bytecode(
         &mut self,
         bytecode: &BytecodeAbi,
@@ -2410,7 +2455,17 @@ impl Vm {
                             }
                         }
                     }
-                    stack.push(trap!(Value::from_abi(abi_value)));
+                    if matches!(abi_value, AbiValue::CallableRef { .. }) {
+                        stack.push(trap!(Value::from_abi(abi_value)));
+                    } else {
+                        // Memoized conversion (Python pushes the shared
+                        // constant object; see BytecodeAbi::constants_values).
+                        stack.push(trap!(Self::cached_abi_value(
+                            &bytecode.constants_values,
+                            idx,
+                            abi_value,
+                        )));
+                    }
                     pc += 3;
                 }
                 0x02 => {
@@ -2891,12 +2946,16 @@ impl Vm {
                 }
                 0x64 => {
                     let attr_index = read_u16(code, pc + 1)? as usize;
-                    let attr_name = bytecode
+                    let attr_abi = bytecode
                         .constants
                         .get(attr_index)
-                        .ok_or(VmError::InvalidConstantIndex(attr_index))?
-                        .clone();
-                    let attr_name = trap!(Value::from_abi(&attr_name)).stringify();
+                        .ok_or(VmError::InvalidConstantIndex(attr_index))?;
+                    let attr_name = trap!(Self::cached_abi_value(
+                        &bytecode.constants_values,
+                        attr_index,
+                        attr_abi,
+                    ))
+                    .stringify();
                     let object = trap!(pop(&mut stack));
                     let value = trap!(get_attr(object, &attr_name));
                     stack.push(value);
@@ -2904,12 +2963,16 @@ impl Vm {
                 }
                 0x65 => {
                     let attr_index = read_u16(code, pc + 1)? as usize;
-                    let attr_name = bytecode
+                    let attr_abi = bytecode
                         .constants
                         .get(attr_index)
-                        .ok_or(VmError::InvalidConstantIndex(attr_index))?
-                        .clone();
-                    let attr_name = trap!(Value::from_abi(&attr_name)).stringify();
+                        .ok_or(VmError::InvalidConstantIndex(attr_index))?;
+                    let attr_name = trap!(Self::cached_abi_value(
+                        &bytecode.constants_values,
+                        attr_index,
+                        attr_abi,
+                    ))
+                    .stringify();
                     let value = trap!(pop(&mut stack));
                     let object = trap!(pop(&mut stack));
                     trap!(set_attr(&object, &attr_name, value));
@@ -3866,7 +3929,14 @@ impl Vm {
         let mut defaults = bytecode
             .defaults
             .iter()
-            .map(Value::from_abi)
+            .enumerate()
+            .map(|(default_index, default_value)| {
+                Self::cached_abi_value(
+                    &bytecode.defaults_values,
+                    default_index,
+                    default_value,
+                )
+            })
             .collect::<Result<Vec<_>, _>>()?;
         if defaults.len() < num_params {
             let mut padded = vec![Value::MissingDefault; num_params - defaults.len()];
@@ -4434,7 +4504,16 @@ impl Vm {
                     .first()
                     .ok_or_else(|| VmError::UnsupportedBuiltin("len arity".to_string()))?;
                 let length = match value {
-                    Value::Str(text) => text.chars().count(),
+                    // ASCII fast path: chars().count() is O(n) per call; for
+                    // ASCII, byte length == char count, and is_ascii() is a
+                    // vectorized scan. Non-ASCII keeps the exact count.
+                    Value::Str(text) => {
+                        if text.is_ascii() {
+                            text.len()
+                        } else {
+                            text.chars().count()
+                        }
+                    }
                     Value::List(items) => items.borrow().len(),
                     Value::Set(items) => items.borrow().len(),
                     Value::Tuple(items) => items.len(),
@@ -4799,7 +4878,12 @@ impl Vm {
                 if handler_trimmed.ends_with("Error") || handler_trimmed.ends_with("Exception") {
                     let lowered = exception_text.to_lowercase();
                     let matches = match handler_trimmed {
-                        "ZeroDivisionError" => lowered.contains("division by zero"),
+                        "ZeroDivisionError" => {
+                            lowered.contains("division by zero")
+                                || lowered.contains("integer division or modulo by zero")
+                                || lowered.contains("float floor division by zero")
+                                || lowered.contains("float modulo")
+                        }
                         "TypeError" => {
                             lowered.contains("type mismatch")
                                 || lowered.contains("unsupported binary operation")
@@ -6968,6 +7052,23 @@ fn index_get(object: &Value, index: &Value) -> Result<Value, VmError> {
             Ok(items[idx].clone())
         }
         Value::Str(text) => {
+            // ASCII fast path: byte indexing == char indexing, so a
+            // single-character read is O(1) instead of collecting the whole
+            // char vector (O(n) per access — quadratic in scan loops).
+            // Non-ASCII keeps the exact code-point semantics.
+            if text.is_ascii() {
+                let bytes = text.as_bytes();
+                if let Value::Slice(slice) = index {
+                    let indices = slice_indices(bytes.len(), slice)?;
+                    let out = indices
+                        .into_iter()
+                        .map(|idx| bytes[idx] as char)
+                        .collect::<String>();
+                    return Ok(Value::Str(out));
+                }
+                let idx = normalized_index(bytes.len(), index)?;
+                return Ok(Value::Str((bytes[idx] as char).to_string()));
+            }
             let chars = text.chars().collect::<Vec<_>>();
             if let Value::Slice(slice) = index {
                 let indices = slice_indices(chars.len(), slice)?;
@@ -7117,6 +7218,8 @@ mod tests {
 
     fn empty_bytecode(name: &str) -> BytecodeAbi {
         BytecodeAbi {
+            constants_values: RefCell::new(Vec::new()),
+            defaults_values: RefCell::new(Vec::new()),
             name: name.to_string(),
             source_path: None,
             code: Vec::new(),

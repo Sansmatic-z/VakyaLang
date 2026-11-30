@@ -1,11 +1,15 @@
-# Closure Test
+# Closure Test — अस्थानिक (nonlocal) declaration is required to rebind an
+# enclosing scope's variable from a nested function (Python `nonlocal`
+# parity); without it the rebinding is a local assignment and the read
+# fails with "referenced before assignment".
 कर्म बाहरी():
     चर गणना = १०
-    
+
     कर्म भीतरी():
+        अस्थानिक गणना
         गणना = गणना + ५
         प्रत्यागच्छ गणना
-        
+
     प्रत्यागच्छ भीतरी
 
 चर f = बाहरी()

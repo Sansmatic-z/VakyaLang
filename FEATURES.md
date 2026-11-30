@@ -279,11 +279,12 @@ _chitra_save(कैनवास, "तिरंगा.png")
 ```vak
 आयात गणित
 
-चर result = गणित.वर्गमूल(२५)
-मुद्रय "वर्गमूल(25):", result
+चर result = गणित.वर्गफल(५)
+मुद्रय "वर्गफल(5):", result
 
-चर pi = गणित.पाइ
-चर sin_val = गणित.ज्या(३०)  # sin(30°)
+चर pi = गणित.pi
+चर sin_val = गणित.ज्या(गणित.अंश_से_रेडियन(३०))  # sin(30°)
+मुद्रय "ज्या(30°):", sin_val
 ```
 
 ### Logic (तर्कशास्त्र)
@@ -301,9 +302,10 @@ _chitra_save(कैनवास, "तिरंगा.png")
 आयात संग्रह
 
 चर stack = नव संग्रह.स्टैक()
-stack.पुश(१)
-stack.पुश(२)
-मुद्रय stack.पॉप()  # Output: 2
+stack.डालो(१)
+stack.डालो(२)
+मुद्रय stack.निकालो()  # Output: 2
+मुद्रय stack.आकार()   # Output: 1
 ```
 
 ---
@@ -413,11 +415,12 @@ True lexical scoping with upvalues:
 ```vak
 कर्म काउंटर():
     चर count = ०
-    
+
     कर्म increment():
+        अस्थानिक count
         count = count + १
         प्रत्यागच्छ count
-    
+
     प्रत्यागच्छ increment
 
 चर c = काउंटर()

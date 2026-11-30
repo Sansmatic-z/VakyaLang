@@ -238,7 +238,18 @@ class ConjugationEngine:
         dhatu = self.dhatupatha.get_root(root_str)
         if not dhatu: return f"{root_str} (unknown)"
         w1 = SanskritWord.from_devanagari(root_str)
-        if dhatu['gana'] == 1: w1.phonemes.append(Phoneme('अ', True))
+        if dhatu['gana'] == 1:
+            if root_str.endswith('ू') and len(w1.phonemes) >= 2:
+                # √भू class: इदाग्नेः (7.3.84 — root गुण: भू → भो) followed by
+                # एङः पदान्तादति (6.1.78 — word-final ओ + अ → अव्) gives
+                # भू + अ + ति → भ्+अ+व्+अ+ति = "भवति". The generic यण sandhi
+                # (इको यणचि) would collapse ऊ+अ → व्, wrongly yielding
+                # "भ्वति" — the root-level गुण must fire before sandhi.
+                w1.phonemes[-1] = Phoneme('व', False)   # ऊ → व् (यण परिणाम)
+                w1.phonemes.insert(len(w1.phonemes) - 1, Phoneme('अ', True))  # गुण-अ
+                w1.phonemes.append(Phoneme('अ', True))  # शप् स्वयं
+            else:
+                w1.phonemes.append(Phoneme('अ', True))
         w2 = SanskritWord.from_devanagari("ति")
         prakriya = self.ashtadhyayi.derive(w1.phonemes + w2.phonemes)
         return prakriya.to_str()

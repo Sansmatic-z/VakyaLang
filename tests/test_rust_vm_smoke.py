@@ -20,32 +20,34 @@ from runtime.src.interpreter import VakInterpreter
 class RustVmSmokeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cargo_path = shutil.which("cargo") or r"C:\Users\Admin\.cargo\bin\cargo.exe"
+        cargo_path = shutil.which("cargo") or str(Path.home() / ".cargo" / "bin" / "cargo")
+        if os.name == "nt":
+            cargo_path = cargo_path or r"C:\Users\Admin\.cargo\bin\cargo.exe"
         cargo = Path(cargo_path)
         if not cargo.exists():
-            raise unittest.SkipTest("cargo.exe not found")
+            raise unittest.SkipTest("cargo toolchain not found")
 
         cls.crate_dir = PROJECT_ROOT / "native" / "vakvm-rs"
+        # Windows builds through the pinned windows-gnu toolchain (the
+        # original CI target); Linux/macOS build the host target directly —
+        # same smoke programs, same parity assertions.
+        toolchain = ["+stable-x86_64-pc-windows-gnu"] if os.name == "nt" else []
         try:
             subprocess.run(
-                [str(cargo), "+stable-x86_64-pc-windows-gnu", "build"],
+                [str(cargo), *toolchain, "build"],
                 cwd=cls.crate_dir,
                 check=True,
                 capture_output=True,
                 text=True,
             )
         except (subprocess.CalledProcessError, FileNotFoundError) as error:
-            # The Rust VM smoke suite is Windows-bound by design; on Linux CI
-            # the windows-gnu toolchain is usually absent, so skip instead of
-            # turning the whole suite red.
             raise unittest.SkipTest(
-                "stable-x86_64-pc-windows-gnu toolchain unavailable; "
-                "Rust VM smoke tests require it (install with: "
-                "rustup target add x86_64-pc-windows-gnu)"
+                f"cargo build failed for this platform: {error}"
             ) from error
 
-        cls.exe_path = cls.crate_dir / "target" / "debug" / "vakvm_exec.exe"
-        assert cls.exe_path.exists(), "vakvm_exec.exe not built"
+        exe_name = "vakvm_exec.exe" if os.name == "nt" else "vakvm_exec"
+        cls.exe_path = cls.crate_dir / "target" / "debug" / exe_name
+        assert cls.exe_path.exists(), "vakvm_exec binary not built"
 
     def _run_rust_vak(self, source: str, extra_files: dict[str, str] | None = None) -> list[str]:
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -162,7 +164,7 @@ class RustVmSmokeTests(unittest.TestCase):
             "मान द = द्वार()\n"
             "साथ द जैसे x:\n"
             "    मुद्रय \"भीतर\"\n",
-            expected=["division by zero", "भीतर", "बंद"],
+            expected=["integer division or modulo by zero", "भीतर", "बंद"],
         )
 
     def test_rust_vm_executes_imports_via_native_bridge(self):
