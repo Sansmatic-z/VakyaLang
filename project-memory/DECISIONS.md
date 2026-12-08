@@ -70,3 +70,32 @@ Format: `YYYY-MM-DD — decision — rationale — consequences.` Newest at bott
   update `origin/main`, making pushed work look unpushed. Always `git
   fetch origin` (or push via the named remote) before trusting
   ahead/behind counts, and verify with the GitHub API when in doubt.
+
+- **2026-12-08 — Main repository consolidation (`Sansmatic-z/VakyaLang`).**
+  Upgrades developed and verified in `math-logic-test/VakyaLang` (PR #1 + tags
+  `v2.17.1`, `v2.17.2`, `v2.18.0-bootstrap`) are consolidated onto
+  `Sansmatic-z/VakyaLang` `main`. Original attribution to Raj Mitra (Visionary RM)
+  is preserved across `NOTICE`, `CITATION.cff`, `LICENSE*`, `CONTRIBUTING.md`,
+  and `README.md`, with Tamal Mitra recorded as active maintainer.
+- **2026-12-08 — Cross-platform CI parity & 16 MiB Rust VM thread stack.**
+  Windows GitHub Actions runners expose 8.3 short `%TEMP%` paths (`RUNNER~1` vs
+  `runneradmin`) and a 1 MiB default main-thread stack (`0xC00000FD` on debug
+  builds). Decision: `.resolve()` temporary paths in differential/TUI/bootstrap
+  tests, use `Path.as_uri()` for `file://` registry tests, compare `math` repr
+  dynamically against host `sys.executable`, and spawn `vak`/`vakvm_exec` VM
+  execution on a 16 MiB stack thread (`VM_STACK_SIZE_BYTES = 16 * 1024 * 1024`).
+- **2026-12-08 — Public repo memory boundary confirmed.** `Sansmatic-z/VakyaLang`
+  is a public repository and the repo-scoped fine-grained PAT (`contents`,
+  `workflows`, `pages`, `actions`) cannot create private repositories or gists.
+  Consequence: `project-memory/` remains the canonical continuity store inside
+  the repo and must NEVER contain tokens or private credentials; if an
+  external private mirror is desired, the account owner must create a separate
+  private repository in GitHub UI.
+- **2026-12-08 — GitHub Workflows & Pages staged in `docs/workflows/`.**
+  GitHub rejected pushing `.github/workflows/` (`refusing to allow a Personal
+  Access Token to create or update workflow without workflow scope`) and
+  returned `403` on `POST /pages`. Decision: never force invalid workarounds;
+  keep the two existing CI workflows untouched in `.github/workflows/` so
+  cross-platform CI fixes run immediately on push, stage `pages.yml`,
+  `release.yml`, and upgraded CI YAML files in `docs/workflows/`, and document
+  1-click enablement in `docs/WORKFLOW_SETUP.md`.

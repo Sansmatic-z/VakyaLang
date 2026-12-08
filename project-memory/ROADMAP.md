@@ -85,30 +85,27 @@ The native VM executes everything the self-hosted compiler needs.
 - Known native limitation: i64 ints (no bigint); overflow raises instead
   of silently wrapping. Documented in `docs/compiler-dialect.md`.
 
-## Stage 3 — Grow the native emitter in `compiler.vak`
-- [ ] Extend the Vak-written emitter from the 15-keyword/int-only subset to
+## Stage 3 — Grow the native emitter in `compiler.vak` (DONE 2026-11-29; re-verified 2026-11-30)
+- [x] Extend the Vak-written emitter from the 15-keyword/int-only subset to
       the full compiler dialect (floats, strings, lists/dicts, try/throw,
-      classes if needed).
-- [ ] Compiler written in Vak compiles the **full language** bytecode ISA —
-      the Python compiler (2,940 ln) is the spec to match.
-- **Acceptance:** for every example in `examples/`, compiler.vak output
-  bytecode is functionally equivalent (same run output) to Python compiler
-  output.
+      classes, closures, comprehensions, async, match).
+- [x] Compiler written in Vak compiles the **full language** bytecode ISA —
+      full 52-kind table matching `runtime/src/compiler.py` 1:1.
+- **Acceptance met:** 32/32 `examples/` pass differential compile & run equivalence
+  (`tests/test_b6_examples_differential.py`).
 
-## Stage 4 — Fixed-point bootstrap (the milestone)
-- [ ] compiler.vak compiled once by Python runs on the Rust VM, compiles
-      compiler.vak source itself, artifact hash == Python-compiler artifact
-      hash (extend `_assert_matching_artifacts`).
-- [ ] Reproducible: 3 consecutive generations all hash-identical.
-- **Acceptance:** `python compiler/bootstrap_compiler.py` extended with
-  Stage 6 fixed-point check passes; Python needed only once, ever.
+## Stage 4 — Fixed-point bootstrap (DONE 2026-11-29; re-verified 2026-11-30)
+- [x] `compiler.vak` compiled once by Python runs on the Rust VM, compiles
+      `compiler.vak` source itself, artifact hash == Python-compiler artifact hash.
+- [x] Reproducible: `Gen1 == Gen2 == Gen3` hash-identical on the native Rust VM.
+- **Acceptance met:** `python compiler/bootstrap_compiler.py` Stage 6 passes.
 
-## Stage 5 — Native distribution (users leave Python)
-- [ ] Ship single binary: Rust VM + embedded stdlib (61 .vak modules) +
-      `.vakc` loader; `vak run program.vakc` with no Python installed.
-- [ ] Memory-management decision for long-running processes (Rc/RefCell
-      cycle leaks today): cycle collector or arena.
-- **Acceptance:** fresh machine (no Python) runs unified_test from `.vakc`.
+## Stage 5 — Native distribution (B10 + B12 DONE 2026-11-29; B11 deferred per D1)
+- [x] Ship single binary: Rust VM + embedded 60-module stdlib + `.vakc` loader;
+      `vak run program.vakc` with no Python installed (`scripts/native_acceptance.sh` PASS).
+- [ ] Memory-management collector for cyclic `Rc/RefCell` objects (B11 —
+      decision documented in `REMAINING_WORK.md`, cycle collector deferred until
+      long-running daemon workload requires it).
 
 ## Stage 6 — "Real language" polish (parallel track)
 - [ ] vpm: lockfile enforcement + real `^`/`~`/`*` constraint resolution

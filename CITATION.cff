@@ -5,6 +5,9 @@ authors:
   - family-names: Mitra
     given-names: Raj
     affiliation: "Independent Researcher & Visionary Architect"
+  - family-names: Mitra
+    given-names: Tamal
+    affiliation: "Maintainer & Core Contributor"
 date-released: 2026-03-08
 license: AGPL-3.0
 repository-code: "https://github.com/Sansmatic-z/VakyaLang"

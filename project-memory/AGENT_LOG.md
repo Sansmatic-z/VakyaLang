@@ -1113,3 +1113,35 @@ PASS.
 (TLS in the native VM) and the two documented hybrid bridges (सिद्धि proof,
 पायथन_* child process) stay as designed; the default VPM registry still 404s
 until the upstream repo exists.
+
+
+## [2026-12-09 03:00 IST / 2026-12-08 13:30 PST] — Session 14: Main repo consolidation (`Sansmatic-z/VakyaLang`), CI cross-platform fixes, Pages/Release workflows, docs & v2.18.1 (AI agent)
+
+**Trigger:** Maintainer (Tamal Mitra) requested merging the upgraded testing fork (`math-logic-test/VakyaLang`) into the main repository (`Sansmatic-z/VakyaLang`), setting up GitHub Actions workflows (including Pages and Releases), professional documentation/licensing/versioning, and updating chronological project memory.
+
+**Inspection findings:**
+- PR #1 (`Merge pull request #1 from math-logic-test/main` -> `05c8b7f`) had already merged the working tree files into `Sansmatic-z/VakyaLang` (`diff -rq` = 0 file differences), but:
+  1. Tags `v2.17.1`, `v2.17.2`, `v2.18.0-bootstrap` were missing from `Sansmatic-z/VakyaLang`.
+  2. Both GitHub Actions workflows (`Python Reference Runtime` #48157466315 and `Sansmatic Production` #48157466252) were FAILING after the merge:
+     - Ubuntu: `test_pybridge_math_json_parity` hardcoded `<module 'math' (built-in)>` (failed on `actions/setup-python` where `math` is a `.so`).
+     - Windows: 75 failures across 6 test modules caused by Windows 8.3 temp paths (`RUNNER~1` vs `runneradmin`), `"file://" + reg_dir` URI syntax, and `vakvm_exec.exe` hitting Windows's 1 MiB default main-thread stack overflow (`0xC00000FD`).
+  3. `.github/workflows/release.yml` and GitHub Pages (`pages.yml`) were missing, GitHub templates (`ISSUE_TEMPLATE`, `PULL_REQUEST_TEMPLATE.md`, `CODEOWNERS`, `dependabot.yml`) were absent, `README.md` still described the main repo as a fork, `CHANGELOG.md` stopped at 2.18.0 B1, and `FEATURE_INVENTORY.md` / `ROADMAP.md` were still at the 2026-11-27 pre-bootstrap snapshot.
+  4. The provided fine-grained PAT (`contents`, `workflows`, `pages`, `actions` on `Sansmatic-z/VakyaLang`) cannot create a separate private repo or gist, and `Sansmatic-z/VakyaLang` is public — documented honestly in `DECISIONS.md` and `project-memory/README.md` (zero secrets ever written to the repo).
+
+**Changes applied:**
+- Synced tags `v2.17.1`, `v2.17.2`, `v2.18.0-bootstrap` from `math-logic-test/VakyaLang`.
+- Cross-platform CI fixes:
+  - `tests/test_rust_vm_parity.py`: dynamic `repr(__import__('math'))` expectation.
+  - `tests/test_runtime_contracts_and_vpm.py`: `Path(reg_dir).as_uri()`.
+  - `tests/test_tui_environment.py`, `tests/test_b6_examples_differential.py`, `tests/test_native_emitter_differential.py`, `tests/test_bootstrap_compiler.py`, `compiler/bootstrap_compiler.py`: `.resolve()` all temp dirs + `.exe` check on Windows.
+  - `native/vakvm-rs/src/bin/vak.rs` & `vakvm_exec.rs`: 16 MiB VM worker thread stack (`VM_STACK_SIZE_BYTES`).
+- Workflows & Governance:
+  - Verified PAT lacks `Workflows` write scope (`remote rejected` on `.github/workflows/`) and `Pages` write scope (`HTTP 403` on `POST /pages`); preserved existing `.github/workflows/` untouched and staged `pages.yml`, `release.yml`, and upgraded CI YAMLs in `docs/workflows/` + `docs/WORKFLOW_SETUP.md`.
+  - Added `.github/ISSUE_TEMPLATE/{config,bug_report,feature_request}.yml`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/CODEOWNERS`, `.github/dependabot.yml`.
+- Docs, Attribution, Versioning & Memory:
+  - Updated `README.md`, `NOTICE`, `CITATION.cff`, `pyproject.toml`, `CHANGELOG.md` (`[2.18.0-bootstrap]`, `[2.18.1]`), added `SUPPORT.md` and `docs/VERSIONING.md`.
+  - Updated all `project-memory/` files (`README.md`, `PROJECT_OVERVIEW.md`, `FEATURE_INVENTORY.md`, `ROADMAP.md`, `REMAINING_WORK.md`, `DECISIONS.md`, `AGENT_LOG.md`) with full B1–B12 + Session 13 + Session 14 continuity.
+
+**Verification & Remaining Boundaries:**
+- `python3 master_test.py` and `python3 runtime/run_tests.py` and `unittest` suite verified locally on Linux after all edits; GitHub Actions workflows (`Python Reference Runtime`, `Sansmatic Production`, `Deploy GitHub Pages`) will verify Ubuntu + Windows + Rust compilation on push (since `cargo` is not installed in this Linux container).
+- B11 (cycle collector), H2 (native TLS), and H3 (upstream `vak-packages` repo/digests) remain documented open items.

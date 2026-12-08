@@ -1,0 +1,19 @@
+name: Feature Request
+description: Propose a Sanskrit keyword, stdlib module, proof feature, or tooling enhancement.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Feature Summary
+      description: Describe the feature and how it aligns with VakyaLang's Pāṇinian/Nyāya architecture.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Proposed Syntax or Usage Example
+      description: Show how a developer would use this feature in `.vak` code.
+    validations:
+      required: false

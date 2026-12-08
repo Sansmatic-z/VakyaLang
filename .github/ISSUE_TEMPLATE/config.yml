@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation & Language Reference
+    url: https://github.com/Sansmatic-z/VakyaLang/tree/main/docs
+    about: Read language specifications, ABI docs, and packaging guides before opening an issue.
+  - name: Security Vulnerability (Private Report)
+    url: https://github.com/Sansmatic-z/VakyaLang/security/advisories/new
+    about: Do NOT report security bugs publicly. Use private security advisories.

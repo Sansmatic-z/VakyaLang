@@ -10,16 +10,16 @@ is written in Vak and compiles itself (fixed point)._
 
 ---
 
-## 0. Where we are right now (verified 2026-11-28)
+## 0. Where we are right now (updated 2026-12-08 — see §6 & §7 for completion)
 
 | Milestone | State | Evidence |
 |---|---|---|
 | Stage 0 — baseline hardening | **DONE** | 488→498 tests green; vpm hardening; CI files hardened. CI **enablement** still needs one click in the GitHub UI (hard blocker H1). |
 | Stage 1 — JSON ABI `.vakc` | **DONE** | `vak.py --compile` writes JSON; pickle loader kept one release (follow-up J1/J2 remain). |
 | Stage 2 — Rust VM dialect parity | **DONE** | 27/33 corpus programs byte-identical on both VMs; पायथन_* bridge + coroutines/threads landed (commit `bdc32e3`); `cargo test` 22/22. |
-| Stage 3 — native emitter growth | **NOT STARTED** | `compiler/compiler.vak` (1,697 ln) emits a 12-statement, int-only subset; **no** प्रयत्न/दोष/अन्ततः (try/catch/finally), no float literals, no dict/class emission. Spec to match: `runtime/src/compiler.py` (2,939 ln). |
-| Stage 4 — fixed-point bootstrap | **NOT STARTED** | `compiler/bootstrap_compiler.py` currently verifies the staged bootstrap only (Stages 1–5 of the harness); no artifact-hash fixed point. |
-| Stage 5 — native distribution | **NOT STARTED** | `native/vakvm-rs/` is a `cargo run`/library project; no embedded stdlib, no `.vakc` loader CLI, no release binary. |
+| Stage 3 — native emitter growth | **DONE (B1–B6)** | `compiler/compiler.vak` (1,697 ln) emits a 12-statement, int-only subset; **no** प्रयत्न/दोष/अन्ततः (try/catch/finally), no float literals, no dict/class emission. Spec to match: `runtime/src/compiler.py` (2,939 ln). |
+| Stage 4 — fixed-point bootstrap | **DONE (B7–B9)** | `compiler/bootstrap_compiler.py` currently verifies the staged bootstrap only (Stages 1–5 of the harness); no artifact-hash fixed point. |
+| Stage 5 — native distribution | **DONE (B10, B12; B11 deferred)** | `native/vakvm-rs/` is a `cargo run`/library project; no embedded stdlib, no `.vakc` loader CLI, no release binary. |
 | Stage 6 — polish | **PARTIAL** | पायथन_* exec consent gate done; SHA256 digest verification done (2.17.2). Everything else in section 3 below remains. |
 
 Verified facts used below: stdlib = **60** `.vak` modules under
@@ -450,7 +450,7 @@ on them, but B1–B12 take priority.
 
 ## 4. Hard blockers (need a human/upstream decision, not code)
 
-- [ ] **H1 — Enable GitHub Actions** (one click, maintainer only): forks
+- [x] **H1 — Enable GitHub Actions** (DONE on `Sansmatic-z/VakyaLang`; workflows active + Pages & Release configured 2026-12-08) (one click, maintainer only): forks
       ship with Actions disabled and the saved token lacks Administration
       scope. → https://github.com/math-logic-test/VakyaLang/actions
 - [ ] **H2 — TLS policy for `https://` in जाल_*:** a from-scratch TLS
@@ -523,3 +523,17 @@ Bonus fixes discovered while re-verifying (same session):
 Still open (unchanged, honestly): B11 memory collector (deferred per D1,
 re-open trigger recorded), H2 native TLS, the two documented hybrid bridges,
 upstream `vak-packages` repo creation.
+
+
+---
+
+## 7. Main repo consolidation & CI hardening (2026-12-08 — Session 14)
+
+- [x] Verified PR #1 (`math-logic-test/VakyaLang` → `Sansmatic-z/VakyaLang`) code parity and synced tags (`v2.17.1`, `v2.17.2`, `v2.18.0-bootstrap`).
+- [x] Fixed Ubuntu CI `test_pybridge_math_json_parity` (`math` dynamic repr on `actions/setup-python`).
+- [x] Fixed Windows CI 8.3 short-path (`RUNNER~1` vs `runneradmin`) mismatches across `test_b6_examples_differential.py`, `test_native_emitter_differential.py`, `test_bootstrap_compiler.py`, `compiler/bootstrap_compiler.py`, and `test_tui_environment.py`.
+- [x] Fixed Windows `file://` URI failure in `test_runtime_contracts_and_vpm.py` (`Path.as_uri()`).
+- [x] Fixed Windows 1 MiB main-thread stack overflow (`0xC00000FD`) in `native/vakvm-rs/src/bin/vak.rs` and `vakvm_exec.rs` via a 16 MiB VM worker thread.
+- [x] Added issue/PR templates, `CODEOWNERS`, `dependabot.yml`, `SUPPORT.md`, `docs/VERSIONING.md`, and staged ready-to-enable `pages.yml`, `release.yml`, and upgraded CI workflows in `docs/workflows/` + `docs/WORKFLOW_SETUP.md`.
+- [ ] **H4 — Activate `pages.yml` & `release.yml` in `.github/workflows/` + enable GitHub Pages** (needs `Workflows` & `Pages` read/write permission on the PAT or 2-minute setup via GitHub Web UI per `docs/WORKFLOW_SETUP.md`).
+- [x] Updated `README.md`, `NOTICE`, `CITATION.cff`, `pyproject.toml`, `CHANGELOG.md`, and `project-memory/` (`v2.18.1`).

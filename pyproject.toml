@@ -6,6 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "vakyalang"
 dynamic = ["version"]                    # ← Magic: version comes from git tags
 authors = [{ name = "Raj Mitra" }]
+maintainers = [{ name = "Tamal Mitra" }]
 description = "A Sanskrit-inspired programming language and symbolic computing ecosystem based on Pāṇinian grammar and Nyāya reasoning."
 readme = "README.md"
 requires-python = ">=3.8"

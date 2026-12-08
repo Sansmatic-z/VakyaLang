@@ -1,0 +1,114 @@
+name: Release on Tag
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install package
+        run: python -m pip install --upgrade pip && python -m pip install -e .[dev]
+
+      - name: Run master truth audit
+        run: python master_test.py
+
+      - name: Run runtime corpus tests
+        run: python runtime/run_tests.py
+
+  build-python:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build and verify Python distributions
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build --sdist --wheel
+          python -m twine check dist/*
+
+      - name: Upload Python artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-dist
+          path: dist/*
+
+  build-native:
+    needs: verify
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact_prefix: linux-x86_64
+            ext: ""
+          - os: windows-latest
+            artifact_prefix: windows-x86_64
+            ext: ".exe"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build native Rust binaries
+        working-directory: native/vakvm-rs
+        run: cargo build --release
+
+      - name: Stage release binaries
+        shell: bash
+        run: |
+          mkdir -p release-bin
+          cp native/vakvm-rs/target/release/vak${{ matrix.ext }} release-bin/vak-${{ matrix.artifact_prefix }}${{ matrix.ext }}
+          cp native/vakvm-rs/target/release/vakvm_exec${{ matrix.ext }} release-bin/vakvm_exec-${{ matrix.artifact_prefix }}${{ matrix.ext }}
+
+      - name: Upload native binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-${{ matrix.artifact_prefix }}
+          path: release-bin/*
+
+  publish-release:
+    needs: [build-python, build-native]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all release artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-artifacts
+          merge-multiple: true
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release-artifacts/*

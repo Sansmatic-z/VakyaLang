@@ -1,0 +1,42 @@
+name: Bug Report
+description: Report a bug in VakyaLang, Sansmatic, VPM, or the native Rust VM.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping improve VakyaLang! Please fill out the details below so maintainers can reproduce the issue.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear description of the bug and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal `.vak` or CLI reproduction
+      description: Paste the exact command and `.vak` source code that triggers the problem.
+      render: bash
+    validations:
+      required: true
+  - type: dropdown
+    id: runtime
+    attributes:
+      label: Runtime / Component
+      options:
+        - Python Reference VM (vak.py)
+        - Native Rust VM (vak / vakvm_exec)
+        - Bootstrap Self-Hosting Compiler (compiler.vak)
+        - Sansmatic Proof Engine
+        - VakPack Package Manager (vpm.py)
+        - TUI / LSP / Codex / Rupantar
+    validations:
+      required: true
+  - type: input
+    id: os_python
+    attributes:
+      label: OS & Python / Rust version
+      placeholder: "e.g., Ubuntu 24.04, Python 3.12, cargo 1.84"

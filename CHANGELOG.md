@@ -2,6 +2,60 @@
 
 All notable changes to **VakyaLang (वाक्)** will be documented in this file.
 
+## [2.18.1] - 2026-12-08
+
+### Main Repository Consolidation, Cross-Platform CI Fixes, Pages & Release Automation
+
+- **Merged upgrade line consolidated into `Sansmatic-z/VakyaLang`:** synced
+  release tags (`v2.17.1`, `v2.17.2`, `v2.18.0-bootstrap`) from
+  `math-logic-test/VakyaLang` and updated canonical repo identity, docs,
+  and attribution (`Raj Mitra` original architect, `Tamal Mitra` maintainer).
+- **Cross-platform CI fixes (Ubuntu & Windows):**
+  - `tests/test_rust_vm_parity.py`: `test_pybridge_math_json_parity` now compares
+    against host `repr(__import__("math"))` so dynamically-loaded `math`
+    extensions on `actions/setup-python` pass cleanly alongside built-in builds.
+  - `tests/test_runtime_contracts_and_vpm.py`: replaced `"file://" + reg_dir`
+    with `Path(reg_dir).as_uri()` so Windows `file://` registry URIs work.
+  - `tests/test_tui_environment.py`, `tests/test_b6_examples_differential.py`,
+    `tests/test_native_emitter_differential.py`, `tests/test_bootstrap_compiler.py`,
+    and `compiler/bootstrap_compiler.py`: resolved `TemporaryDirectory` paths
+    (`.resolve()`) to eliminate Windows 8.3 short-path (`RUNNER~1` vs
+    `runneradmin`) mismatches, and resolved `vakvm_exec.exe` on Windows.
+  - `native/vakvm-rs/src/bin/vak.rs` & `vakvm_exec.rs`: spawned VM execution
+    on a dedicated 16 MiB stack thread to prevent Windows 1 MiB main-thread
+    stack overflow (`0xC00000FD`).
+- **GitHub Governance, Workflows & Release Docs:**
+  - Prepared `docs/workflows/pages.yml` (`vak_website/` GitHub Pages deploy),
+    `docs/workflows/release.yml` (tag-triggered wheel/sdist + Linux/Windows
+    native Rust binaries + GitHub Release), and updated workflow specs with
+    `fetch-depth: 0` + `workflow_dispatch`, plus `docs/WORKFLOW_SETUP.md`
+    (kept in `docs/workflows/` until `Workflows`/`Pages` PAT permissions are granted).
+  - Added `.github/ISSUE_TEMPLATE/` (`bug_report.yml`, `feature_request.yml`,
+    `config.yml`), `.github/PULL_REQUEST_TEMPLATE.md`, `.github/CODEOWNERS`,
+    `.github/dependabot.yml`, `SUPPORT.md`, and `docs/VERSIONING.md`.
+- **Project Memory Continuity:** updated `project-memory/` (`FEATURE_INVENTORY.md`,
+  `PROJECT_OVERVIEW.md`, `DECISIONS.md`, `REMAINING_WORK.md`, `AGENT_LOG.md`)
+  with full B1–B12 + Session 13 + Session 14 timestamped records.
+
+## [2.18.0-bootstrap] - 2026-11-30
+
+### Self-Hosting Compiler Fixed Point (B2–B10, B12) & External Audit Fixes
+
+- **Full native compiler emitter (`compiler/compiler.vak`):** expanded from B1
+  across B2–B6 to cover the full 52-kind AST/statement/expression emitter table,
+  exceptions, classes, closures, comprehensions, async, and match statements,
+  verified byte-identical/run-equivalent across the `examples/` corpus (32/32).
+- **Fixed-point self-hosting (B7–B9):** `compiler/compiler.vak` compiles itself
+  on the native Rust VM (`Gen1 == Gen2 == Gen3` hash-identical artifacts).
+- **Single-binary native distribution (B10, B12):** `native/vakvm-rs` embeds
+  all 60 stdlib modules (`embedded_stdlib.rs`) and ships `vak run <program.vakc>`
+  with zero Python or on-disk stdlib dependencies.
+- **External audit & performance fixes:** resolved `assemble` defaults parity,
+  B6 `run_artifact` path handling, Python VM `CALL_METHOD` stack underflow,
+  `with`/`साथ` `__exit__` cleanup, `√भू → भवति` conjugation, `vak --branch list`,
+  VPM 404 reporting, and quadratic O(n²) string/constant-pool bottlenecks in the
+  Rust VM and `compiler.vak`.
+
 ## [2.18.0] - 2026-11-28
 ### Stage 3 begins: the native emitter grows floats, strings, slicing (B1)
 The Vak-written bootstrap compiler (`compiler/compiler.vak`) now handles a
