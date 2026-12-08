@@ -13,6 +13,11 @@ and Python libraries. It allows VakyaLang code to:
 3. Access Python classes and create instances
 4. Handle exceptions across language boundaries
 
+Security note: पायथन_चलाओ() and पायथन_मूल्यांकन() execute arbitrary Python
+code, so they are disabled unless the user sets VAK_ALLOW_PYTHON_EXEC=1.
+पायथन_आयात() stays available because the standard library itself depends
+on it — audit any third-party package that imports Python modules.
+
 Usage in VakyaLang:
     आयात पायथन_ब्रिज
     
@@ -25,6 +30,7 @@ Usage in VakyaLang:
     चर सरणी = np.array([१, २, ३])
 """
 
+import os
 import sys
 import importlib
 import inspect
@@ -35,6 +41,35 @@ from dataclasses import dataclass
 class PythonBridgeError(Exception):
     """Error in Python bridge operations"""
     pass
+
+
+# ── Execution Consent Gate ─────────────────────────────────────────────────
+
+EXEC_CONSENT_ENV_VAR = "VAK_ALLOW_PYTHON_EXEC"
+_TRUTHY_ENV_VALUES = {"1", "true", "yes", "on"}
+
+
+def _python_exec_consent_granted() -> bool:
+    """Whether the user explicitly opted into arbitrary Python execution."""
+    return os.environ.get(EXEC_CONSENT_ENV_VAR, "").strip().lower() in _TRUTHY_ENV_VALUES
+
+
+def _require_python_exec_consent(feature_name: str) -> None:
+    """Block exec/eval primitives unless VAK_ALLOW_PYTHON_EXEC is set.
+
+    पायथन_चलाओ/पायथन_मूल्यांकन compile and run attacker-controlled strings;
+    a package that calls them gets code execution on the user's machine.
+    The standard library never uses them, so the gate is opt-in with zero
+    impact on normal Vak programs.
+    """
+    if _python_exec_consent_granted():
+        return
+    raise PythonBridgeError(
+        f"{feature_name} executes arbitrary Python code and is disabled by "
+        f"default for safety. Set {EXEC_CONSENT_ENV_VAR}=1 to enable it. "
+        f"({feature_name} स्वैच्छिक Python कोड चलाता है; सहमति देने के लिए "
+        f"{EXEC_CONSENT_ENV_VAR}=1 सेट करें।)"
+    )
 
 
 @dataclass
@@ -216,6 +251,7 @@ def पायथन_आयात(*args) -> Any:
 
 
 def पायथन_चलाओ(*args) -> Any:
+    _require_python_exec_consent("पायथन_चलाओ")
     code = args[0]
     globals_dict = args[1] if len(args) > 1 else None
     """
@@ -246,6 +282,7 @@ def पायथन_चलाओ(*args) -> Any:
 
 
 def पायथन_मूल्यांकन(*args) -> Any:
+    _require_python_exec_consent("पायथन_मूल्यांकन")
     expression = args[-1]
     """
     Evaluate a Python expression and return result.

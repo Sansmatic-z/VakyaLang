@@ -1,0 +1,267 @@
+{
+  "bytecode": {
+    "closure_names": [],
+    "code": [
+      1,
+      0,
+      0,
+      3,
+      0,
+      1,
+      0,
+      1,
+      1,
+      0,
+      2,
+      83,
+      3,
+      1,
+      1,
+      0,
+      3,
+      112,
+      1,
+      0,
+      4,
+      112,
+      255
+    ],
+    "constants": [
+      {
+        "kind": "float",
+        "value": 3.141592653589793
+      },
+      {
+        "kind": "null"
+      },
+      {
+        "kind": "str",
+        "value": "धागा"
+      },
+      {
+        "kind": "str",
+        "value": "धागा (Threading) पुस्तकालय लोड हुआ।"
+      },
+      {
+        "kind": "str",
+        "value": "\n"
+      }
+    ],
+    "defaults": [],
+    "functions": {
+      "धागा": {
+        "closure_names": [],
+        "code": [
+          1,
+          0,
+          0,
+          3,
+          0,
+          1,
+          0,
+          1,
+          3,
+          1,
+          82
+        ],
+        "constants": [
+          {
+            "callable_kind": "function",
+            "kind": "callable_ref",
+            "name": "प्रारम्भ"
+          },
+          {
+            "callable_kind": "function",
+            "kind": "callable_ref",
+            "name": "शुरू"
+          }
+        ],
+        "defaults": [],
+        "functions": {
+          "प्रारम्भ": {
+            "closure_names": [],
+            "code": [
+              2,
+              1,
+              3,
+              3,
+              2,
+              0,
+              2,
+              3,
+              101,
+              0,
+              0,
+              2,
+              3,
+              4,
+              2,
+              2,
+              3,
+              3,
+              2,
+              0,
+              2,
+              3,
+              101,
+              0,
+              1,
+              2,
+              3,
+              4,
+              1,
+              0,
+              2,
+              81
+            ],
+            "constants": [
+              {
+                "kind": "str",
+                "value": "कार्य"
+              },
+              {
+                "kind": "str",
+                "value": "तर्क"
+              },
+              {
+                "kind": "null"
+              }
+            ],
+            "defaults": [
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              }
+            ],
+            "functions": {},
+            "global_names": [],
+            "is_async": false,
+            "local_names": [
+              "__temp_assign_val",
+              "कार्य",
+              "तर्क",
+              "स्वयं"
+            ],
+            "name": "प्रारम्भ",
+            "nonlocal_names": [],
+            "num_params": 3,
+            "param_names": [
+              "स्वयं",
+              "कार्य",
+              "तर्क"
+            ],
+            "source_path": null,
+            "type_hints": {},
+            "var_names": [
+              "स्वयं",
+              "कार्य",
+              "तर्क",
+              "__temp_assign_val"
+            ],
+            "varargs_name": null,
+            "vibhakti_signature": null
+          },
+          "शुरू": {
+            "closure_names": [],
+            "code": [
+              2,
+              1,
+              2,
+              0,
+              100,
+              0,
+              0,
+              2,
+              0,
+              100,
+              0,
+              1,
+              80,
+              2,
+              4,
+              1,
+              0,
+              2,
+              81
+            ],
+            "constants": [
+              {
+                "kind": "str",
+                "value": "कार्य"
+              },
+              {
+                "kind": "str",
+                "value": "तर्क"
+              },
+              {
+                "kind": "null"
+              }
+            ],
+            "defaults": [
+              {
+                "kind": "no_default"
+              }
+            ],
+            "functions": {},
+            "global_names": [],
+            "is_async": false,
+            "local_names": [
+              "स्वयं"
+            ],
+            "name": "शुरू",
+            "nonlocal_names": [],
+            "num_params": 1,
+            "param_names": [
+              "स्वयं"
+            ],
+            "source_path": null,
+            "type_hints": {},
+            "var_names": [
+              "स्वयं",
+              "धागा_शुरू"
+            ],
+            "varargs_name": null,
+            "vibhakti_signature": null
+          }
+        },
+        "global_names": [],
+        "is_async": false,
+        "local_names": [],
+        "name": "<class धागा>",
+        "nonlocal_names": [],
+        "num_params": 0,
+        "param_names": [],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "प्रारम्भ",
+          "शुरू"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      }
+    },
+    "global_names": [],
+    "is_async": false,
+    "local_names": [],
+    "name": "<module>",
+    "nonlocal_names": [],
+    "num_params": 0,
+    "param_names": [],
+    "source_path": "/home/z/my-project/download/VakyaLang/runtime/stdlib/dhaaga.vak",
+    "type_hints": {},
+    "var_names": [
+      "पाई",
+      "धागा"
+    ],
+    "varargs_name": null,
+    "vibhakti_signature": null
+  },
+  "format": "vak_bytecode_abi",
+  "version": 1
+}

@@ -3356,16 +3356,16 @@ class VakVM:
                                 frame.pc = 0
                                 continue
                             else:
-                                # No constructor, push instance
-                                # Wait, the stack has func and args on top because we did:
-                                # frame.stack.append(func); for arg in args: frame.stack.append(arg)
-                                # But we popped them earlier in CALL_METHOD!
-                                # So the stack is clean. We just push the instance.
-                                # Actually, I pushed them back earlier!
-                                # "frame.stack.append(func); for arg in args: frame.stack.append(arg)"
-                                # I need to POP them back out.
-                                for _ in range(len(args) + 1):
-                                    self._pop()
+                                # No constructor: the CALL_METHOD head already
+                                # popped obj, method_name and all argc args —
+                                # nothing further belonging to this call is on
+                                # the stack. (The old
+                                # `for _ in range(len(args)+1): self._pop()`
+                                # popped operands the CALLER had pushed, so
+                                # instantiating any module class without
+                                # __init__/प्रारम्भ corrupted the frame and
+                                # crashed with "Stack Underflow".) Just push
+                                # the fresh instance.
                                 frame.stack.append(instance)
                                 continue
                         elif callable(func):
@@ -3427,10 +3427,18 @@ class VakVM:
                 
             elif op == OpCode.BUILD_DICT.value:
                 count = code[frame.pc + 1]
-                pairs = {}
+                # The compiler pushes value-then-key per pair, so popping
+                # yields the pairs in REVERSE source order. Insert in source
+                # order so dict-literal iteration matches the written order
+                # (key-value mapping is unaffected).
+                collected = []
                 for _ in range(count):
                     key = self._pop()
                     val = self._pop()
+                    collected.append((key, val))
+                collected.reverse()
+                pairs = {}
+                for key, val in collected:
                     pairs[key] = val
                 frame.stack.append(pairs)
                 frame.pc += 2
@@ -3562,20 +3570,36 @@ class VakVM:
                     raise VMError(f"Unhandled exception: {exception_val}")
 
             elif op == OpCode.WITH_CLEANUP.value:
-                # Pop the context manager object and call its cleanup method
+                # Pop the context manager object and call its cleanup method.
+                # Python parity (and the native VM): `__exit__` first, the
+                # legacy `बंद_कर` alias second. (The old handler only
+                # recognized `बंद_कर` on VakInstances, so a context manager
+                # defining `__exit__` — the documented Python-parity dunder —
+                # never had its cleanup invoked.)
                 obj = self._pop()
-                if isinstance(obj, VakInstance) and 'बंद_कर' in obj.klass.methods:
-                    close_method = obj.klass.methods['बंद_कर']
-                    new_frame = CallFrame(close_method)
-                    if len(new_frame.locals) > 0:
-                        new_frame.locals[0] = obj
-                    self.frames.append(new_frame)
-                    self.current_frame = new_frame
-                    frame = new_frame
-                    code = frame.bytecode.code
-                    constants = frame.bytecode.constants
-                    frame.pc = 0
-                    continue
+                if isinstance(obj, VakInstance):
+                    if '__exit__' in obj.klass.methods:
+                        exit_method = obj.klass.methods['__exit__']
+                    elif 'बंद_कर' in obj.klass.methods:
+                        exit_method = obj.klass.methods['बंद_कर']
+                    else:
+                        exit_method = None
+                    if exit_method is not None:
+                        new_frame = CallFrame(exit_method)
+                        if len(new_frame.locals) > 0:
+                            new_frame.locals[0] = obj
+                        # Normal-path exit: Python passes (None, None, None)
+                        # for (exc_type, exc_value, traceback).
+                        for arg_index in range(1, 4):
+                            if len(new_frame.locals) > arg_index:
+                                new_frame.locals[arg_index] = None
+                        self.frames.append(new_frame)
+                        self.current_frame = new_frame
+                        frame = new_frame
+                        code = frame.bytecode.code
+                        constants = frame.bytecode.constants
+                        frame.pc = 0
+                        continue
                 elif hasattr(obj, '__exit__'):
                     obj.__exit__(None, None, None)
                 frame.pc += 1
@@ -3903,576 +3927,6 @@ class VakVM:
         if frame.stack:
             return frame.stack[-1]
         return None
-
-    def _execute_single_frame(self, frame: CallFrame) -> Any:
-        """
-        Execute a single frame until it completes or suspends.
-        
-        This is used by the event loop to run coroutines.
-        Unlike _execute(), this handles SUSPEND when hitting AWAIT.
-        
-        Args:
-            frame: CallFrame to execute
-            
-        Returns:
-            Result value if completed, SUSPEND if suspended
-        """
-        code = frame.bytecode.code
-        constants = frame.bytecode.constants
-        
-        while frame.pc < len(code):
-            op = code[frame.pc]
-            
-            if op == OpCode.HALT.value:
-                # Frame completed without return
-                if frame.stack:
-                    return frame.stack[-1]
-                return None
-                
-            elif op == OpCode.RETURN.value:
-                result = self._enforce_runtime_return_type(frame, frame.stack.pop())
-                result = self._enforce_vibhakti_return(frame, result)
-                return result
-                
-            elif op == OpCode.RETURN_VOID.value:
-                result = self._enforce_runtime_return_type(frame, None)
-                return self._enforce_vibhakti_return(frame, result)
-                
-            elif op == OpCode.AWAIT.value:
-                # Hit await - suspend execution
-                return SUSPEND
-            
-            # ── Load/Store ──────────────────────────────────────────────────────
-            elif op == OpCode.LOAD_CONST.value:
-                idx = (code[frame.pc + 1] << 8) | code[frame.pc + 2]
-                val = constants[idx]
-                frame.stack.append(val)
-                frame.pc += 3
-                
-            elif op == OpCode.LOAD_VAR.value:
-                slot = code[frame.pc + 1]
-                frame.stack.append(self._load_named_value(frame, slot))
-                frame.pc += 2
-                
-            elif op == OpCode.STORE_VAR.value:
-                slot = code[frame.pc + 1]
-                val = frame.stack.pop()
-                self._store_named_value(frame, slot, val)
-                frame.pc += 2
-                
-            elif op == OpCode.POP.value:
-                frame.stack.pop()
-                frame.pc += 1
-            
-            # ── Arithmetic ──────────────────────────────────────────────────────
-            elif op == OpCode.ADD.value:
-                b = frame.stack.pop()
-                a = frame.stack.pop()
-                frame.stack.append(a + b)
-                frame.pc += 1
-                
-            elif op == OpCode.SUB.value:
-                b = frame.stack.pop()
-                a = frame.stack.pop()
-                frame.stack.append(a - b)
-                frame.pc += 1
-                
-            elif op == OpCode.MUL.value:
-                b = frame.stack.pop()
-                a = frame.stack.pop()
-                frame.stack.append(a * b)
-                frame.pc += 1
-                
-            elif op == OpCode.DIV.value:
-                b = frame.stack.pop()
-                a = frame.stack.pop()
-                frame.stack.append(a / b)
-                frame.pc += 1
-            
-            # ── Comparison ──────────────────────────────────────────────────────
-            elif op == OpCode.EQ.value:
-                b = frame.stack.pop()
-                a = frame.stack.pop()
-                frame.stack.append(a == b)
-                frame.pc += 1
-                
-            elif op == OpCode.LT.value:
-                b = frame.stack.pop()
-                a = frame.stack.pop()
-                frame.stack.append(a < b)
-                frame.pc += 1
-                
-            elif op == OpCode.GT.value:
-                b = frame.stack.pop()
-                a = frame.stack.pop()
-                frame.stack.append(a > b)
-                frame.pc += 1
-            
-            # ── Control Flow ────────────────────────────────────────────────────
-            elif op == OpCode.JUMP.value:
-                offset = (code[frame.pc + 1] << 8) | code[frame.pc + 2]
-                if offset > 32767:
-                    offset -= 65536
-                frame.pc += 3 + offset
-                
-            elif op == OpCode.JUMP_IF_FALSE.value:
-                offset = (code[frame.pc + 1] << 8) | code[frame.pc + 2]
-                if offset > 32767:
-                    offset -= 65536
-                cond = frame.stack.pop()
-                if not cond:
-                    frame.pc += 3 + offset
-                else:
-                    frame.pc += 3
-            
-            # ── Functions ───────────────────────────────────────────────────────
-            elif op in (OpCode.CALL.value, OpCode.CALL_KW.value):
-                argc = code[frame.pc + 1]
-                kwargs = frame.stack.pop() if op == OpCode.CALL_KW.value else {}
-                args = [frame.stack.pop() for _ in range(argc)]
-                args.reverse()
-                func = frame.stack.pop()
-                
-                if callable(func):
-                    result = func(*args, **kwargs)
-                    frame.stack.append(result)
-                else:
-                    frame.stack.append(None)  # Can't call this
-                frame.pc += 2
-                
-            # ── I/O ──────────────────────────────────────────────────────────────
-            elif op == OpCode.PRINT.value:
-                val = frame.stack.pop()
-                self._print_value(val)
-                frame.pc += 1
-            
-            else:
-                # Unknown opcode - skip
-                frame.pc += 1
-                
-        # End of bytecode without explicit return
-        if frame.stack:
-            return frame.stack[-1]
-        return None
-
-
-    def _run_coroutine_until_yield(self, coroutine: VakCoroutine) -> Any:
-        """
-        Execute a coroutine until it yields (awaits) or completes.
-        
-        Returns the result if completed, or None if suspended.
-        
-        This method executes the coroutine's bytecode step-by-step,
-        properly handling AWAIT, RETURN, and RETURN_VOID opcodes.
-        """
-        if coroutine.completed:
-            return coroutine.result
-        
-        # Push the coroutine's frame
-        self.frames.append(coroutine.frame)
-        self.current_frame = coroutine.frame
-        
-        # Save parent frame context
-        parent_frame = self.frames[-2] if len(self.frames) > 1 else None
-        parent_code = parent_frame.bytecode.code if parent_frame else None
-        parent_constants = parent_frame.bytecode.constants if parent_frame else None
-        
-        # Get coroutine's execution context
-        code = coroutine.frame.bytecode.code
-        constants = coroutine.frame.bytecode.constants
-        frame = coroutine.frame
-        
-        # Execute until AWAIT, RETURN, or HALT
-        while frame.pc < len(code):
-            op = code[frame.pc]
-            
-            if op == OpCode.AWAIT.value:
-                # Hit an await - need to await another coroutine
-                # Pop the awaitable
-                awaitable = frame.stack.pop()
-                
-                if isinstance(awaitable, VakCoroutine):
-                    # Nested coroutine - run it recursively until completion
-                    nested_result = self._run_coroutine_until_yield(awaitable)
-                    if awaitable.completed:
-                        frame.stack.append(awaitable.result)
-                        frame.pc += 1
-                        continue
-                    else:
-                        # Nested coroutine suspended - suspend this one too
-                        coroutine.suspended = True
-                        self.frames.pop()
-                        self.current_frame = parent_frame
-                        return None
-                else:
-                    # Not a coroutine, just push back
-                    frame.stack.append(awaitable)
-                    frame.pc += 1
-                    continue
-            
-            elif op == OpCode.RETURN.value:
-                result = self._enforce_runtime_return_type(frame, frame.stack.pop())
-                result = self._enforce_vibhakti_return(frame, result)
-                coroutine.result = result
-                coroutine.completed = True
-                coroutine.suspended = False
-                self.frames.pop()
-                self.current_frame = parent_frame
-                return result
-            
-            elif op == OpCode.RETURN_VOID.value:
-                result = self._enforce_runtime_return_type(frame, None)
-                coroutine.result = self._enforce_vibhakti_return(frame, result)
-                coroutine.completed = True
-                coroutine.suspended = False
-                self.frames.pop()
-                self.current_frame = parent_frame
-                return coroutine.result
-            
-            elif op == OpCode.HALT.value:
-                coroutine.completed = True
-                coroutine.suspended = False
-                self.frames.pop()
-                self.current_frame = parent_frame
-                return coroutine.result
-            
-            else:
-                # Execute other opcodes normally
-                self._execute_single_op(frame, code, constants)
-        
-        # Reached end of bytecode
-        coroutine.completed = True
-        self.frames.pop()
-        self.current_frame = parent_frame
-        return coroutine.result
-
-    def _execute_single_op(self, frame: CallFrame, code: bytes, constants: list) -> None:
-        """
-        Execute a single bytecode instruction.
-        
-        This is a helper method extracted from _execute for coroutine stepping.
-        It executes one opcode and advances the PC.
-        """
-        op = code[frame.pc]
-        
-        if op == OpCode.LOAD_CONST.value:
-            idx = (code[frame.pc + 1] << 8) | code[frame.pc + 2]
-            val = constants[idx]
-            # Handle closure creation for functions
-            if isinstance(val, tuple) and len(val) >= 2 and val[0] == 'function':
-                func_bc = frame.bytecode.functions.get(val[1])
-                closure_env = self._capture_closure_env(frame, func_bc) if func_bc else {}
-                val = ('function', val[1], closure_env)
-            frame.stack.append(val)
-            frame.pc += 3
-
-        elif op == OpCode.LOAD_VAR.value:
-            slot = code[frame.pc + 1]
-            frame.stack.append(self._load_named_value(frame, slot))
-            frame.pc += 2
-
-        elif op == OpCode.STORE_VAR.value:
-            slot = code[frame.pc + 1]
-            val = frame.stack.pop()
-            self._store_named_value(frame, slot, val)
-            frame.pc += 2
-
-        elif op == OpCode.POP.value:
-            frame.stack.pop()
-            frame.pc += 1
-
-        elif op == OpCode.DUP.value:
-            frame.stack.append(frame.stack[-1])
-            frame.pc += 1
-
-        elif op == OpCode.SWAP.value:
-            frame.stack[-1], frame.stack[-2] = frame.stack[-2], frame.stack[-1]
-            frame.pc += 1
-
-        elif op == OpCode.ADD.value:
-            b = frame.stack.pop()
-            a = frame.stack.pop()
-            frame.stack.append(str(a) + str(b) if isinstance(a, str) or isinstance(b, str) else a + b)
-            frame.pc += 1
-
-        elif op == OpCode.SUB.value:
-            b = frame.stack.pop()
-            a = frame.stack.pop()
-            frame.stack.append(a - b)
-            frame.pc += 1
-
-        elif op == OpCode.MUL.value:
-            b = frame.stack.pop()
-            a = frame.stack.pop()
-            frame.stack.append(a * b)
-            frame.pc += 1
-
-        elif op == OpCode.DIV.value:
-            b = frame.stack.pop()
-            a = frame.stack.pop()
-            frame.stack.append(a / b)
-            frame.pc += 1
-
-        elif op == OpCode.IDIV.value:
-            b = frame.stack.pop()
-            a = frame.stack.pop()
-            frame.stack.append(a // b)
-            frame.pc += 1
-
-        elif op == OpCode.MOD.value:
-            b = frame.stack.pop()
-            a = frame.stack.pop()
-            frame.stack.append(a % b)
-            frame.pc += 1
-
-        elif op == OpCode.POW.value:
-            b = frame.stack.pop()
-            a = frame.stack.pop()
-            frame.stack.append(a ** b)
-            frame.pc += 1
-
-        elif op == OpCode.NEG.value:
-            a = frame.stack.pop()
-            frame.stack.append(-a)
-            frame.pc += 1
-
-        elif op == OpCode.EQ.value:
-            b = frame.stack.pop()
-            a = frame.stack.pop()
-            frame.stack.append(a == b)
-            frame.pc += 1
-
-        elif op == OpCode.NEQ.value:
-            b = frame.stack.pop()
-            a = frame.stack.pop()
-            frame.stack.append(a != b)
-            frame.pc += 1
-
-        elif op == OpCode.LT.value:
-            b = frame.stack.pop()
-            a = frame.stack.pop()
-            frame.stack.append(a < b)
-            frame.pc += 1
-
-        elif op == OpCode.GT.value:
-            b = frame.stack.pop()
-            a = frame.stack.pop()
-            frame.stack.append(a > b)
-            frame.pc += 1
-
-        elif op == OpCode.LTE.value:
-            b = frame.stack.pop()
-            a = frame.stack.pop()
-            frame.stack.append(a <= b)
-            frame.pc += 1
-
-        elif op == OpCode.CONTAINS.value:
-            b = frame.stack.pop()
-            a = frame.stack.pop()
-            frame.stack.append(a in b)
-            frame.pc += 1
-
-        elif op == OpCode.GTE.value:
-            b = frame.stack.pop()
-            a = frame.stack.pop()
-            frame.stack.append(a >= b)
-            frame.pc += 1
-
-        elif op == OpCode.AND.value:
-            b = frame.stack.pop()
-            a = frame.stack.pop()
-            frame.stack.append(a and b)
-            frame.pc += 1
-
-        elif op == OpCode.OR.value:
-            b = frame.stack.pop()
-            a = frame.stack.pop()
-            frame.stack.append(a or b)
-            frame.pc += 1
-
-        elif op == OpCode.NOT.value:
-            a = frame.stack.pop()
-            frame.stack.append(not a)
-            frame.pc += 1
-
-        elif op == OpCode.JUMP.value:
-            offset = (code[frame.pc + 1] << 8) | code[frame.pc + 2]
-            if offset > 32767:
-                offset -= 65536
-            frame.pc += 3 + offset
-
-        elif op == OpCode.JUMP_IF_TRUE.value:
-            offset = (code[frame.pc + 1] << 8) | code[frame.pc + 2]
-            if offset > 32767:
-                offset -= 65536
-            cond = frame.stack.pop()
-            frame.pc += 3 + offset if cond else 3
-
-        elif op == OpCode.JUMP_IF_FALSE.value:
-            offset = (code[frame.pc + 1] << 8) | code[frame.pc + 2]
-            if offset > 32767:
-                offset -= 65536
-            cond = frame.stack.pop()
-            frame.pc += 3 + offset if not cond else 3
-
-        elif op == OpCode.GET_ITER.value:
-            obj = frame.stack.pop()
-            frame.stack.append(iter(obj))
-            frame.pc += 1
-
-        elif op == OpCode.FOR_ITER.value:
-            offset = (code[frame.pc + 1] << 8) | code[frame.pc + 2]
-            it = frame.stack[-1]
-            try:
-                val = next(it)
-                frame.stack.append(val)
-                frame.pc += 3
-            except StopIteration:
-                frame.stack.pop()
-                frame.pc += 3 + offset
-
-        elif op == OpCode.PRINT.value:
-            val = frame.stack.pop()
-            self._print_value(val)
-            frame.pc += 1
-
-        elif op == OpCode.BUILD_LIST.value:
-            count = code[frame.pc + 1]
-            elements = [frame.stack.pop() for _ in range(count)]
-            elements.reverse()
-            frame.stack.append(elements)
-            frame.pc += 2
-
-        elif op == OpCode.BUILD_TUPLE.value:
-            count = code[frame.pc + 1]
-            elements = [frame.stack.pop() for _ in range(count)]
-            elements.reverse()
-            frame.stack.append(tuple(elements))
-            frame.pc += 2
-
-        elif op == OpCode.BUILD_DICT.value:
-            count = code[frame.pc + 1]
-            pairs = {}
-            for _ in range(count):
-                key = frame.stack.pop()
-                val = frame.stack.pop()
-                pairs[key] = val
-            frame.stack.append(pairs)
-            frame.pc += 2
-
-        elif op == OpCode.LIST_APPEND.value:
-            val = frame.stack.pop()
-            lst = frame.stack[-2]
-            lst.append(val)
-            frame.pc += 1
-
-        elif op == OpCode.INDEX_GET.value:
-            idx = frame.stack.pop()
-            obj = frame.stack.pop()
-            frame.stack.append(obj[idx])
-            frame.pc += 1
-
-        elif op == OpCode.INDEX_SET.value:
-            val = frame.stack.pop()
-            idx = frame.stack.pop()
-            obj = frame.stack.pop()
-            self._enforce_vibhakti_object_mutation(frame, obj)
-            obj[idx] = val
-            frame.pc += 1
-
-        elif op == OpCode.ATTR_GET.value:
-            idx = (code[frame.pc + 1] << 8) | code[frame.pc + 2]
-            attr_name = constants[idx]
-            obj = frame.stack.pop()
-            if isinstance(obj, VakInstance):
-                if attr_name in obj.attrs:
-                    frame.stack.append(obj.attrs[attr_name])
-                elif attr_name in obj.klass.methods:
-                    frame.stack.append(('bound_method', obj, attr_name))
-                else:
-                    raise VMError(
-                        self._missing_attribute_message(
-                            owner_kind="class",
-                            owner_name=obj.klass.name,
-                            attr_name=attr_name,
-                            available_names=set(obj.attrs) | set(obj.klass.methods),
-                        )
-                    )
-            elif isinstance(obj, VakModule):
-                if attr_name in obj.attrs:
-                    frame.stack.append(obj.attrs[attr_name])
-                else:
-                    raise VMError(
-                        self._missing_attribute_message(
-                            owner_kind="module",
-                            owner_name=obj.name,
-                            attr_name=attr_name,
-                            available_names=set(obj.attrs),
-                        )
-                    )
-            else:
-                frame.stack.append(getattr(obj, attr_name))
-            frame.pc += 3
-
-        elif op == OpCode.ATTR_SET.value:
-            idx = (code[frame.pc + 1] << 8) | code[frame.pc + 2]
-            attr_name = constants[idx]
-            val = frame.stack.pop()
-            obj = frame.stack.pop()
-            self._enforce_vibhakti_object_mutation(frame, obj)
-            if isinstance(obj, VakInstance):
-                obj.attrs[attr_name] = val
-            else:
-                setattr(obj, attr_name, val)
-            frame.pc += 3
-
-        elif op == OpCode.CALL_BUILTIN.value:
-            idx = code[frame.pc + 1]
-            argc = code[frame.pc + 2]
-            builtins_list = list(self.builtins.keys())
-            if idx < len(builtins_list):
-                name = builtins_list[idx]
-                func = self.builtins[name]
-                args = [frame.stack.pop() for _ in range(argc)]
-                args.reverse()
-                frame.stack.append(func(*args))
-            else:
-                raise VMError(f"Unknown builtin: {idx}")
-            frame.pc += 3
-
-        elif op == OpCode.SETUP_EXCEPT.value:
-            offset = (code[frame.pc + 1] << 8) | code[frame.pc + 2]
-            frame.blocks.append(frame.pc + 3 + offset)
-            frame.pc += 3
-
-        elif op == OpCode.POP_EXCEPT.value:
-            if frame.blocks:
-                frame.blocks.pop()
-            frame.pc += 1
-
-        elif op == OpCode.THROW.value:
-            exception_val = frame.stack.pop()
-            if not self._handle_runtime_exception(exception_val):
-                raise VMError(f"Unhandled exception: {exception_val}")
-            frame = self.current_frame
-
-        else:
-            # For unhandled opcodes in coroutine context, raise error
-            raise VMError(f"Unsupported opcode in coroutine: {op:02X} at PC {frame.pc}")
-
-    def _create_frame(self, bytecode: Bytecode) -> CallFrame:
-        """
-        Create a new CallFrame for the given bytecode.
-        
-        This is a helper method for creating coroutine frames.
-        
-        Args:
-            bytecode: The bytecode to create a frame for
-            
-        Returns:
-            A new CallFrame initialized for the bytecode
-        """
-        return CallFrame(bytecode)
 
     def create_coroutine(self, func_name: str, args: tuple = None) -> VakCoroutine:
         """

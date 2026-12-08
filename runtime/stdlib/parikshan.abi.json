@@ -1,0 +1,583 @@
+{
+  "bytecode": {
+    "closure_names": [],
+    "code": [
+      1,
+      0,
+      0,
+      3,
+      0,
+      1,
+      0,
+      1,
+      1,
+      0,
+      2,
+      83,
+      3,
+      1,
+      1,
+      0,
+      3,
+      112,
+      1,
+      0,
+      4,
+      112,
+      255
+    ],
+    "constants": [
+      {
+        "kind": "float",
+        "value": 3.141592653589793
+      },
+      {
+        "kind": "null"
+      },
+      {
+        "kind": "str",
+        "value": "परीक्षण_उपकरण"
+      },
+      {
+        "kind": "str",
+        "value": "परीक्षण (Testing) पुस्तकालय लोड हुआ।"
+      },
+      {
+        "kind": "str",
+        "value": "\n"
+      }
+    ],
+    "defaults": [],
+    "functions": {
+      "परीक्षण_उपकरण": {
+        "closure_names": [],
+        "code": [
+          1,
+          0,
+          0,
+          3,
+          0,
+          1,
+          0,
+          1,
+          3,
+          1,
+          1,
+          0,
+          2,
+          3,
+          2,
+          82
+        ],
+        "constants": [
+          {
+            "callable_kind": "function",
+            "kind": "callable_ref",
+            "name": "प्रारम्भ"
+          },
+          {
+            "callable_kind": "function",
+            "kind": "callable_ref",
+            "name": "दावा_समान"
+          },
+          {
+            "callable_kind": "function",
+            "kind": "callable_ref",
+            "name": "परिणाम"
+          }
+        ],
+        "defaults": [],
+        "functions": {
+          "दावा_समान": {
+            "closure_names": [],
+            "code": [
+              2,
+              1,
+              2,
+              2,
+              32,
+              66,
+              0,
+              39,
+              2,
+              0,
+              100,
+              0,
+              0,
+              1,
+              0,
+              1,
+              16,
+              3,
+              4,
+              2,
+              0,
+              2,
+              4,
+              101,
+              0,
+              0,
+              2,
+              4,
+              4,
+              1,
+              0,
+              2,
+              112,
+              1,
+              0,
+              3,
+              112,
+              2,
+              3,
+              112,
+              1,
+              0,
+              4,
+              112,
+              64,
+              0,
+              74,
+              2,
+              0,
+              100,
+              0,
+              5,
+              1,
+              0,
+              1,
+              16,
+              3,
+              4,
+              2,
+              0,
+              2,
+              4,
+              101,
+              0,
+              5,
+              2,
+              4,
+              4,
+              1,
+              0,
+              6,
+              112,
+              1,
+              0,
+              3,
+              112,
+              2,
+              3,
+              112,
+              1,
+              0,
+              3,
+              112,
+              1,
+              0,
+              7,
+              112,
+              1,
+              0,
+              3,
+              112,
+              2,
+              2,
+              112,
+              1,
+              0,
+              3,
+              112,
+              1,
+              0,
+              8,
+              112,
+              1,
+              0,
+              3,
+              112,
+              2,
+              1,
+              112,
+              1,
+              0,
+              3,
+              112,
+              1,
+              0,
+              9,
+              112,
+              1,
+              0,
+              4,
+              112,
+              1,
+              0,
+              10,
+              81
+            ],
+            "constants": [
+              {
+                "kind": "str",
+                "value": "उत्तीर्ण"
+              },
+              {
+                "kind": "int",
+                "value": 1
+              },
+              {
+                "kind": "str",
+                "value": "✓ सफल: "
+              },
+              {
+                "kind": "str",
+                "value": " "
+              },
+              {
+                "kind": "str",
+                "value": "\n"
+              },
+              {
+                "kind": "str",
+                "value": "अनुत्तीर्ण"
+              },
+              {
+                "kind": "str",
+                "value": "❌ विफल: "
+              },
+              {
+                "kind": "str",
+                "value": " (अपेक्षित: "
+              },
+              {
+                "kind": "str",
+                "value": ", मिला: "
+              },
+              {
+                "kind": "str",
+                "value": ")"
+              },
+              {
+                "kind": "null"
+              }
+            ],
+            "defaults": [
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "str",
+                "value": ""
+              }
+            ],
+            "functions": {},
+            "global_names": [],
+            "is_async": false,
+            "local_names": [
+              "__temp_assign_val",
+              "अपेक्षित",
+              "वास्तविक",
+              "संदेश",
+              "स्वयं"
+            ],
+            "name": "दावा_समान",
+            "nonlocal_names": [],
+            "num_params": 4,
+            "param_names": [
+              "स्वयं",
+              "वास्तविक",
+              "अपेक्षित",
+              "संदेश"
+            ],
+            "source_path": null,
+            "type_hints": {},
+            "var_names": [
+              "स्वयं",
+              "वास्तविक",
+              "अपेक्षित",
+              "संदेश",
+              "__temp_assign_val"
+            ],
+            "varargs_name": null,
+            "vibhakti_signature": null
+          },
+          "परिणाम": {
+            "closure_names": [],
+            "code": [
+              1,
+              0,
+              0,
+              112,
+              1,
+              0,
+              1,
+              112,
+              1,
+              0,
+              2,
+              112,
+              1,
+              0,
+              3,
+              112,
+              2,
+              0,
+              100,
+              0,
+              4,
+              112,
+              1,
+              0,
+              1,
+              112,
+              1,
+              0,
+              5,
+              112,
+              1,
+              0,
+              3,
+              112,
+              2,
+              0,
+              100,
+              0,
+              6,
+              112,
+              1,
+              0,
+              1,
+              112,
+              2,
+              0,
+              100,
+              0,
+              6,
+              1,
+              0,
+              7,
+              32,
+              66,
+              0,
+              11,
+              1,
+              0,
+              8,
+              112,
+              1,
+              0,
+              1,
+              112,
+              64,
+              0,
+              8,
+              1,
+              0,
+              9,
+              112,
+              1,
+              0,
+              1,
+              112,
+              1,
+              0,
+              10,
+              81
+            ],
+            "constants": [
+              {
+                "kind": "str",
+                "value": "=== परीक्षण परिणाम ==="
+              },
+              {
+                "kind": "str",
+                "value": "\n"
+              },
+              {
+                "kind": "str",
+                "value": "उत्तीर्ण: "
+              },
+              {
+                "kind": "str",
+                "value": " "
+              },
+              {
+                "kind": "str",
+                "value": "उत्तीर्ण"
+              },
+              {
+                "kind": "str",
+                "value": "अनुत्तीर्ण: "
+              },
+              {
+                "kind": "str",
+                "value": "अनुत्तीर्ण"
+              },
+              {
+                "kind": "int",
+                "value": 0
+              },
+              {
+                "kind": "str",
+                "value": "स्थिति: सभी परीक्षण सफल! 🏆"
+              },
+              {
+                "kind": "str",
+                "value": "स्थिति: कुछ परीक्षण विफल हुए। ⚠️"
+              },
+              {
+                "kind": "null"
+              }
+            ],
+            "defaults": [
+              {
+                "kind": "no_default"
+              }
+            ],
+            "functions": {},
+            "global_names": [],
+            "is_async": false,
+            "local_names": [
+              "स्वयं"
+            ],
+            "name": "परिणाम",
+            "nonlocal_names": [],
+            "num_params": 1,
+            "param_names": [
+              "स्वयं"
+            ],
+            "source_path": null,
+            "type_hints": {},
+            "var_names": [
+              "स्वयं"
+            ],
+            "varargs_name": null,
+            "vibhakti_signature": null
+          },
+          "प्रारम्भ": {
+            "closure_names": [],
+            "code": [
+              1,
+              0,
+              0,
+              3,
+              1,
+              2,
+              0,
+              2,
+              1,
+              101,
+              0,
+              1,
+              2,
+              1,
+              4,
+              1,
+              0,
+              0,
+              3,
+              1,
+              2,
+              0,
+              2,
+              1,
+              101,
+              0,
+              2,
+              2,
+              1,
+              4,
+              1,
+              0,
+              3,
+              81
+            ],
+            "constants": [
+              {
+                "kind": "int",
+                "value": 0
+              },
+              {
+                "kind": "str",
+                "value": "उत्तीर्ण"
+              },
+              {
+                "kind": "str",
+                "value": "अनुत्तीर्ण"
+              },
+              {
+                "kind": "null"
+              }
+            ],
+            "defaults": [
+              {
+                "kind": "no_default"
+              }
+            ],
+            "functions": {},
+            "global_names": [],
+            "is_async": false,
+            "local_names": [
+              "__temp_assign_val",
+              "स्वयं"
+            ],
+            "name": "प्रारम्भ",
+            "nonlocal_names": [],
+            "num_params": 1,
+            "param_names": [
+              "स्वयं"
+            ],
+            "source_path": null,
+            "type_hints": {},
+            "var_names": [
+              "स्वयं",
+              "__temp_assign_val"
+            ],
+            "varargs_name": null,
+            "vibhakti_signature": null
+          }
+        },
+        "global_names": [],
+        "is_async": false,
+        "local_names": [],
+        "name": "<class परीक्षण_उपकरण>",
+        "nonlocal_names": [],
+        "num_params": 0,
+        "param_names": [],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "प्रारम्भ",
+          "दावा_समान",
+          "परिणाम"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      }
+    },
+    "global_names": [],
+    "is_async": false,
+    "local_names": [],
+    "name": "<module>",
+    "nonlocal_names": [],
+    "num_params": 0,
+    "param_names": [],
+    "source_path": "/home/z/my-project/download/VakyaLang/runtime/stdlib/parikshan.vak",
+    "type_hints": {},
+    "var_names": [
+      "पाई",
+      "परीक्षण_उपकरण"
+    ],
+    "varargs_name": null,
+    "vibhakti_signature": null
+  },
+  "format": "vak_bytecode_abi",
+  "version": 1
+}

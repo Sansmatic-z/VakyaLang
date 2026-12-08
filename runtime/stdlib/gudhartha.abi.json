@@ -1,0 +1,1206 @@
+{
+  "bytecode": {
+    "closure_names": [],
+    "code": [
+      1,
+      0,
+      0,
+      3,
+      0,
+      1,
+      0,
+      1,
+      1,
+      0,
+      2,
+      83,
+      3,
+      1,
+      1,
+      0,
+      1,
+      1,
+      0,
+      3,
+      83,
+      3,
+      2,
+      1,
+      0,
+      1,
+      1,
+      0,
+      4,
+      83,
+      3,
+      3,
+      1,
+      0,
+      5,
+      3,
+      4,
+      1,
+      0,
+      6,
+      3,
+      5,
+      1,
+      0,
+      7,
+      3,
+      6,
+      1,
+      0,
+      8,
+      3,
+      7,
+      1,
+      0,
+      9,
+      3,
+      8,
+      1,
+      0,
+      10,
+      3,
+      9,
+      1,
+      0,
+      11,
+      3,
+      10,
+      1,
+      0,
+      12,
+      3,
+      11,
+      1,
+      0,
+      13,
+      112,
+      1,
+      0,
+      14,
+      112,
+      255
+    ],
+    "constants": [
+      {
+        "kind": "float",
+        "value": 3.141592653589793
+      },
+      {
+        "kind": "null"
+      },
+      {
+        "kind": "str",
+        "value": "धर्म_उपकरण"
+      },
+      {
+        "kind": "str",
+        "value": "कारक_उपकरण"
+      },
+      {
+        "kind": "str",
+        "value": "न्याय_उपकरण"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "पदार्थ"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "धर्म_बनाओ"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "धर्म_रिपोर्ट"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "धर्म_मान्य"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "कारक_बनाओ"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "कारक_रिपोर्ट"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "न्याय_रिपोर्ट"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "न्याय_मान्य"
+      },
+      {
+        "kind": "str",
+        "value": "गूढार्थ पुस्तकालय लोड हुआ। (gudhartha library loaded.)"
+      },
+      {
+        "kind": "str",
+        "value": "\n"
+      }
+    ],
+    "defaults": [],
+    "functions": {
+      "कारक_उपकरण": {
+        "closure_names": [],
+        "code": [
+          1,
+          0,
+          0,
+          3,
+          0,
+          1,
+          0,
+          1,
+          3,
+          1,
+          82
+        ],
+        "constants": [
+          {
+            "callable_kind": "function",
+            "kind": "callable_ref",
+            "name": "हस्ताक्षर"
+          },
+          {
+            "callable_kind": "function",
+            "kind": "callable_ref",
+            "name": "जाँच"
+          }
+        ],
+        "defaults": [],
+        "functions": {
+          "जाँच": {
+            "closure_names": [],
+            "code": [
+              2,
+              3,
+              2,
+              1,
+              2,
+              2,
+              80,
+              2,
+              81
+            ],
+            "constants": [],
+            "defaults": [
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              }
+            ],
+            "functions": {},
+            "global_names": [],
+            "is_async": false,
+            "local_names": [
+              "प्रदत्त_भूमिकाएँ",
+              "स्वयं",
+              "हस्ताक्षर"
+            ],
+            "name": "जाँच",
+            "nonlocal_names": [],
+            "num_params": 3,
+            "param_names": [
+              "स्वयं",
+              "हस्ताक्षर",
+              "प्रदत्त_भूमिकाएँ"
+            ],
+            "source_path": null,
+            "type_hints": {},
+            "var_names": [
+              "स्वयं",
+              "हस्ताक्षर",
+              "प्रदत्त_भूमिकाएँ",
+              "कारक_जाँच"
+            ],
+            "varargs_name": null,
+            "vibhakti_signature": null
+          },
+          "हस्ताक्षर": {
+            "closure_names": [],
+            "code": [
+              2,
+              3,
+              2,
+              1,
+              2,
+              2,
+              80,
+              2,
+              81
+            ],
+            "constants": [],
+            "defaults": [
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              }
+            ],
+            "functions": {},
+            "global_names": [],
+            "is_async": false,
+            "local_names": [
+              "क्रिया",
+              "पैरामीटर_सूची",
+              "स्वयं"
+            ],
+            "name": "हस्ताक्षर",
+            "nonlocal_names": [],
+            "num_params": 3,
+            "param_names": [
+              "स्वयं",
+              "क्रिया",
+              "पैरामीटर_सूची"
+            ],
+            "source_path": null,
+            "type_hints": {},
+            "var_names": [
+              "स्वयं",
+              "क्रिया",
+              "पैरामीटर_सूची",
+              "कारक_हस्ताक्षर"
+            ],
+            "varargs_name": null,
+            "vibhakti_signature": null
+          }
+        },
+        "global_names": [],
+        "is_async": false,
+        "local_names": [],
+        "name": "<class कारक_उपकरण>",
+        "nonlocal_names": [],
+        "num_params": 0,
+        "param_names": [],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "हस्ताक्षर",
+          "जाँच"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "कारक_बनाओ": {
+        "closure_names": [],
+        "code": [
+          2,
+          2,
+          2,
+          0,
+          2,
+          1,
+          80,
+          2,
+          81
+        ],
+        "constants": [],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "क्रिया",
+          "पैरामीटर_सूची"
+        ],
+        "name": "कारक_बनाओ",
+        "nonlocal_names": [],
+        "num_params": 2,
+        "param_names": [
+          "क्रिया",
+          "पैरामीटर_सूची"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "क्रिया",
+          "पैरामीटर_सूची",
+          "कारक_हस्ताक्षर"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "कारक_रिपोर्ट": {
+        "closure_names": [],
+        "code": [
+          2,
+          2,
+          2,
+          0,
+          2,
+          1,
+          80,
+          2,
+          81
+        ],
+        "constants": [],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "प्रदत्त_भूमिकाएँ",
+          "हस्ताक्षर"
+        ],
+        "name": "कारक_रिपोर्ट",
+        "nonlocal_names": [],
+        "num_params": 2,
+        "param_names": [
+          "हस्ताक्षर",
+          "प्रदत्त_भूमिकाएँ"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "हस्ताक्षर",
+          "प्रदत्त_भूमिकाएँ",
+          "कारक_जाँच"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "धर्म_उपकरण": {
+        "closure_names": [],
+        "code": [
+          1,
+          0,
+          0,
+          3,
+          0,
+          1,
+          0,
+          1,
+          3,
+          1,
+          1,
+          0,
+          2,
+          3,
+          2,
+          82
+        ],
+        "constants": [
+          {
+            "callable_kind": "function",
+            "kind": "callable_ref",
+            "name": "निर्माण"
+          },
+          {
+            "callable_kind": "function",
+            "kind": "callable_ref",
+            "name": "जाँच"
+          },
+          {
+            "callable_kind": "function",
+            "kind": "callable_ref",
+            "name": "मान्य_है"
+          }
+        ],
+        "defaults": [],
+        "functions": {
+          "जाँच": {
+            "closure_names": [],
+            "code": [
+              2,
+              3,
+              2,
+              1,
+              2,
+              2,
+              80,
+              2,
+              81
+            ],
+            "constants": [],
+            "defaults": [
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              }
+            ],
+            "functions": {},
+            "global_names": [],
+            "is_async": false,
+            "local_names": [
+              "धर्म",
+              "मूल्य",
+              "स्वयं"
+            ],
+            "name": "जाँच",
+            "nonlocal_names": [],
+            "num_params": 3,
+            "param_names": [
+              "स्वयं",
+              "धर्म",
+              "मूल्य"
+            ],
+            "source_path": null,
+            "type_hints": {},
+            "var_names": [
+              "स्वयं",
+              "धर्म",
+              "मूल्य",
+              "धर्म_जाँच"
+            ],
+            "varargs_name": null,
+            "vibhakti_signature": null
+          },
+          "निर्माण": {
+            "closure_names": [],
+            "code": [
+              2,
+              6,
+              2,
+              1,
+              2,
+              2,
+              2,
+              3,
+              2,
+              4,
+              2,
+              5,
+              80,
+              5,
+              81
+            ],
+            "constants": [],
+            "defaults": [
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "str",
+                "value": ""
+              }
+            ],
+            "functions": {},
+            "global_names": [],
+            "is_async": false,
+            "local_names": [
+              "क्रिया_सूची",
+              "गुण_सूची",
+              "नाम",
+              "विवरण",
+              "सार",
+              "स्वयं"
+            ],
+            "name": "निर्माण",
+            "nonlocal_names": [],
+            "num_params": 6,
+            "param_names": [
+              "स्वयं",
+              "नाम",
+              "सार",
+              "गुण_सूची",
+              "क्रिया_सूची",
+              "विवरण"
+            ],
+            "source_path": null,
+            "type_hints": {},
+            "var_names": [
+              "स्वयं",
+              "नाम",
+              "सार",
+              "गुण_सूची",
+              "क्रिया_सूची",
+              "विवरण",
+              "धर्म_निर्माण"
+            ],
+            "varargs_name": null,
+            "vibhakti_signature": null
+          },
+          "मान्य_है": {
+            "closure_names": [],
+            "code": [
+              2,
+              3,
+              2,
+              1,
+              2,
+              2,
+              80,
+              2,
+              81
+            ],
+            "constants": [],
+            "defaults": [
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              }
+            ],
+            "functions": {},
+            "global_names": [],
+            "is_async": false,
+            "local_names": [
+              "धर्म",
+              "मूल्य",
+              "स्वयं"
+            ],
+            "name": "मान्य_है",
+            "nonlocal_names": [],
+            "num_params": 3,
+            "param_names": [
+              "स्वयं",
+              "धर्म",
+              "मूल्य"
+            ],
+            "source_path": null,
+            "type_hints": {},
+            "var_names": [
+              "स्वयं",
+              "धर्म",
+              "मूल्य",
+              "धर्म_मान्य_है"
+            ],
+            "varargs_name": null,
+            "vibhakti_signature": null
+          }
+        },
+        "global_names": [],
+        "is_async": false,
+        "local_names": [],
+        "name": "<class धर्म_उपकरण>",
+        "nonlocal_names": [],
+        "num_params": 0,
+        "param_names": [],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "निर्माण",
+          "जाँच",
+          "मान्य_है"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "धर्म_बनाओ": {
+        "closure_names": [],
+        "code": [
+          2,
+          5,
+          2,
+          0,
+          2,
+          1,
+          2,
+          2,
+          2,
+          3,
+          2,
+          4,
+          80,
+          5,
+          81
+        ],
+        "constants": [],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "null"
+          },
+          {
+            "kind": "null"
+          },
+          {
+            "kind": "str",
+            "value": ""
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "क्रिया_सूची",
+          "गुण_सूची",
+          "नाम",
+          "विवरण",
+          "सार"
+        ],
+        "name": "धर्म_बनाओ",
+        "nonlocal_names": [],
+        "num_params": 5,
+        "param_names": [
+          "नाम",
+          "सार",
+          "गुण_सूची",
+          "क्रिया_सूची",
+          "विवरण"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "नाम",
+          "सार",
+          "गुण_सूची",
+          "क्रिया_सूची",
+          "विवरण",
+          "धर्म_निर्माण"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "धर्म_मान्य": {
+        "closure_names": [],
+        "code": [
+          2,
+          2,
+          2,
+          0,
+          2,
+          1,
+          80,
+          2,
+          81
+        ],
+        "constants": [],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "धर्म",
+          "मूल्य"
+        ],
+        "name": "धर्म_मान्य",
+        "nonlocal_names": [],
+        "num_params": 2,
+        "param_names": [
+          "धर्म",
+          "मूल्य"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "धर्म",
+          "मूल्य",
+          "धर्म_मान्य_है"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "धर्म_रिपोर्ट": {
+        "closure_names": [],
+        "code": [
+          2,
+          2,
+          2,
+          0,
+          2,
+          1,
+          80,
+          2,
+          81
+        ],
+        "constants": [],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "धर्म",
+          "मूल्य"
+        ],
+        "name": "धर्म_रिपोर्ट",
+        "nonlocal_names": [],
+        "num_params": 2,
+        "param_names": [
+          "धर्म",
+          "मूल्य"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "धर्म",
+          "मूल्य",
+          "धर्म_जाँच"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "न्याय_उपकरण": {
+        "closure_names": [],
+        "code": [
+          1,
+          0,
+          0,
+          3,
+          0,
+          1,
+          0,
+          1,
+          3,
+          1,
+          82
+        ],
+        "constants": [
+          {
+            "callable_kind": "function",
+            "kind": "callable_ref",
+            "name": "रिपोर्ट"
+          },
+          {
+            "callable_kind": "function",
+            "kind": "callable_ref",
+            "name": "मान्य_है"
+          }
+        ],
+        "defaults": [],
+        "functions": {
+          "मान्य_है": {
+            "closure_names": [],
+            "code": [
+              2,
+              6,
+              2,
+              1,
+              2,
+              2,
+              2,
+              3,
+              2,
+              4,
+              2,
+              5,
+              80,
+              5,
+              81
+            ],
+            "constants": [],
+            "defaults": [
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              }
+            ],
+            "functions": {},
+            "global_names": [],
+            "is_async": false,
+            "local_names": [
+              "उदाहरण",
+              "उपनय",
+              "निगमन",
+              "प्रतिज्ञा",
+              "स्वयं",
+              "हेतु"
+            ],
+            "name": "मान्य_है",
+            "nonlocal_names": [],
+            "num_params": 6,
+            "param_names": [
+              "स्वयं",
+              "प्रतिज्ञा",
+              "हेतु",
+              "उदाहरण",
+              "उपनय",
+              "निगमन"
+            ],
+            "source_path": null,
+            "type_hints": {},
+            "var_names": [
+              "स्वयं",
+              "प्रतिज्ञा",
+              "हेतु",
+              "उदाहरण",
+              "उपनय",
+              "निगमन",
+              "न्याय_सिद्धि_मान्य_है"
+            ],
+            "varargs_name": null,
+            "vibhakti_signature": null
+          },
+          "रिपोर्ट": {
+            "closure_names": [],
+            "code": [
+              2,
+              6,
+              2,
+              1,
+              2,
+              2,
+              2,
+              3,
+              2,
+              4,
+              2,
+              5,
+              80,
+              5,
+              81
+            ],
+            "constants": [],
+            "defaults": [
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              }
+            ],
+            "functions": {},
+            "global_names": [],
+            "is_async": false,
+            "local_names": [
+              "उदाहरण",
+              "उपनय",
+              "निगमन",
+              "प्रतिज्ञा",
+              "स्वयं",
+              "हेतु"
+            ],
+            "name": "रिपोर्ट",
+            "nonlocal_names": [],
+            "num_params": 6,
+            "param_names": [
+              "स्वयं",
+              "प्रतिज्ञा",
+              "हेतु",
+              "उदाहरण",
+              "उपनय",
+              "निगमन"
+            ],
+            "source_path": null,
+            "type_hints": {},
+            "var_names": [
+              "स्वयं",
+              "प्रतिज्ञा",
+              "हेतु",
+              "उदाहरण",
+              "उपनय",
+              "निगमन",
+              "न्याय_सिद्धि_रिपोर्ट"
+            ],
+            "varargs_name": null,
+            "vibhakti_signature": null
+          }
+        },
+        "global_names": [],
+        "is_async": false,
+        "local_names": [],
+        "name": "<class न्याय_उपकरण>",
+        "nonlocal_names": [],
+        "num_params": 0,
+        "param_names": [],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "रिपोर्ट",
+          "मान्य_है"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "न्याय_मान्य": {
+        "closure_names": [],
+        "code": [
+          2,
+          5,
+          2,
+          0,
+          2,
+          1,
+          2,
+          2,
+          2,
+          3,
+          2,
+          4,
+          80,
+          5,
+          81
+        ],
+        "constants": [],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "उदाहरण",
+          "उपनय",
+          "निगमन",
+          "प्रतिज्ञा",
+          "हेतु"
+        ],
+        "name": "न्याय_मान्य",
+        "nonlocal_names": [],
+        "num_params": 5,
+        "param_names": [
+          "प्रतिज्ञा",
+          "हेतु",
+          "उदाहरण",
+          "उपनय",
+          "निगमन"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "प्रतिज्ञा",
+          "हेतु",
+          "उदाहरण",
+          "उपनय",
+          "निगमन",
+          "न्याय_सिद्धि_मान्य_है"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "न्याय_रिपोर्ट": {
+        "closure_names": [],
+        "code": [
+          2,
+          5,
+          2,
+          0,
+          2,
+          1,
+          2,
+          2,
+          2,
+          3,
+          2,
+          4,
+          80,
+          5,
+          81
+        ],
+        "constants": [],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "उदाहरण",
+          "उपनय",
+          "निगमन",
+          "प्रतिज्ञा",
+          "हेतु"
+        ],
+        "name": "न्याय_रिपोर्ट",
+        "nonlocal_names": [],
+        "num_params": 5,
+        "param_names": [
+          "प्रतिज्ञा",
+          "हेतु",
+          "उदाहरण",
+          "उपनय",
+          "निगमन"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "प्रतिज्ञा",
+          "हेतु",
+          "उदाहरण",
+          "उपनय",
+          "निगमन",
+          "न्याय_सिद्धि_रिपोर्ट"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "पदार्थ": {
+        "closure_names": [],
+        "code": [
+          2,
+          1,
+          2,
+          0,
+          80,
+          1,
+          81
+        ],
+        "constants": [],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "मूल्य"
+        ],
+        "name": "पदार्थ",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "मूल्य"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "मूल्य",
+          "पदार्थ_वर्गीकरण"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      }
+    },
+    "global_names": [],
+    "is_async": false,
+    "local_names": [],
+    "name": "<module>",
+    "nonlocal_names": [],
+    "num_params": 0,
+    "param_names": [],
+    "source_path": "/home/z/my-project/download/VakyaLang/runtime/stdlib/gudhartha.vak",
+    "type_hints": {},
+    "var_names": [
+      "पाई",
+      "धर्म_उपकरण",
+      "कारक_उपकरण",
+      "न्याय_उपकरण",
+      "पदार्थ",
+      "धर्म_बनाओ",
+      "धर्म_रिपोर्ट",
+      "धर्म_मान्य",
+      "कारक_बनाओ",
+      "कारक_रिपोर्ट",
+      "न्याय_रिपोर्ट",
+      "न्याय_मान्य"
+    ],
+    "varargs_name": null,
+    "vibhakti_signature": null
+  },
+  "format": "vak_bytecode_abi",
+  "version": 1
+}

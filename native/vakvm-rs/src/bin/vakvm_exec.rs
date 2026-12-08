@@ -18,12 +18,17 @@ fn main() -> ExitCode {
         }
     };
 
-    match Vm::run_envelope(&envelope) {
+    let mut vm = Vm::new();
+    let bytecode = std::rc::Rc::new(envelope.bytecode);
+    match vm.run(bytecode) {
         Ok(result) => {
             print!("{}", result.output);
             ExitCode::SUCCESS
         }
         Err(error) => {
+            // Mirror the Python VM: emit whatever the program printed before
+            // the error, then report the failure on stderr.
+            print!("{}", vm.output());
             eprintln!("vakvm_exec: {error}");
             ExitCode::from(1)
         }

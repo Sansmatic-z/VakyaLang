@@ -77,6 +77,27 @@ class JitRuntimeTests(unittest.TestCase):
         self.assertIsNotNone(compiled)
         self.assertEqual(compiled.execute({}, 2, 3), {"योग": 5, "गुणन": 6})
 
+    def test_jit_contains_matches_vm_operand_order(self):
+        # Regression: the JIT emitted `b in a` while the VM pushes `a in b`,
+        # so membership tests returned inverted results under the JIT tier.
+        source = """
+कर्म सदस्य_है(वस्तु, सूची):
+    प्रत्यागच्छ वस्तु अन्तर्गत सूची
+"""
+        interpreter = VakInterpreter()
+        bytecode = interpreter.compile_only(source, filename="jit_contains.vak")
+        func_bc = bytecode.functions["सदस्य_है"]
+
+        jit = JITCompiler(threshold=1, experimental_runtime=True)
+        jit.track_call("सदस्य_है")
+        compiled = jit.compile_function("सदस्य_है", func_bc, list(func_bc.constants))
+
+        self.assertIsNotNone(compiled)
+        self.assertIs(compiled.execute({}, 2, [1, 2, 3]), True)
+        self.assertIs(compiled.execute({}, 9, [1, 2, 3]), False)
+        self.assertIs(compiled.execute({}, "क", ["अ", "क"]), True)
+        self.assertIs(compiled.execute({}, "ग", ["अ", "क"]), False)
+
     def test_jit_benchmark_reports_parity_and_timings(self):
         source = """
 कर्म गुणा_योग(x, y):

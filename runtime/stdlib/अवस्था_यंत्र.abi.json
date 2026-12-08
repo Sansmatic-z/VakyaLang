@@ -1,0 +1,682 @@
+{
+  "bytecode": {
+    "closure_names": [],
+    "code": [
+      1,
+      0,
+      0,
+      3,
+      0,
+      1,
+      0,
+      1,
+      3,
+      1,
+      1,
+      0,
+      2,
+      3,
+      2,
+      1,
+      0,
+      3,
+      3,
+      3,
+      1,
+      0,
+      4,
+      3,
+      4,
+      1,
+      0,
+      5,
+      3,
+      5,
+      1,
+      0,
+      6,
+      3,
+      6,
+      255
+    ],
+    "constants": [
+      {
+        "kind": "float",
+        "value": 3.141592653589793
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "अवस्था_यंत्र_बनाओ"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "अवस्था_जोड़ो"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "संक्रमण_जोड़ो"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "घटना_भेजो"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "वर्तमान_अवस्था"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "अवस्था_इतिहास"
+      }
+    ],
+    "defaults": [],
+    "functions": {
+      "अवस्था_इतिहास": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          1,
+          0,
+          0,
+          98,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "इतिहास"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "यंत्र"
+        ],
+        "name": "अवस्था_इतिहास",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "यंत्र"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "यंत्र"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "अवस्था_जोड़ो": {
+        "closure_names": [],
+        "code": [
+          1,
+          0,
+          0,
+          3,
+          2,
+          2,
+          0,
+          1,
+          0,
+          1,
+          98,
+          2,
+          1,
+          2,
+          2,
+          99,
+          2,
+          2,
+          4,
+          2,
+          0,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "bool",
+            "value": true
+          },
+          {
+            "kind": "str",
+            "value": "अवस्थाएं"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "__temp_assign_val",
+          "नाम",
+          "यंत्र"
+        ],
+        "name": "अवस्था_जोड़ो",
+        "nonlocal_names": [],
+        "num_params": 2,
+        "param_names": [
+          "यंत्र",
+          "नाम"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "यंत्र",
+          "नाम",
+          "__temp_assign_val"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "अवस्था_यंत्र_बनाओ": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          2,
+          0,
+          97,
+          1,
+          1,
+          0,
+          2,
+          97,
+          0,
+          1,
+          0,
+          3,
+          2,
+          0,
+          96,
+          1,
+          1,
+          0,
+          4,
+          97,
+          4,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "वर्तमान"
+          },
+          {
+            "kind": "bool",
+            "value": true
+          },
+          {
+            "kind": "str",
+            "value": "अवस्थाएं"
+          },
+          {
+            "kind": "str",
+            "value": "संक्रमण"
+          },
+          {
+            "kind": "str",
+            "value": "इतिहास"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "प्रारंभिक"
+        ],
+        "name": "अवस्था_यंत्र_बनाओ",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "प्रारंभिक"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "प्रारंभिक"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "घटना_भेजो": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          1,
+          0,
+          0,
+          98,
+          3,
+          2,
+          2,
+          2,
+          2,
+          0,
+          1,
+          0,
+          1,
+          98,
+          38,
+          50,
+          66,
+          0,
+          7,
+          1,
+          0,
+          2,
+          81,
+          64,
+          0,
+          0,
+          2,
+          0,
+          1,
+          0,
+          1,
+          98,
+          2,
+          2,
+          98,
+          3,
+          3,
+          2,
+          1,
+          2,
+          3,
+          38,
+          50,
+          66,
+          0,
+          7,
+          1,
+          0,
+          2,
+          81,
+          64,
+          0,
+          0,
+          2,
+          3,
+          2,
+          1,
+          98,
+          3,
+          4,
+          2,
+          4,
+          2,
+          0,
+          1,
+          0,
+          3,
+          98,
+          38,
+          50,
+          66,
+          0,
+          7,
+          1,
+          0,
+          2,
+          81,
+          64,
+          0,
+          0,
+          2,
+          4,
+          3,
+          5,
+          2,
+          0,
+          1,
+          0,
+          0,
+          2,
+          5,
+          99,
+          2,
+          5,
+          4,
+          2,
+          0,
+          1,
+          0,
+          4,
+          98,
+          1,
+          0,
+          5,
+          2,
+          4,
+          84,
+          1,
+          4,
+          1,
+          0,
+          6,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "वर्तमान"
+          },
+          {
+            "kind": "str",
+            "value": "संक्रमण"
+          },
+          {
+            "kind": "bool",
+            "value": false
+          },
+          {
+            "kind": "str",
+            "value": "अवस्थाएं"
+          },
+          {
+            "kind": "str",
+            "value": "इतिहास"
+          },
+          {
+            "kind": "str",
+            "value": "जोड़ो"
+          },
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "__temp_assign_val",
+          "घटना",
+          "नया_अवस्था",
+          "मानचित्र",
+          "यंत्र",
+          "वर्तमान"
+        ],
+        "name": "घटना_भेजो",
+        "nonlocal_names": [],
+        "num_params": 2,
+        "param_names": [
+          "यंत्र",
+          "घटना"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "यंत्र",
+          "घटना",
+          "वर्तमान",
+          "मानचित्र",
+          "नया_अवस्था",
+          "__temp_assign_val"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "वर्तमान_अवस्था": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          1,
+          0,
+          0,
+          98,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "वर्तमान"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "यंत्र"
+        ],
+        "name": "वर्तमान_अवस्था",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "यंत्र"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "यंत्र"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "संक्रमण_जोड़ो": {
+        "closure_names": [],
+        "code": [
+          2,
+          1,
+          2,
+          0,
+          1,
+          0,
+          0,
+          98,
+          38,
+          50,
+          66,
+          0,
+          21,
+          97,
+          0,
+          3,
+          4,
+          2,
+          0,
+          1,
+          0,
+          0,
+          98,
+          2,
+          1,
+          2,
+          4,
+          99,
+          2,
+          4,
+          4,
+          64,
+          0,
+          0,
+          2,
+          3,
+          3,
+          4,
+          2,
+          0,
+          1,
+          0,
+          0,
+          98,
+          2,
+          1,
+          98,
+          2,
+          2,
+          2,
+          4,
+          99,
+          2,
+          4,
+          4,
+          2,
+          3,
+          2,
+          0,
+          1,
+          0,
+          1,
+          98,
+          38,
+          50,
+          66,
+          0,
+          22,
+          1,
+          0,
+          2,
+          3,
+          4,
+          2,
+          0,
+          1,
+          0,
+          1,
+          98,
+          2,
+          3,
+          2,
+          4,
+          99,
+          2,
+          4,
+          4,
+          64,
+          0,
+          0,
+          2,
+          0,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "संक्रमण"
+          },
+          {
+            "kind": "str",
+            "value": "अवस्थाएं"
+          },
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "__temp_assign_val",
+          "घटना",
+          "यंत्र",
+          "लक्ष्य",
+          "स्रोत"
+        ],
+        "name": "संक्रमण_जोड़ो",
+        "nonlocal_names": [],
+        "num_params": 4,
+        "param_names": [
+          "यंत्र",
+          "स्रोत",
+          "घटना",
+          "लक्ष्य"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "यंत्र",
+          "स्रोत",
+          "घटना",
+          "लक्ष्य",
+          "__temp_assign_val"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      }
+    },
+    "global_names": [],
+    "is_async": false,
+    "local_names": [],
+    "name": "<module>",
+    "nonlocal_names": [],
+    "num_params": 0,
+    "param_names": [],
+    "source_path": "/home/z/my-project/download/VakyaLang/runtime/stdlib/अवस्था_यंत्र.vak",
+    "type_hints": {},
+    "var_names": [
+      "पाई",
+      "अवस्था_यंत्र_बनाओ",
+      "अवस्था_जोड़ो",
+      "संक्रमण_जोड़ो",
+      "घटना_भेजो",
+      "वर्तमान_अवस्था",
+      "अवस्था_इतिहास"
+    ],
+    "varargs_name": null,
+    "vibhakti_signature": null
+  },
+  "format": "vak_bytecode_abi",
+  "version": 1
+}

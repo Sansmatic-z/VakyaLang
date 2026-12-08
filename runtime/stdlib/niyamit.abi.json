@@ -1,0 +1,229 @@
+{
+  "bytecode": {
+    "closure_names": [],
+    "code": [
+      1,
+      0,
+      0,
+      3,
+      0,
+      1,
+      0,
+      1,
+      1,
+      0,
+      2,
+      83,
+      3,
+      1,
+      1,
+      0,
+      3,
+      112,
+      1,
+      0,
+      4,
+      112,
+      255
+    ],
+    "constants": [
+      {
+        "kind": "float",
+        "value": 3.141592653589793
+      },
+      {
+        "kind": "null"
+      },
+      {
+        "kind": "str",
+        "value": "नियमित"
+      },
+      {
+        "kind": "str",
+        "value": "नियमित_अभिव्यक्ति (Regex) पुस्तकालय लोड हुआ।"
+      },
+      {
+        "kind": "str",
+        "value": "\n"
+      }
+    ],
+    "defaults": [],
+    "functions": {
+      "नियमित": {
+        "closure_names": [],
+        "code": [
+          1,
+          0,
+          0,
+          3,
+          0,
+          1,
+          0,
+          1,
+          3,
+          1,
+          82
+        ],
+        "constants": [
+          {
+            "callable_kind": "function",
+            "kind": "callable_ref",
+            "name": "खोज"
+          },
+          {
+            "callable_kind": "function",
+            "kind": "callable_ref",
+            "name": "बदलो"
+          }
+        ],
+        "defaults": [],
+        "functions": {
+          "खोज": {
+            "closure_names": [],
+            "code": [
+              2,
+              3,
+              2,
+              1,
+              2,
+              2,
+              80,
+              2,
+              81
+            ],
+            "constants": [],
+            "defaults": [
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              }
+            ],
+            "functions": {},
+            "global_names": [],
+            "is_async": false,
+            "local_names": [
+              "पाठ",
+              "प्रतिरूप",
+              "स्वयं"
+            ],
+            "name": "खोज",
+            "nonlocal_names": [],
+            "num_params": 3,
+            "param_names": [
+              "स्वयं",
+              "प्रतिरूप",
+              "पाठ"
+            ],
+            "source_path": null,
+            "type_hints": {},
+            "var_names": [
+              "स्वयं",
+              "प्रतिरूप",
+              "पाठ",
+              "रेगेक्स_खोज"
+            ],
+            "varargs_name": null,
+            "vibhakti_signature": null
+          },
+          "बदलो": {
+            "closure_names": [],
+            "code": [
+              2,
+              4,
+              2,
+              1,
+              2,
+              2,
+              2,
+              3,
+              80,
+              3,
+              81
+            ],
+            "constants": [],
+            "defaults": [
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              },
+              {
+                "kind": "no_default"
+              }
+            ],
+            "functions": {},
+            "global_names": [],
+            "is_async": false,
+            "local_names": [
+              "नया_पाठ",
+              "पाठ",
+              "प्रतिरूप",
+              "स्वयं"
+            ],
+            "name": "बदलो",
+            "nonlocal_names": [],
+            "num_params": 4,
+            "param_names": [
+              "स्वयं",
+              "प्रतिरूप",
+              "नया_पाठ",
+              "पाठ"
+            ],
+            "source_path": null,
+            "type_hints": {},
+            "var_names": [
+              "स्वयं",
+              "प्रतिरूप",
+              "नया_पाठ",
+              "पाठ",
+              "रेगेक्स_बदलो"
+            ],
+            "varargs_name": null,
+            "vibhakti_signature": null
+          }
+        },
+        "global_names": [],
+        "is_async": false,
+        "local_names": [],
+        "name": "<class नियमित>",
+        "nonlocal_names": [],
+        "num_params": 0,
+        "param_names": [],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "खोज",
+          "बदलो"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      }
+    },
+    "global_names": [],
+    "is_async": false,
+    "local_names": [],
+    "name": "<module>",
+    "nonlocal_names": [],
+    "num_params": 0,
+    "param_names": [],
+    "source_path": "/home/z/my-project/download/VakyaLang/runtime/stdlib/niyamit.vak",
+    "type_hints": {},
+    "var_names": [
+      "पाई",
+      "नियमित"
+    ],
+    "varargs_name": null,
+    "vibhakti_signature": null
+  },
+  "format": "vak_bytecode_abi",
+  "version": 1
+}

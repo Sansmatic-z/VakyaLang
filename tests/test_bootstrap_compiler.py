@@ -864,15 +864,89 @@ class BootstrapCompilerTests(unittest.TestCase):
             companion_path = bytecode_path.with_suffix(bytecode_path.suffix + ".meta.json")
             companion_path.unlink()
 
-            missing_source_run = self.run_command("vak.py", str(bytecode_path))
-            self.assertNotEqual(missing_source_run.returncode, 0)
-            self.assertIn("अंतः-बाइटकोड", missing_source_run.stderr or missing_source_run.stdout)
+            # Since 2.17.2 the JSON-ABI .vakc container embeds the nested
+            # function bodies, so the compiled file stays runnable with no
+            # source and no companion sidecar (standalone-complete).
+            standalone_run = self.run_command("vak.py", str(bytecode_path))
+            self.assertEqual(
+                standalone_run.returncode,
+                0,
+                msg=standalone_run.stderr or standalone_run.stdout,
+            )
+            self.assertIn("nested-ok", standalone_run.stdout)
 
-            missing_source_runtime_run = self.run_command("runtime/run.py", str(bytecode_path))
-            self.assertNotEqual(missing_source_runtime_run.returncode, 0)
+            standalone_runtime_run = self.run_command("runtime/run.py", str(bytecode_path))
+            self.assertEqual(
+                standalone_runtime_run.returncode,
+                0,
+                msg=standalone_runtime_run.stderr or standalone_runtime_run.stdout,
+            )
+            self.assertIn("nested-ok", standalone_runtime_run.stdout)
+
+    def test_legacy_pickle_vakc_without_sidecar_reports_missing_bodies(self):
+        import pickle
+
+        if str(self.project_root) not in sys.path:
+            sys.path.insert(0, str(self.project_root))
+        from runtime.src.bytecode import Bytecode
+
+        with tempfile.TemporaryDirectory() as tmp:
+            source_path = Path(tmp) / "legacy_compiled.vak"
+            source_path.write_text(
+                "\n".join(
+                    [
+                        "कर्म नमस्ते():",
+                        '    मुद्रय "nested-ok"',
+                        "नमस्ते()",
+                        "",
+                    ]
+                ),
+                encoding="utf-8",
+            )
+
+            compile_result = self.run_command("vak.py", "--compile", str(source_path))
+            self.assertEqual(
+                compile_result.returncode,
+                0,
+                msg=compile_result.stderr or compile_result.stdout,
+            )
+            bytecode = Bytecode.from_bytes(
+                source_path.with_suffix(".vakc").read_bytes()
+            )
+
+            # Recreate the pre-2.17.2 pickle container: no embedded function
+            # bodies and no source reference available at run time.
+            legacy_path = Path(tmp) / "legacy_only.vakc"
+            legacy_path.write_bytes(
+                pickle.dumps(
+                    {
+                        "name": bytecode.name,
+                        "code": bytes(bytecode.code),
+                        "constants": bytecode.constants,
+                        "var_names": bytecode.var_names,
+                        "param_names": bytecode.param_names,
+                        "defaults": bytecode.defaults,
+                        "varargs_name": bytecode.varargs_name,
+                        "num_params": bytecode.num_params,
+                        "global_names": bytecode.global_names,
+                        "nonlocal_names": bytecode.nonlocal_names,
+                        "local_names": bytecode.local_names,
+                        "closure_names": bytecode.closure_names,
+                        "type_hints": bytecode.type_hints,
+                        "source_path": None,
+                    }
+                )
+            )
+
+            missing_everything = self.run_command("vak.py", str(legacy_path))
+            self.assertNotEqual(
+                missing_everything.returncode,
+                0,
+                msg=missing_everything.stdout,
+            )
             self.assertIn(
                 "अंतः-बाइटकोड",
-                missing_source_runtime_run.stderr or missing_source_runtime_run.stdout,
+                missing_everything.stderr or missing_everything.stdout,
             )
 
     def test_compiler_artifact_is_reproducible(self):

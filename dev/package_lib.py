@@ -97,7 +97,8 @@ class VakPackageBuilder:
         if not lib_file.exists():
             raise FileNotFoundError(f"Library not found: {lib_name}")
         
-        # Create package metadata
+        # Create package metadata. The 'sha256' map lets vpm verify every
+        # downloaded file against the digest recorded at pack time.
         metadata = {
             "नाम": lib_name,
             "संस्करण": version,
@@ -107,7 +108,8 @@ class VakPackageBuilder:
             "निर्मित": datetime.now().isoformat(),
             "फाइलें": [f"{lib_name}.vak"],
             "पंक्तियाँ": self.count_lines(str(lib_file)),
-            "हैश": self.calculate_hash(str(lib_file))
+            "हैश": self.calculate_hash(str(lib_file)),
+            "sha256": {f"{lib_name}.vak": self.calculate_hash(str(lib_file))},
         }
         
         # Create temporary directory for package
@@ -178,17 +180,9 @@ Part of the VakyaLang Standard Library.
         """Create complete stdlib bundle"""
         libs = self.get_libraries()
         
-        # Create metadata for bundle
-        metadata = {
-            "नाम": "vakya-stdlib-bundle",
-            "संस्करण": version,
-            "विवरण": "Complete VakyaLang Standard Library Bundle",
-            "लेखक": "Raj Mitra",
-            "लाइसेंस": "AGPL-3.0",
-            "निर्मित": datetime.now().isoformat(),
-            "पुस्तकालय": libs,
-            "कुल_पुस्तकालय": len(libs)
-        }
+        # Copy all library files first so digests cover exactly what ships.
+        included_files: list = []
+        digests: dict = {}
         
         import tempfile
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -200,11 +194,30 @@ Part of the VakyaLang Standard Library.
                 lib_file = self.stdlib_dir / f"{lib}.vak"
                 if lib_file.exists():
                     shutil.copy(lib_file, pkg_dir / f"{lib}.vak")
+                    included_files.append(f"{lib}.vak")
+                    digests[f"{lib}.vak"] = self.calculate_hash(str(lib_file))
             
             # Copy Python bridge
             bridge_file = self.stdlib_dir / "py_bridge.py"
             if bridge_file.exists():
                 shutil.copy(bridge_file, pkg_dir / "py_bridge.py")
+                included_files.append("py_bridge.py")
+                digests["py_bridge.py"] = self.calculate_hash(str(bridge_file))
+            
+            # Create metadata for bundle. 'फाइलें' + 'sha256' make bundle
+            # installs complete and verifiable through vpm's download path.
+            metadata = {
+                "नाम": "vakya-stdlib-bundle",
+                "संस्करण": version,
+                "विवरण": "Complete VakyaLang Standard Library Bundle",
+                "लेखक": "Raj Mitra",
+                "लाइसेंस": "AGPL-3.0",
+                "निर्मित": datetime.now().isoformat(),
+                "पुस्तकालय": libs,
+                "कुल_पुस्तकालय": len(libs),
+                "फाइलें": included_files,
+                "sha256": digests,
+            }
             
             # Write metadata
             with open(pkg_dir / "vakya.json", 'w', encoding='utf-8') as f:

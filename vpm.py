@@ -101,6 +101,31 @@ class VakPackageManager:
         self.registry_url = os.getenv("VPM_REGISTRY", DEFAULT_REGISTRY)
         if not self.registry_url.endswith("/"):
             self.registry_url += "/"
+        self._warn_insecure_registry()
+
+    def _warn_insecure_registry(self) -> None:
+        """Warn when the registry URL is not HTTPS or a local test endpoint.
+
+        Packages are the supply chain of every Vak project; a plaintext HTTP
+        registry would let a network attacker swap package bytes silently.
+        Local HTTP endpoints (localhost/127.0.0.1) are allowed for testing.
+        """
+        try:
+            parsed = urllib.parse.urlparse(self.registry_url)
+        except Exception:
+            return
+        scheme = (parsed.scheme or "").lower()
+        host = (parsed.hostname or "").lower()
+        if scheme == "https":
+            return
+        if scheme == "file":
+            return  # local filesystem registry (offline tests)
+        if scheme in {"http", ""} and host in {"localhost", "127.0.0.1", "::1", ""}:
+            return  # local/offline test registries are fine
+        print(
+            "⚠️  WARNING: registry is not HTTPS: " + self.registry_url +
+            " — package downloads can be tampered with in transit."
+        )
 
     def _ensure_package_dir(self) -> None:
         os.makedirs(self.package_dir, exist_ok=True)
@@ -122,6 +147,9 @@ class VakPackageManager:
         os.makedirs(self._cache_root(), exist_ok=True)
 
     def _metadata_cache_path(self, package_name: str, version: str | None = None) -> str:
+        # Defense in depth: the name is interpolated into a filesystem path,
+        # so it must never contain separators or traversal segments.
+        package_name = self._validate_package_name(package_name)
         version_label = version or "latest"
         safe_version = version_label.replace("/", "_").replace("\\", "_")
         return os.path.join(self._cache_root(), "metadata", f"{package_name}@{safe_version}.json")
@@ -782,19 +810,43 @@ class VakPackageManager:
         
         return packages
     
-    def search(self, query: str) -> List[Dict[str, Any]]:
-        """Search for packages in the registry."""
+    def search(self, query: str) -> Optional[List[Dict[str, Any]]]:
+        """Search for packages in the registry.
+
+        Returns a list of matching packages, an empty list when the registry
+        answered with no matches, or ``None`` when the registry itself could
+        not be reached (the CLI distinguishes these so a dead registry is
+        not reported as an empty one).
+        """
         try:
             url = self.registry_url + "search.json?q=" + urllib.parse.quote(query)
-            with urllib.request.urlopen(url) as response:
+            with urllib.request.urlopen(url, timeout=30) as response:
                 data = json.loads(response.read().decode('utf-8'))
                 return data.get('packages', [])
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                # The default registry (Sansmatic-z/vak-packages) is not live
+                # yet — surface that instead of pretending the registry
+                # answered with zero matches.
+                print(f"❌ Registry unreachable (HTTP 404): {self.registry_url}")
+                print("   The package registry is not live; point VPM_REGISTRY")
+                print("   at a live registry to search it.")
+                return None
+            print(f"❌ Search failed: {e}")
+            return []
         except Exception as e:
             print(f"❌ Search failed: {e}")
             return []
     
     def info(self, package_name: str) -> Optional[Dict[str, Any]]:
         """Get package information."""
+        # Validate before the name touches any path or URL (returns None on
+        # invalid input, matching the documented not-found contract).
+        try:
+            package_name = self._validate_package_name(package_name)
+        except ValueError as e:
+            print(f"❌ Invalid package name: {e}")
+            return None
         # Check if installed
         installed_version = self._get_installed_version(package_name)
         if installed_version:
@@ -812,7 +864,7 @@ class VakPackageManager:
             metadata['स्थिति'] = 'registry'
             return metadata
         except Exception as e:
-            print(f"❌ Package not found: {package_name}")
+            print(f"❌ {e}")
             return None
     
     def _load_manifest(self) -> Optional[Dict[str, Any]]:
@@ -841,13 +893,17 @@ class VakPackageManager:
         try:
             url = f"{self.registry_url}packages/{package_name}/vakya.json"
             req = urllib.request.Request(url, headers={'User-Agent': 'VakPack/1.0'})
-            with urllib.request.urlopen(req) as response:
+            with urllib.request.urlopen(req, timeout=30) as response:
                 metadata = json.loads(response.read().decode('utf-8'))
                 self._cache_metadata(package_name, metadata, version)
                 return metadata
         except urllib.error.HTTPError as e:
             if e.code == 404:
-                raise Exception(f"Package not found: {package_name}")
+                raise Exception(
+                    f"Package not found: {package_name} "
+                    f"({url} returned HTTP 404 — the registry may not be live; "
+                    f"check VPM_REGISTRY)"
+                )
             raise
         except urllib.error.URLError as e:
             # Offline mode - check if package exists in cache
@@ -856,20 +912,58 @@ class VakPackageManager:
                 return cached
             raise Exception(f"Registry unavailable: {e.reason}")
     
+    def _expected_package_digests(self, metadata: Dict, files) -> Dict[str, str]:
+        """Collect SHA256 digests published by the registry, if any.
+
+        Two layouts are understood: a package-level ``sha256`` mapping of
+        ``relative path -> hex digest``, and the single-file ``हैश`` digest
+        written by ``dev/package_lib.py`` for one-file packages.
+        """
+        expected: Dict[str, str] = {}
+        mapping = metadata.get('sha256')
+        if isinstance(mapping, dict):
+            for digest_path, digest_value in mapping.items():
+                try:
+                    normalized = self._safe_relative_path(str(digest_path))
+                except ValueError:
+                    continue
+                if isinstance(digest_value, str) and digest_value.strip():
+                    expected[normalized] = digest_value.strip().lower()
+        if not expected and metadata.get('हैश') and len(files) == 1:
+            single = files[0]
+            if isinstance(single, str):
+                try:
+                    normalized = self._safe_relative_path(single)
+                except ValueError:
+                    return expected
+                expected[normalized] = str(metadata['हैश']).strip().lower()
+        return expected
+
     def _download_package(self, package_name: str, metadata: Dict, package_path: str):
-        """Download package files."""
+        """Download package files, verifying SHA256 digests when published."""
         self._ensure_package_dir()
         os.makedirs(package_path, exist_ok=True)
         
         # Download main package file
         files = metadata.get('फाइलें', [f"{package_name}.vak"])
-        
+        expected_digests = self._expected_package_digests(metadata, files)
+        if not expected_digests:
+            print(
+                "⚠️  Registry metadata carries no SHA256 digests; "
+                "download integrity could not be verified."
+            )
+
+        failed_downloads: List[str] = []
         for file_path in files:
+            normalized = None
             try:
                 normalized = self._safe_relative_path(file_path)
-                url = f"{self.registry_url}packages/{package_name}/{file_path}"
+                # Use the normalized path in the URL: the raw metadata value
+                # could contain traversal segments that point the fetch at
+                # unrelated registry paths.
+                url = f"{self.registry_url}packages/{package_name}/{normalized}"
                 req = urllib.request.Request(url, headers={'User-Agent': 'VakPack/1.0'})
-                with urllib.request.urlopen(req) as response:
+                with urllib.request.urlopen(req, timeout=30) as response:
                     content = response.read().decode('utf-8')
                 
                 dest_path = self._safe_join(package_path, normalized)
@@ -881,6 +975,25 @@ class VakPackageManager:
                     
             except Exception as e:
                 print(f"⚠️  Failed to download {file_path}: {e}")
+                failed_downloads.append(str(file_path))
+                continue
+
+            expected = expected_digests.get(normalized)
+            if expected is not None:
+                actual = self._hash_file(dest_path)
+                if actual != expected:
+                    raise Exception(
+                        f"SHA256 mismatch for {package_name}/{normalized}: "
+                        f"expected {expected}, got {actual}. Installation "
+                        "aborted — the download may be corrupted or tampered with."
+                    )
+        
+        if failed_downloads:
+            raise Exception(
+                f"Package '{package_name}' is incomplete: "
+                f"{len(failed_downloads)} file(s) failed to download "
+                f"({', '.join(failed_downloads)})."
+            )
         
         # Save metadata
         metadata_path = os.path.join(package_path, "vakya.json")
@@ -1043,6 +1156,10 @@ Examples:
             print(f"🔍 Search results for '{args.query}':")
             for pkg in results:
                 print(f"  {pkg.get('नाम')} - {pkg.get('विवरण', '')}")
+        elif results is None:
+            # search() already explained that the registry itself is
+            # unreachable — do not also claim an empty result set.
+            pass
         else:
             print("No packages found")
         success = True

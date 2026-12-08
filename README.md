@@ -1,6 +1,12 @@
 ![3XZXa](https://github.com/user-attachments/assets/180ff2ab-d2c0-4f84-bf64-068c80e1fc77)
 # VakyaLang and Sansmatic
 
+> **Maintained fork:** this repository is a fork of
+> [Sansmatic-z/VakyaLang](https://github.com/Sansmatic-z/VakyaLang),
+> maintained by **Tamal Mitra**. Original language design and implementation
+> credit belongs to Raj Mitra (Visionary RM). Engineering continuity, agent
+> memory, and the bootstrap roadmap live in [`project-memory/`](project-memory/).
+
 VakyaLang is a Sanskrit/Devanagari programming language with a real parser,
 compiler, bytecode VM, stdlib, repair engine, Codex translation system, TUI,
 and proof subsystem. Sansmatic is the proof engine that powers theorem-style
@@ -30,6 +36,29 @@ These surfaces are real and tested where available, but they should not be
 described as production-ready. The runtime JIT currently targets a safe
 computational subset and rejects unsupported bytecode instead of pretending to
 compile it.
+
+## Native Binary (no Python needed)
+
+Since 2.18 the compiler is self-hosting: `compiler/compiler.vak` compiles
+itself to byte-identical artifacts, and the native VM ships with the whole
+60-module stdlib embedded.
+
+```bash
+# build the native VM (Rust, no Python needed at runtime)
+cd native/vakvm-rs && cargo build --release
+
+# compile once (this step needs Python; after it, nothing does)
+python3 vak.py --compile examples/unified_test.vak
+
+# run anywhere — no Python, no source, no stdlib on disk
+./native/vakvm-rs/target/release/vak run examples/unified_test.vakc
+```
+
+Acceptance (machine-checked): `bash scripts/native_acceptance.sh` runs the
+compiled program with Python stripped from PATH and the stdlib sidecars
+removed from disk, and asserts the output matches the Python VM byte for
+byte. Compiler fixed point: `python3 compiler/bootstrap_compiler.py`
+(Stage 6 verifies Gen1 == Gen2 == Gen3 on the native VM).
 
 ## Quick Start
 
@@ -369,9 +398,24 @@ info = vpm.info("http-client")
 
 ## 🔐 Security Considerations
 
-1. **Package Verification**: Packages are downloaded over HTTPS
-2. **No Post-Install Scripts**: VakPack does not execute arbitrary code on install
-3. **Sandboxed Execution**: Packages run within the VakyaLang VM sandbox
+1. **Package Verification**: Packages are downloaded over HTTPS. When the
+   registry publishes SHA256 digests, VakPack verifies every file after
+   download and aborts installation on mismatch; packages packed with this
+   toolchain embed per-file digests. If a registry does not publish digests,
+   VakPack prints a warning that integrity could not be verified.
+2. **No Post-Install Scripts**: VakPack itself does not execute arbitrary
+   code on install, and downloaded archives are validated (size limits, no
+   links/devices, no path traversal). Package *code* still runs with the
+   full capabilities of your user account — treat third-party packages like
+   any other code you execute.
+3. **Python Bridge Gating**: `पायथन_चलाओ` (exec) and `पायथन_मूल्यांकन`
+   (eval) run arbitrary Python and are disabled unless you set
+   `VAK_ALLOW_PYTHON_EXEC=1`. `पायथन_आयात` remains available because the
+   standard library depends on it — audit any package that imports Python
+   modules before trusting it.
+4. **Not a Security Sandbox**: The VakyaLang VM is a language runtime, not a
+   security sandbox. Installing and importing a package means running code
+   on your machine; review it first.
 
 ---
 
@@ -394,9 +438,10 @@ Run `python vpm.py init` to create a manifest.
 
 ## 📚 Related Documentation
 
-- [VakyaLang Language Reference](../docs/language-reference.md)
-- [VakyaLang VM Architecture](../runtime/docs/vm.md)
-- [Creating VakyaLang Packages](../docs/packages.md)
+- [VakyaLang Language Reference](docs/language-reference.md)
+- [VM Architecture & Rust runtime](native/vakvm-rs/README.md)
+- [Creating VakyaLang Packages](docs/packages.md)
+- [Bytecode ABI v1](docs/BYTECODE_ABI_V1.md)
 
 ---
 

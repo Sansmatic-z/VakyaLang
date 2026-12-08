@@ -1,0 +1,2434 @@
+{
+  "bytecode": {
+    "closure_names": [],
+    "code": [
+      1,
+      0,
+      0,
+      3,
+      0,
+      2,
+      1,
+      1,
+      0,
+      1,
+      80,
+      1,
+      3,
+      2,
+      2,
+      1,
+      1,
+      0,
+      2,
+      80,
+      1,
+      3,
+      3,
+      2,
+      1,
+      1,
+      0,
+      3,
+      80,
+      1,
+      3,
+      4,
+      2,
+      1,
+      1,
+      0,
+      4,
+      80,
+      1,
+      3,
+      5,
+      2,
+      1,
+      1,
+      0,
+      5,
+      80,
+      1,
+      3,
+      6,
+      1,
+      0,
+      6,
+      3,
+      7,
+      1,
+      0,
+      7,
+      3,
+      8,
+      1,
+      0,
+      8,
+      3,
+      9,
+      1,
+      0,
+      9,
+      3,
+      10,
+      1,
+      0,
+      10,
+      3,
+      11,
+      1,
+      0,
+      11,
+      3,
+      12,
+      1,
+      0,
+      12,
+      3,
+      13,
+      1,
+      0,
+      13,
+      3,
+      14,
+      1,
+      0,
+      14,
+      3,
+      0,
+      1,
+      0,
+      15,
+      3,
+      15,
+      1,
+      0,
+      16,
+      3,
+      16,
+      1,
+      0,
+      17,
+      3,
+      17,
+      1,
+      0,
+      18,
+      3,
+      18,
+      1,
+      0,
+      19,
+      3,
+      19,
+      1,
+      0,
+      20,
+      3,
+      20,
+      1,
+      0,
+      21,
+      3,
+      21,
+      1,
+      0,
+      22,
+      3,
+      22,
+      1,
+      0,
+      23,
+      3,
+      23,
+      1,
+      0,
+      24,
+      3,
+      24,
+      1,
+      0,
+      25,
+      3,
+      25,
+      1,
+      0,
+      26,
+      3,
+      26,
+      1,
+      0,
+      27,
+      3,
+      27,
+      1,
+      0,
+      28,
+      3,
+      28,
+      1,
+      0,
+      29,
+      3,
+      29,
+      1,
+      0,
+      30,
+      3,
+      30,
+      1,
+      0,
+      31,
+      3,
+      31,
+      1,
+      0,
+      32,
+      3,
+      32,
+      1,
+      0,
+      33,
+      3,
+      33,
+      1,
+      0,
+      34,
+      3,
+      34,
+      1,
+      0,
+      35,
+      3,
+      35,
+      1,
+      0,
+      36,
+      3,
+      36,
+      1,
+      0,
+      37,
+      3,
+      37,
+      1,
+      0,
+      38,
+      3,
+      38,
+      1,
+      0,
+      39,
+      3,
+      39,
+      1,
+      0,
+      40,
+      3,
+      40,
+      1,
+      0,
+      41,
+      3,
+      41,
+      1,
+      0,
+      42,
+      3,
+      42,
+      1,
+      0,
+      43,
+      3,
+      43,
+      1,
+      0,
+      44,
+      3,
+      44,
+      1,
+      0,
+      45,
+      112,
+      1,
+      0,
+      46,
+      112,
+      255
+    ],
+    "constants": [
+      {
+        "kind": "float",
+        "value": 3.141592653589793
+      },
+      {
+        "kind": "str",
+        "value": "random"
+      },
+      {
+        "kind": "str",
+        "value": "math"
+      },
+      {
+        "kind": "str",
+        "value": "time"
+      },
+      {
+        "kind": "str",
+        "value": "os"
+      },
+      {
+        "kind": "str",
+        "value": "os.path"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "यादृच्छा_पूर्णांक"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "यादृच्छा_दशमलव"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "यादृच्छा_परास"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "यादृच्छा_गॉसियन"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "यादृच्छा_चयन"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "यादृच्छा_नमूना"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "यादृच्छा_मिश्रण"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "यादृच्छा_बीज"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "पाई"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "ई"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "वर्गमूल"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "त्रिकोणमिति_साइन"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "त्रिकोणमिति_कोसाइन"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "त्रिकोणमिति_टैन"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "त्रिकोणमिति_आर्कसाइन"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "त्रिकोणमिति_आर्ककोसाइन"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "त्रिकोणमिति_आर्कटैन"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "त्रिकोणमिति_आर्कटैन२"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "घातांक"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "लघुगणक"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "दशमलव_लघुगणक"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "प्राकृतिक_लघुगणक"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "फर्श"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "छत"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "निरपेक्ष"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "क्रमगुणित"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "महत्तम_समापवर्तक"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "लघुत्तम_समापवर्त्य"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "समय_वर्तमान"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "समय_स्थगित"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "समय_स्थानीय"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "समय_फॉर्मेट"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "तंत्र_प्राप्त_वरण"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "तंत्र_सेट_वरण"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "तंत्र_कार्यकारी_पथ"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "तंत्र_पथ_है"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "तंत्र_फ़ाइल_है"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "तंत्र_निर्देशिका_है"
+      },
+      {
+        "callable_kind": "function",
+        "kind": "callable_ref",
+        "name": "तंत्र_पथ_जोड़ो"
+      },
+      {
+        "kind": "str",
+        "value": "पायथन ब्रिज लोड हुआ। (Python bridge loaded.)"
+      },
+      {
+        "kind": "str",
+        "value": "\n"
+      }
+    ],
+    "defaults": [],
+    "functions": {
+      "ई": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          100,
+          0,
+          0,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "e"
+          }
+        ],
+        "defaults": [],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [],
+        "name": "ई",
+        "nonlocal_names": [],
+        "num_params": 0,
+        "param_names": [],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "_पायथन_गणित"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "क्रमगुणित": {
+        "closure_names": [],
+        "code": [
+          2,
+          1,
+          1,
+          0,
+          0,
+          2,
+          2,
+          2,
+          0,
+          80,
+          1,
+          84,
+          1,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "factorial"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "गण"
+        ],
+        "name": "क्रमगुणित",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "गण"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "गण",
+          "_पायथन_गणित",
+          "पूर्णांक_कर"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "घातांक": {
+        "closure_names": [],
+        "code": [
+          2,
+          1,
+          1,
+          0,
+          0,
+          2,
+          0,
+          84,
+          1,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "exp"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "गण"
+        ],
+        "name": "घातांक",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "गण"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "गण",
+          "_पायथन_गणित"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "छत": {
+        "closure_names": [],
+        "code": [
+          2,
+          1,
+          1,
+          0,
+          0,
+          2,
+          0,
+          84,
+          1,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "ceil"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "गण"
+        ],
+        "name": "छत",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "गण"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "गण",
+          "_पायथन_गणित"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "तंत्र_कार्यकारी_पथ": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          1,
+          0,
+          0,
+          84,
+          0,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "getcwd"
+          }
+        ],
+        "defaults": [],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [],
+        "name": "तंत्र_कार्यकारी_पथ",
+        "nonlocal_names": [],
+        "num_params": 0,
+        "param_names": [],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "_पायथन_तंत्र"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "तंत्र_निर्देशिका_है": {
+        "closure_names": [],
+        "code": [
+          2,
+          1,
+          1,
+          0,
+          0,
+          2,
+          0,
+          84,
+          1,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "isdir"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "पथ"
+        ],
+        "name": "तंत्र_निर्देशिका_है",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "पथ"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "पथ",
+          "_पायथन_पथ"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "तंत्र_पथ_जोड़ो": {
+        "closure_names": [],
+        "code": [
+          2,
+          2,
+          1,
+          0,
+          0,
+          2,
+          0,
+          2,
+          1,
+          84,
+          2,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "join"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "पथ१",
+          "पथ२"
+        ],
+        "name": "तंत्र_पथ_जोड़ो",
+        "nonlocal_names": [],
+        "num_params": 2,
+        "param_names": [
+          "पथ१",
+          "पथ२"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "पथ१",
+          "पथ२",
+          "_पायथन_पथ"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "तंत्र_पथ_है": {
+        "closure_names": [],
+        "code": [
+          2,
+          1,
+          1,
+          0,
+          0,
+          2,
+          0,
+          84,
+          1,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "exists"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "पथ"
+        ],
+        "name": "तंत्र_पथ_है",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "पथ"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "पथ",
+          "_पायथन_पथ"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "तंत्र_प्राप्त_वरण": {
+        "closure_names": [],
+        "code": [
+          2,
+          2,
+          1,
+          0,
+          0,
+          2,
+          0,
+          2,
+          1,
+          84,
+          2,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "getenv"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "null"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "डिफ़ॉल्ट",
+          "नाम"
+        ],
+        "name": "तंत्र_प्राप्त_वरण",
+        "nonlocal_names": [],
+        "num_params": 2,
+        "param_names": [
+          "नाम",
+          "डिफ़ॉल्ट"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "नाम",
+          "डिफ़ॉल्ट",
+          "_पायथन_तंत्र"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "तंत्र_फ़ाइल_है": {
+        "closure_names": [],
+        "code": [
+          2,
+          1,
+          1,
+          0,
+          0,
+          2,
+          0,
+          84,
+          1,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "isfile"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "पथ"
+        ],
+        "name": "तंत्र_फ़ाइल_है",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "पथ"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "पथ",
+          "_पायथन_पथ"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "तंत्र_सेट_वरण": {
+        "closure_names": [],
+        "code": [
+          2,
+          1,
+          3,
+          2,
+          2,
+          3,
+          100,
+          0,
+          0,
+          2,
+          0,
+          2,
+          2,
+          99,
+          2,
+          2,
+          4,
+          1,
+          0,
+          1,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "environ"
+          },
+          {
+            "kind": "null"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "__temp_assign_val",
+          "नाम",
+          "मान"
+        ],
+        "name": "तंत्र_सेट_वरण",
+        "nonlocal_names": [],
+        "num_params": 2,
+        "param_names": [
+          "नाम",
+          "मान"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "नाम",
+          "मान",
+          "__temp_assign_val",
+          "_पायथन_तंत्र"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "त्रिकोणमिति_आर्ककोसाइन": {
+        "closure_names": [],
+        "code": [
+          2,
+          1,
+          1,
+          0,
+          0,
+          2,
+          0,
+          84,
+          1,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "acos"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "मान"
+        ],
+        "name": "त्रिकोणमिति_आर्ककोसाइन",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "मान"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "मान",
+          "_पायथन_गणित"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "त्रिकोणमिति_आर्कटैन": {
+        "closure_names": [],
+        "code": [
+          2,
+          1,
+          1,
+          0,
+          0,
+          2,
+          0,
+          84,
+          1,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "atan"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "मान"
+        ],
+        "name": "त्रिकोणमिति_आर्कटैन",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "मान"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "मान",
+          "_पायथन_गणित"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "त्रिकोणमिति_आर्कटैन२": {
+        "closure_names": [],
+        "code": [
+          2,
+          2,
+          1,
+          0,
+          0,
+          2,
+          0,
+          2,
+          1,
+          84,
+          2,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "atan2"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "x",
+          "y"
+        ],
+        "name": "त्रिकोणमिति_आर्कटैन२",
+        "nonlocal_names": [],
+        "num_params": 2,
+        "param_names": [
+          "y",
+          "x"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "y",
+          "x",
+          "_पायथन_गणित"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "त्रिकोणमिति_आर्कसाइन": {
+        "closure_names": [],
+        "code": [
+          2,
+          1,
+          1,
+          0,
+          0,
+          2,
+          0,
+          84,
+          1,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "asin"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "मान"
+        ],
+        "name": "त्रिकोणमिति_आर्कसाइन",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "मान"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "मान",
+          "_पायथन_गणित"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "त्रिकोणमिति_कोसाइन": {
+        "closure_names": [],
+        "code": [
+          2,
+          1,
+          1,
+          0,
+          0,
+          2,
+          0,
+          84,
+          1,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "cos"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "कोण"
+        ],
+        "name": "त्रिकोणमिति_कोसाइन",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "कोण"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "कोण",
+          "_पायथन_गणित"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "त्रिकोणमिति_टैन": {
+        "closure_names": [],
+        "code": [
+          2,
+          1,
+          1,
+          0,
+          0,
+          2,
+          0,
+          84,
+          1,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "tan"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "कोण"
+        ],
+        "name": "त्रिकोणमिति_टैन",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "कोण"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "कोण",
+          "_पायथन_गणित"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "त्रिकोणमिति_साइन": {
+        "closure_names": [],
+        "code": [
+          2,
+          1,
+          1,
+          0,
+          0,
+          2,
+          0,
+          84,
+          1,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "sin"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "कोण"
+        ],
+        "name": "त्रिकोणमिति_साइन",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "कोण"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "कोण",
+          "_पायथन_गणित"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "दशमलव_लघुगणक": {
+        "closure_names": [],
+        "code": [
+          2,
+          1,
+          1,
+          0,
+          0,
+          2,
+          0,
+          84,
+          1,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "log10"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "गण"
+        ],
+        "name": "दशमलव_लघुगणक",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "गण"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "गण",
+          "_पायथन_गणित"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "निरपेक्ष": {
+        "closure_names": [],
+        "code": [
+          2,
+          1,
+          1,
+          0,
+          0,
+          2,
+          0,
+          84,
+          1,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "fabs"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "गण"
+        ],
+        "name": "निरपेक्ष",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "गण"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "गण",
+          "_पायथन_गणित"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "पाई": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          100,
+          0,
+          0,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "pi"
+          }
+        ],
+        "defaults": [],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [],
+        "name": "पाई",
+        "nonlocal_names": [],
+        "num_params": 0,
+        "param_names": [],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "_पायथन_गणित"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "प्राकृतिक_लघुगणक": {
+        "closure_names": [],
+        "code": [
+          2,
+          1,
+          1,
+          0,
+          0,
+          2,
+          0,
+          84,
+          1,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "log"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "गण"
+        ],
+        "name": "प्राकृतिक_लघुगणक",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "गण"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "गण",
+          "_पायथन_गणित"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "फर्श": {
+        "closure_names": [],
+        "code": [
+          2,
+          1,
+          1,
+          0,
+          0,
+          2,
+          0,
+          84,
+          1,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "floor"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "गण"
+        ],
+        "name": "फर्श",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "गण"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "गण",
+          "_पायथन_गणित"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "महत्तम_समापवर्तक": {
+        "closure_names": [],
+        "code": [
+          2,
+          2,
+          1,
+          0,
+          0,
+          2,
+          0,
+          2,
+          1,
+          84,
+          2,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "gcd"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "अ",
+          "ब"
+        ],
+        "name": "महत्तम_समापवर्तक",
+        "nonlocal_names": [],
+        "num_params": 2,
+        "param_names": [
+          "अ",
+          "ब"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "अ",
+          "ब",
+          "_पायथन_गणित"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "यादृच्छा_गॉसियन": {
+        "closure_names": [],
+        "code": [
+          2,
+          2,
+          1,
+          0,
+          0,
+          2,
+          0,
+          2,
+          1,
+          84,
+          2,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "gauss"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "माध्य",
+          "मानक_विचलन"
+        ],
+        "name": "यादृच्छा_गॉसियन",
+        "nonlocal_names": [],
+        "num_params": 2,
+        "param_names": [
+          "माध्य",
+          "मानक_विचलन"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "माध्य",
+          "मानक_विचलन",
+          "_पायथन_रैंडम"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "यादृच्छा_चयन": {
+        "closure_names": [],
+        "code": [
+          2,
+          1,
+          1,
+          0,
+          0,
+          2,
+          0,
+          84,
+          1,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "choice"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "सूची"
+        ],
+        "name": "यादृच्छा_चयन",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "सूची"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "सूची",
+          "_पायथन_रैंडम"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "यादृच्छा_दशमलव": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          1,
+          0,
+          0,
+          84,
+          0,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "random"
+          }
+        ],
+        "defaults": [],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [],
+        "name": "यादृच्छा_दशमलव",
+        "nonlocal_names": [],
+        "num_params": 0,
+        "param_names": [],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "_पायथन_रैंडम"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "यादृच्छा_नमूना": {
+        "closure_names": [],
+        "code": [
+          2,
+          2,
+          1,
+          0,
+          0,
+          2,
+          0,
+          2,
+          1,
+          84,
+          2,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "sample"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "k",
+          "सूची"
+        ],
+        "name": "यादृच्छा_नमूना",
+        "nonlocal_names": [],
+        "num_params": 2,
+        "param_names": [
+          "सूची",
+          "k"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "सूची",
+          "k",
+          "_पायथन_रैंडम"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "यादृच्छा_परास": {
+        "closure_names": [],
+        "code": [
+          2,
+          2,
+          1,
+          0,
+          0,
+          2,
+          0,
+          2,
+          1,
+          84,
+          2,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "uniform"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "अधिकतम",
+          "न्यूनतम"
+        ],
+        "name": "यादृच्छा_परास",
+        "nonlocal_names": [],
+        "num_params": 2,
+        "param_names": [
+          "न्यूनतम",
+          "अधिकतम"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "न्यूनतम",
+          "अधिकतम",
+          "_पायथन_रैंडम"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "यादृच्छा_पूर्णांक": {
+        "closure_names": [],
+        "code": [
+          2,
+          2,
+          1,
+          0,
+          0,
+          2,
+          0,
+          2,
+          1,
+          84,
+          2,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "randint"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "अधिकतम",
+          "न्यूनतम"
+        ],
+        "name": "यादृच्छा_पूर्णांक",
+        "nonlocal_names": [],
+        "num_params": 2,
+        "param_names": [
+          "न्यूनतम",
+          "अधिकतम"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "न्यूनतम",
+          "अधिकतम",
+          "_पायथन_रैंडम"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "यादृच्छा_बीज": {
+        "closure_names": [],
+        "code": [
+          2,
+          1,
+          1,
+          0,
+          0,
+          2,
+          0,
+          84,
+          1,
+          4,
+          1,
+          0,
+          1,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "seed"
+          },
+          {
+            "kind": "null"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "बीज"
+        ],
+        "name": "यादृच्छा_बीज",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "बीज"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "बीज",
+          "_पायथन_रैंडम"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "यादृच्छा_मिश्रण": {
+        "closure_names": [],
+        "code": [
+          2,
+          1,
+          1,
+          0,
+          0,
+          2,
+          0,
+          84,
+          1,
+          4,
+          2,
+          0,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "shuffle"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "सूची"
+        ],
+        "name": "यादृच्छा_मिश्रण",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "सूची"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "सूची",
+          "_पायथन_रैंडम"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "लघुगणक": {
+        "closure_names": [],
+        "code": [
+          2,
+          1,
+          2,
+          2,
+          80,
+          0,
+          32,
+          66,
+          0,
+          13,
+          2,
+          3,
+          1,
+          0,
+          0,
+          2,
+          0,
+          84,
+          1,
+          81,
+          64,
+          0,
+          12,
+          2,
+          3,
+          1,
+          0,
+          0,
+          2,
+          0,
+          2,
+          1,
+          84,
+          2,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "log"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "आधार",
+          "गण"
+        ],
+        "name": "लघुगणक",
+        "nonlocal_names": [],
+        "num_params": 2,
+        "param_names": [
+          "गण",
+          "आधार"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "गण",
+          "आधार",
+          "ई",
+          "_पायथन_गणित"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "लघुत्तम_समापवर्त्य": {
+        "closure_names": [],
+        "code": [
+          2,
+          2,
+          1,
+          0,
+          0,
+          2,
+          0,
+          2,
+          1,
+          84,
+          2,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "lcm"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "अ",
+          "ब"
+        ],
+        "name": "लघुत्तम_समापवर्त्य",
+        "nonlocal_names": [],
+        "num_params": 2,
+        "param_names": [
+          "अ",
+          "ब"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "अ",
+          "ब",
+          "_पायथन_गणित"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "वर्गमूल": {
+        "closure_names": [],
+        "code": [
+          2,
+          1,
+          1,
+          0,
+          0,
+          2,
+          0,
+          84,
+          1,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "sqrt"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "गण"
+        ],
+        "name": "वर्गमूल",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "गण"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "गण",
+          "_पायथन_गणित"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "समय_फॉर्मेट": {
+        "closure_names": [],
+        "code": [
+          2,
+          2,
+          1,
+          0,
+          0,
+          2,
+          1,
+          2,
+          0,
+          84,
+          2,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "strftime"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          },
+          {
+            "kind": "str",
+            "value": "%Y-%m-%d %H:%M:%S"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "प्रारूप",
+          "समय_वस्तु"
+        ],
+        "name": "समय_फॉर्मेट",
+        "nonlocal_names": [],
+        "num_params": 2,
+        "param_names": [
+          "समय_वस्तु",
+          "प्रारूप"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "समय_वस्तु",
+          "प्रारूप",
+          "_पायथन_समय"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "समय_वर्तमान": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          1,
+          0,
+          0,
+          84,
+          0,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "time"
+          }
+        ],
+        "defaults": [],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [],
+        "name": "समय_वर्तमान",
+        "nonlocal_names": [],
+        "num_params": 0,
+        "param_names": [],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "_पायथन_समय"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "समय_स्थगित": {
+        "closure_names": [],
+        "code": [
+          2,
+          1,
+          1,
+          0,
+          0,
+          2,
+          0,
+          84,
+          1,
+          4,
+          1,
+          0,
+          1,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "sleep"
+          },
+          {
+            "kind": "null"
+          }
+        ],
+        "defaults": [
+          {
+            "kind": "no_default"
+          }
+        ],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [
+          "सेकंड"
+        ],
+        "name": "समय_स्थगित",
+        "nonlocal_names": [],
+        "num_params": 1,
+        "param_names": [
+          "सेकंड"
+        ],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "सेकंड",
+          "_पायथन_समय"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      },
+      "समय_स्थानीय": {
+        "closure_names": [],
+        "code": [
+          2,
+          0,
+          1,
+          0,
+          0,
+          84,
+          0,
+          81
+        ],
+        "constants": [
+          {
+            "kind": "str",
+            "value": "localtime"
+          }
+        ],
+        "defaults": [],
+        "functions": {},
+        "global_names": [],
+        "is_async": false,
+        "local_names": [],
+        "name": "समय_स्थानीय",
+        "nonlocal_names": [],
+        "num_params": 0,
+        "param_names": [],
+        "source_path": null,
+        "type_hints": {},
+        "var_names": [
+          "_पायथन_समय"
+        ],
+        "varargs_name": null,
+        "vibhakti_signature": null
+      }
+    },
+    "global_names": [],
+    "is_async": false,
+    "local_names": [],
+    "name": "<module>",
+    "nonlocal_names": [],
+    "num_params": 0,
+    "param_names": [],
+    "source_path": "/home/z/my-project/download/VakyaLang/runtime/stdlib/py_bridge.vak",
+    "type_hints": {},
+    "var_names": [
+      "पाई",
+      "पायथन_आयात",
+      "_पायथन_रैंडम",
+      "_पायथन_गणित",
+      "_पायथन_समय",
+      "_पायथन_तंत्र",
+      "_पायथन_पथ",
+      "यादृच्छा_पूर्णांक",
+      "यादृच्छा_दशमलव",
+      "यादृच्छा_परास",
+      "यादृच्छा_गॉसियन",
+      "यादृच्छा_चयन",
+      "यादृच्छा_नमूना",
+      "यादृच्छा_मिश्रण",
+      "यादृच्छा_बीज",
+      "ई",
+      "वर्गमूल",
+      "त्रिकोणमिति_साइन",
+      "त्रिकोणमिति_कोसाइन",
+      "त्रिकोणमिति_टैन",
+      "त्रिकोणमिति_आर्कसाइन",
+      "त्रिकोणमिति_आर्ककोसाइन",
+      "त्रिकोणमिति_आर्कटैन",
+      "त्रिकोणमिति_आर्कटैन२",
+      "घातांक",
+      "लघुगणक",
+      "दशमलव_लघुगणक",
+      "प्राकृतिक_लघुगणक",
+      "फर्श",
+      "छत",
+      "निरपेक्ष",
+      "क्रमगुणित",
+      "महत्तम_समापवर्तक",
+      "लघुत्तम_समापवर्त्य",
+      "समय_वर्तमान",
+      "समय_स्थगित",
+      "समय_स्थानीय",
+      "समय_फॉर्मेट",
+      "तंत्र_प्राप्त_वरण",
+      "तंत्र_सेट_वरण",
+      "तंत्र_कार्यकारी_पथ",
+      "तंत्र_पथ_है",
+      "तंत्र_फ़ाइल_है",
+      "तंत्र_निर्देशिका_है",
+      "तंत्र_पथ_जोड़ो"
+    ],
+    "varargs_name": null,
+    "vibhakti_signature": null
+  },
+  "format": "vak_bytecode_abi",
+  "version": 1
+}

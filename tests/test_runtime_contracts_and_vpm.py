@@ -1,4 +1,5 @@
 import contextlib
+import hashlib
 import io
 import json
 import os
@@ -9,6 +10,7 @@ import tempfile
 import unittest
 import warnings
 from pathlib import Path
+from unittest import mock
 
 from runtime.src.compiler import Compiler
 from runtime.src.errors import CompileError, VMError, format_vak_error
@@ -356,6 +358,61 @@ class RuntimeContractsAndVpmTests(unittest.TestCase):
             self.assertFalse(manager.install_from_file(archive_path))
             self.assertFalse(os.path.exists(os.path.join(temp_dir, "evil.txt")))
 
+    def test_vpm_info_rejects_traversal_package_name(self):
+        # Regression: info() used the raw name for the metadata cache path,
+        # so a hostile name combined with a hostile registry could write
+        # outside the project directory. Validation must short-circuit first.
+        with tempfile.TemporaryDirectory() as temp_dir:
+            manager = VakPackageManager(cwd=temp_dir)
+            with mock.patch.dict(os.environ, {"VPM_REGISTRY": "https://example.invalid/"}):
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    result = manager.info("../../evil")
+            self.assertIsNone(result)
+            self.assertIn("Invalid package name", buf.getvalue())
+            # Nothing escaped the project directory.
+            self.assertFalse((Path(temp_dir).parent / "evil@latest.json").exists())
+            self.assertFalse(os.path.exists(os.path.join(temp_dir, ".vak_cache", "vpm", "metadata")))
+
+    def test_vpm_metadata_cache_path_rejects_unsafe_names(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            manager = VakPackageManager(cwd=temp_dir)
+            with self.assertRaises(ValueError):
+                manager._metadata_cache_path("../evil")
+            with self.assertRaises(ValueError):
+                manager._metadata_cache_path("a/b")
+            # Hostile versions are sanitized by slash replacement, so the
+            # resulting path must still land inside the cache root.
+            versioned = manager._metadata_cache_path("ok", version="1.0/../../x")
+            self.assertEqual(
+                os.path.commonpath([versioned, manager._cache_root()]),
+                manager._cache_root(),
+            )
+            # A legitimate Devanagari name must keep working.
+            path = manager._metadata_cache_path("लॉगर", version="3.0.0")
+            self.assertIn("लॉगर@3.0.0.json", path)
+
+    def test_vpm_warns_on_non_https_registry(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            with mock.patch.dict(os.environ, {"VPM_REGISTRY": "http://evil.example.com/"}):
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    manager = VakPackageManager(cwd=temp_dir)
+            self.assertIn("not HTTPS", buf.getvalue())
+
+    def test_vpm_silent_on_https_and_local_registries(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                VakPackageManager(cwd=temp_dir)  # default HTTPS registry
+            self.assertNotIn("not HTTPS", buf.getvalue())
+
+            buf = io.StringIO()
+            with mock.patch.dict(os.environ, {"VPM_REGISTRY": "http://127.0.0.1:8080/"}):
+                with contextlib.redirect_stdout(buf):
+                    VakPackageManager(cwd=temp_dir)
+            self.assertNotIn("not HTTPS", buf.getvalue())
+
     def test_format_vak_error_uses_bilingual_categories(self):
         compile_error = CompileError("गलत", 3)
         runtime_error = VMError("boom")
@@ -386,6 +443,130 @@ class RuntimeContractsAndVpmTests(unittest.TestCase):
             self.assertEqual(completed.returncode, 0, msg=completed.stderr or completed.stdout)
             package_path = Path(temp_dir) / "रंग_पुस्तकालय-1.0.0.tar.gz"
             self.assertTrue(package_path.exists(), msg=completed.stdout)
+
+    def _build_registry_project(self, temp_dir: str, metadata: dict) -> VakPackageManager:
+        """Offline install project: metadata via registry.json, files via file://."""
+        manager = VakPackageManager(cwd=temp_dir)
+        manager.init()
+        reg_dir = os.path.join(temp_dir, "reg")
+        os.makedirs(os.path.join(reg_dir, "packages", "demo"), exist_ok=True)
+        with open(
+            os.path.join(reg_dir, "packages", "demo", "demo.vak"), "w", encoding="utf-8"
+        ) as module_file:
+            module_file.write("कर्म दुगुना(x):\n    प्रत्यागच्छ x * २\n")
+        with open(
+            os.path.join(manager.package_dir, "registry.json"), "w", encoding="utf-8"
+        ) as registry_file:
+            json.dump({"demo": metadata}, registry_file, ensure_ascii=False)
+        manager.registry_url = "file://" + reg_dir + "/"
+        return manager
+
+    def test_download_verifies_published_sha256_digests(self):
+        content = "कर्म दुगुना(x):\n    प्रत्यागच्छ x * २\n"
+        digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
+        with tempfile.TemporaryDirectory() as temp_dir:
+            manager = self._build_registry_project(
+                temp_dir,
+                {
+                    "नाम": "demo",
+                    "संस्करण": "1.0.0",
+                    "फाइलें": ["demo.vak"],
+                    "sha256": {"demo.vak": digest},
+                    "निर्भरताएँ": {},
+                },
+            )
+            buffer = io.StringIO()
+            with contextlib.redirect_stdout(buffer):
+                self.assertTrue(manager.install("demo"))
+            output = buffer.getvalue()
+            self.assertIn(
+                os.path.join(manager.package_dir, "demo", "demo.vak"),
+                [os.path.join(root, name) for root, _, files in os.walk(manager.package_dir) for name in files],
+            )
+            self.assertNotIn("could not be verified", output)
+
+    def test_download_aborts_on_sha256_mismatch_and_cleans_up(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            manager = self._build_registry_project(
+                temp_dir,
+                {
+                    "नाम": "demo",
+                    "संस्करण": "1.0.0",
+                    "फाइलें": ["demo.vak"],
+                    "sha256": {"demo.vak": "f" * 64},
+                    "निर्भरताएँ": {},
+                },
+            )
+            buffer = io.StringIO()
+            with contextlib.redirect_stdout(buffer):
+                self.assertFalse(manager.install("demo"))
+            self.assertIn("SHA256 mismatch", buffer.getvalue())
+            self.assertFalse(
+                os.path.exists(os.path.join(manager.package_dir, "demo")),
+                msg="failed install must leave no partial package behind",
+            )
+
+    def test_download_warns_when_registry_publishes_no_digests(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            manager = self._build_registry_project(
+                temp_dir,
+                {
+                    "नाम": "demo",
+                    "संस्करण": "1.0.0",
+                    "फाइलें": ["demo.vak"],
+                    "निर्भरताएँ": {},
+                },
+            )
+            buffer = io.StringIO()
+            with contextlib.redirect_stdout(buffer):
+                self.assertTrue(manager.install("demo"))
+            self.assertIn("no SHA256 digests", buffer.getvalue())
+
+    def test_download_fails_when_declared_files_are_missing(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            manager = self._build_registry_project(
+                temp_dir,
+                {
+                    "नाम": "demo",
+                    "संस्करण": "1.0.0",
+                    "फाइलें": ["demo.vak", "extra.vak"],
+                    "निर्भरताएँ": {},
+                },
+            )
+            buffer = io.StringIO()
+            with contextlib.redirect_stdout(buffer):
+                self.assertFalse(manager.install("demo"))
+            self.assertIn("incomplete", buffer.getvalue())
+            self.assertFalse(
+                os.path.exists(os.path.join(manager.package_dir, "demo"))
+            )
+
+    def test_python_bridge_exec_gate_requires_consent(self):
+        repo_root = Path(__file__).resolve().parents[1]
+        stdlib_dir = os.path.join(str(repo_root), "runtime", "stdlib")
+        if stdlib_dir not in sys.path:
+            sys.path.insert(0, stdlib_dir)
+        import py_bridge
+
+        env_without_consent = {
+            key: value
+            for key, value in os.environ.items()
+            if key != py_bridge.EXEC_CONSENT_ENV_VAR
+        }
+        with mock.patch.dict(os.environ, env_without_consent, clear=True):
+            with self.assertRaises(py_bridge.PythonBridgeError):
+                py_bridge.पायथन_चलाओ("value = 5")
+            with self.assertRaises(py_bridge.PythonBridgeError):
+                py_bridge.पायथन_मूल्यांकन("1 + 1")
+            # आयात stays available: the standard library depends on it.
+            wrapper = py_bridge.पायथन_आयात("math")
+            self.assertIsNotNone(wrapper)
+
+        with mock.patch.dict(
+            os.environ, {py_bridge.EXEC_CONSENT_ENV_VAR: "1"}
+        ):
+            self.assertEqual(py_bridge.पायथन_मूल्यांकन("21 * 2"), 42)
+            py_bridge.पायथन_चलाओ("value = 5")  # must not raise with consent
 
 
 if __name__ == "__main__":
