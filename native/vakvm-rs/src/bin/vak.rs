@@ -10,6 +10,8 @@ use std::process::ExitCode;
 use vakvm_rs::abi::AbiEnvelope;
 use vakvm_rs::vm::Vm;
 
+const VM_STACK_SIZE_BYTES: usize = 16 * 1024 * 1024;
+
 fn usage() -> ExitCode {
     eprintln!("usage: vak run <program.vakc>");
     eprintln!("       vak <program.vakc>");
@@ -24,7 +26,6 @@ fn execute(path: &str) -> ExitCode {
             return ExitCode::from(1);
         }
     };
-
     let mut vm = Vm::new();
     let bytecode = std::rc::Rc::new(envelope.bytecode);
     match vm.run(bytecode) {
@@ -44,12 +45,21 @@ fn execute(path: &str) -> ExitCode {
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().skip(1).collect();
-    match args.first().map(String::as_str) {
+    let path = match args.first().map(String::as_str) {
         Some("run") => match args.get(1) {
-            Some(path) => execute(path),
-            None => usage(),
+            Some(p) => p.clone(),
+            None => return usage(),
         },
-        Some(path) => execute(path),
-        None => usage(),
-    }
+        Some(p) => p.to_string(),
+        None => return usage(),
+    };
+    std::thread::Builder::new()
+        .name("vak-main".to_string())
+        .stack_size(VM_STACK_SIZE_BYTES)
+        .spawn(move || execute(&path))
+        .map(|handle| handle.join().unwrap_or_else(|_| ExitCode::from(1)))
+        .unwrap_or_else(|err| {
+            eprintln!("vak: failed to spawn VM thread: {err}");
+            ExitCode::from(1)
+        })
 }

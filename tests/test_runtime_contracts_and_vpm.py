@@ -458,7 +458,7 @@ class RuntimeContractsAndVpmTests(unittest.TestCase):
             os.path.join(manager.package_dir, "registry.json"), "w", encoding="utf-8"
         ) as registry_file:
             json.dump({"demo": metadata}, registry_file, ensure_ascii=False)
-        manager.registry_url = "file://" + reg_dir + "/"
+        manager.registry_url = Path(reg_dir).as_uri().rstrip("/") + "/"
         return manager
 
     def test_download_verifies_published_sha256_digests(self):

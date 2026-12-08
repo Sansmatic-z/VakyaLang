@@ -214,7 +214,7 @@ def bootstrap():
     print("\n📌 Stage 4: Verifying source/compiled bootstrap driver compilation...")
 
     with tempfile.TemporaryDirectory() as temp_dir:
-        temp_root = Path(temp_dir)
+        temp_root = Path(temp_dir).resolve()
         sample_source = temp_root / "bootstrap_sample.vak"
         sample_source.write_text(
             "\n".join(
@@ -450,7 +450,7 @@ def bootstrap():
         sys.exit(1)
 
     with tempfile.TemporaryDirectory() as temp_dir:
-        temp_root = Path(temp_dir)
+        temp_root = Path(temp_dir).resolve()
         repro_source_a = temp_root / "source_repro_a.vakc"
         repro_source_b = temp_root / "source_repro_b.vakc"
         repro_compiled_a = temp_root / "compiled_repro_a.vakc"
@@ -491,7 +491,8 @@ def bootstrap():
     # SHA-256 — no Python bridge), so a match here proves the Vak-written
     # compiler is a genuine fixed point under the native runtime.
     # ──────────────────────────────────────────────────────────────────────
-    native_binary = os.path.join(vaklan_root, "native", "vakvm-rs", "target", "release", "vakvm_exec")
+    native_exe = "vakvm_exec.exe" if os.name == "nt" else "vakvm_exec"
+    native_binary = os.path.join(vaklan_root, "native", "vakvm-rs", "target", "release", native_exe)
     stage6_skipped = False
     if not os.path.exists(native_binary):
         stage6_skipped = True
@@ -502,7 +503,7 @@ def bootstrap():
     else:
         print("\n📌 Stage 6: Fixed-point check (native VM runs the compiled compiler)...")
         with tempfile.TemporaryDirectory() as temp_dir:
-            temp_root = Path(temp_dir)
+            temp_root = Path(temp_dir).resolve()
             gen2_vakc = temp_root / "gen2.vakc"
             gen3_vakc = temp_root / "gen3.vakc"
 

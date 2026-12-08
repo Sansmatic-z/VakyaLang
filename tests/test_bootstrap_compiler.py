@@ -68,7 +68,7 @@ class BootstrapCompilerTests(unittest.TestCase):
 
     def test_source_bootstrap_driver_compiles_fixture_and_matches_python(self):
         with tempfile.TemporaryDirectory() as tmp:
-            source_path = Path(tmp) / "fixture.vak"
+            source_path = Path(tmp).resolve() / "fixture.vak"
             source_path.write_text(
                 "\n".join(
                     [
@@ -86,7 +86,7 @@ class BootstrapCompilerTests(unittest.TestCase):
             expected_vakc = source_path.with_suffix(".vakc")
             expected_meta = expected_vakc.with_suffix(expected_vakc.suffix + ".meta.json")
 
-            output_vakc = Path(tmp) / "from_source_driver.vakc"
+            output_vakc = Path(tmp).resolve() / "from_source_driver.vakc"
             result = self.run_bootstrap_driver(
                 "compiler/compiler.vak",
                 input_path=str(source_path),
@@ -113,7 +113,7 @@ class BootstrapCompilerTests(unittest.TestCase):
         canonical_meta = canonical_vakc.with_suffix(canonical_vakc.suffix + ".meta.json")
 
         with tempfile.TemporaryDirectory() as tmp:
-            output_vakc = Path(tmp) / "self_from_compiled_driver.vakc"
+            output_vakc = Path(tmp).resolve() / "self_from_compiled_driver.vakc"
             result = self.run_bootstrap_driver(
                 str(canonical_vakc),
                 input_path=str(compiler_source),
@@ -128,8 +128,8 @@ class BootstrapCompilerTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256(canonical_vakc.read_bytes()).hexdigest(), hashlib.sha256(output_vakc.read_bytes()).hexdigest())
             self.assertEqual(hashlib.sha256(canonical_meta.read_bytes()).hexdigest(), hashlib.sha256(output_meta.read_bytes()).hexdigest())
 
-            repro_a = Path(tmp) / "repro_a.vakc"
-            repro_b = Path(tmp) / "repro_b.vakc"
+            repro_a = Path(tmp).resolve() / "repro_a.vakc"
+            repro_b = Path(tmp).resolve() / "repro_b.vakc"
             repro_result = self.run_bootstrap_driver(
                 str(canonical_vakc),
                 input_path=str(compiler_source),
@@ -143,7 +143,7 @@ class BootstrapCompilerTests(unittest.TestCase):
 
     def test_vak_bootstrap_driver_assemble_mode_emits_runnable_artifact(self):
         with tempfile.TemporaryDirectory() as tmp:
-            spec_path = Path(tmp) / "assembly_spec.json"
+            spec_path = Path(tmp).resolve() / "assembly_spec.json"
             spec_path.write_text(
                 """
 {
@@ -159,7 +159,7 @@ class BootstrapCompilerTests(unittest.TestCase):
                 encoding="utf-8",
             )
 
-            output_vakc = Path(tmp) / "assembled.vakc"
+            output_vakc = Path(tmp).resolve() / "assembled.vakc"
             env = self.env.copy()
             env["VAK_BOOTSTRAP_MODE"] = "assemble"
             env["VAK_BOOTSTRAP_SPEC"] = str(spec_path)
@@ -184,7 +184,7 @@ class BootstrapCompilerTests(unittest.TestCase):
 
     def test_native_subset_source_driver_matches_python_for_supported_program(self):
         with tempfile.TemporaryDirectory() as tmp:
-            source_path = Path(tmp) / "native_subset.vak"
+            source_path = Path(tmp).resolve() / "native_subset.vak"
             source_path.write_text(
                 "\n".join(
                     [
@@ -204,7 +204,7 @@ class BootstrapCompilerTests(unittest.TestCase):
             expected_vakc = source_path.with_suffix(".vakc")
             expected_meta = expected_vakc.with_suffix(expected_vakc.suffix + ".meta.json")
 
-            output_vakc = Path(tmp) / "native_from_source.vakc"
+            output_vakc = Path(tmp).resolve() / "native_from_source.vakc"
             result = self.run_bootstrap_driver(
                 "compiler/compiler.vak",
                 input_path=str(source_path),
@@ -230,7 +230,7 @@ class BootstrapCompilerTests(unittest.TestCase):
         canonical_vakc = compiler_source.with_suffix(".vakc")
 
         with tempfile.TemporaryDirectory() as tmp:
-            source_path = Path(tmp) / "native_subset_compiled.vak"
+            source_path = Path(tmp).resolve() / "native_subset_compiled.vak"
             source_path.write_text(
                 "\n".join(
                     [
@@ -243,7 +243,7 @@ class BootstrapCompilerTests(unittest.TestCase):
                 encoding="utf-8",
             )
 
-            output_vakc = Path(tmp) / "native_from_compiled_driver.vakc"
+            output_vakc = Path(tmp).resolve() / "native_from_compiled_driver.vakc"
             result = self.run_bootstrap_driver(
                 str(canonical_vakc),
                 input_path=str(source_path),
@@ -257,8 +257,8 @@ class BootstrapCompilerTests(unittest.TestCase):
             self.assertEqual(run_result.returncode, 0, msg=run_result.stderr or run_result.stdout)
             self.assertIn("10", run_result.stdout)
 
-            repro_a = Path(tmp) / "native_repro_a.vakc"
-            repro_b = Path(tmp) / "native_repro_b.vakc"
+            repro_a = Path(tmp).resolve() / "native_repro_a.vakc"
+            repro_b = Path(tmp).resolve() / "native_repro_b.vakc"
             repro_result = self.run_bootstrap_driver(
                 str(canonical_vakc),
                 input_path=str(source_path),
@@ -272,7 +272,7 @@ class BootstrapCompilerTests(unittest.TestCase):
 
     def test_native_subset_function_calls_match_python(self):
         with tempfile.TemporaryDirectory() as tmp:
-            source_path = Path(tmp) / "native_function_subset.vak"
+            source_path = Path(tmp).resolve() / "native_function_subset.vak"
             source_path.write_text(
                 "\n".join(
                     [
@@ -290,7 +290,7 @@ class BootstrapCompilerTests(unittest.TestCase):
             expected_vakc = source_path.with_suffix(".vakc")
             expected_meta = expected_vakc.with_suffix(expected_vakc.suffix + ".meta.json")
 
-            output_vakc = Path(tmp) / "native_function_from_source.vakc"
+            output_vakc = Path(tmp).resolve() / "native_function_from_source.vakc"
             result = self.run_bootstrap_driver(
                 "compiler/compiler.vak",
                 input_path=str(source_path),
@@ -310,7 +310,7 @@ class BootstrapCompilerTests(unittest.TestCase):
 
     def test_native_subset_control_flow_matches_python(self):
         with tempfile.TemporaryDirectory() as tmp:
-            source_path = Path(tmp) / "native_control_flow.vak"
+            source_path = Path(tmp).resolve() / "native_control_flow.vak"
             source_path.write_text(
                 "\n".join(
                     [
@@ -334,7 +334,7 @@ class BootstrapCompilerTests(unittest.TestCase):
             expected_vakc = source_path.with_suffix(".vakc")
             expected_meta = expected_vakc.with_suffix(expected_vakc.suffix + ".meta.json")
 
-            output_vakc = Path(tmp) / "native_control_flow_from_source.vakc"
+            output_vakc = Path(tmp).resolve() / "native_control_flow_from_source.vakc"
             result = self.run_bootstrap_driver(
                 "compiler/compiler.vak",
                 input_path=str(source_path),
@@ -359,7 +359,7 @@ class BootstrapCompilerTests(unittest.TestCase):
         canonical_vakc = compiler_source.with_suffix(".vakc")
 
         with tempfile.TemporaryDirectory() as tmp:
-            source_path = Path(tmp) / "native_recursive_subset.vak"
+            source_path = Path(tmp).resolve() / "native_recursive_subset.vak"
             source_path.write_text(
                 "\n".join(
                     [
@@ -380,7 +380,7 @@ class BootstrapCompilerTests(unittest.TestCase):
             expected_vakc = source_path.with_suffix(".vakc")
             expected_meta = expected_vakc.with_suffix(expected_vakc.suffix + ".meta.json")
 
-            output_vakc = Path(tmp) / "native_recursive_from_compiled_driver.vakc"
+            output_vakc = Path(tmp).resolve() / "native_recursive_from_compiled_driver.vakc"
             result = self.run_bootstrap_driver(
                 str(canonical_vakc),
                 input_path=str(source_path),
@@ -394,8 +394,8 @@ class BootstrapCompilerTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256(expected_vakc.read_bytes()).hexdigest(), hashlib.sha256(output_vakc.read_bytes()).hexdigest())
             self.assertEqual(hashlib.sha256(expected_meta.read_bytes()).hexdigest(), hashlib.sha256(output_meta.read_bytes()).hexdigest())
 
-            repro_a = Path(tmp) / "native_recursive_repro_a.vakc"
-            repro_b = Path(tmp) / "native_recursive_repro_b.vakc"
+            repro_a = Path(tmp).resolve() / "native_recursive_repro_a.vakc"
+            repro_b = Path(tmp).resolve() / "native_recursive_repro_b.vakc"
             repro_result = self.run_bootstrap_driver(
                 str(canonical_vakc),
                 input_path=str(source_path),
@@ -418,7 +418,7 @@ class BootstrapCompilerTests(unittest.TestCase):
         canonical_vakc = compiler_source.with_suffix(".vakc")
 
         with tempfile.TemporaryDirectory() as tmp:
-            source_path = Path(tmp) / "native_collection_subset.vak"
+            source_path = Path(tmp).resolve() / "native_collection_subset.vak"
             source_path.write_text(
                 "\n".join(
                     [
@@ -444,7 +444,7 @@ class BootstrapCompilerTests(unittest.TestCase):
             expected_vakc = source_path.with_suffix(".vakc")
             expected_meta = expected_vakc.with_suffix(expected_vakc.suffix + ".meta.json")
 
-            output_vakc = Path(tmp) / "native_collection_from_compiled_driver.vakc"
+            output_vakc = Path(tmp).resolve() / "native_collection_from_compiled_driver.vakc"
             result = self.run_bootstrap_driver(
                 str(canonical_vakc),
                 input_path=str(source_path),
@@ -458,8 +458,8 @@ class BootstrapCompilerTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256(expected_vakc.read_bytes()).hexdigest(), hashlib.sha256(output_vakc.read_bytes()).hexdigest())
             self.assertEqual(hashlib.sha256(expected_meta.read_bytes()).hexdigest(), hashlib.sha256(output_meta.read_bytes()).hexdigest())
 
-            repro_a = Path(tmp) / "native_collection_repro_a.vakc"
-            repro_b = Path(tmp) / "native_collection_repro_b.vakc"
+            repro_a = Path(tmp).resolve() / "native_collection_repro_a.vakc"
+            repro_b = Path(tmp).resolve() / "native_collection_repro_b.vakc"
             repro_result = self.run_bootstrap_driver(
                 str(canonical_vakc),
                 input_path=str(source_path),
@@ -478,7 +478,7 @@ class BootstrapCompilerTests(unittest.TestCase):
 
     def test_native_subset_collection_defaults_match_python(self):
         with tempfile.TemporaryDirectory() as tmp:
-            source_path = Path(tmp) / "native_default_subset.vak"
+            source_path = Path(tmp).resolve() / "native_default_subset.vak"
             source_path.write_text(
                 "\n".join(
                     [
@@ -499,7 +499,7 @@ class BootstrapCompilerTests(unittest.TestCase):
             expected_vakc = source_path.with_suffix(".vakc")
             expected_meta = expected_vakc.with_suffix(expected_vakc.suffix + ".meta.json")
 
-            output_vakc = Path(tmp) / "native_default_from_source.vakc"
+            output_vakc = Path(tmp).resolve() / "native_default_from_source.vakc"
             result = self.run_bootstrap_driver(
                 "compiler/compiler.vak",
                 input_path=str(source_path),
@@ -525,7 +525,7 @@ class BootstrapCompilerTests(unittest.TestCase):
         canonical_vakc = compiler_source.with_suffix(".vakc")
 
         with tempfile.TemporaryDirectory() as tmp:
-            source_path = Path(tmp) / "native_import_subset.vak"
+            source_path = Path(tmp).resolve() / "native_import_subset.vak"
             source_path.write_text(
                 "\n".join(
                     [
@@ -544,7 +544,7 @@ class BootstrapCompilerTests(unittest.TestCase):
             expected_vakc = source_path.with_suffix(".vakc")
             expected_meta = expected_vakc.with_suffix(expected_vakc.suffix + ".meta.json")
 
-            output_vakc = Path(tmp) / "native_import_from_compiled_driver.vakc"
+            output_vakc = Path(tmp).resolve() / "native_import_from_compiled_driver.vakc"
             result = self.run_bootstrap_driver(
                 str(canonical_vakc),
                 input_path=str(source_path),
@@ -570,7 +570,7 @@ class BootstrapCompilerTests(unittest.TestCase):
         canonical_vakc = compiler_source.with_suffix(".vakc")
 
         with tempfile.TemporaryDirectory() as tmp:
-            source_path = Path(tmp) / "native_tuple_unpack_subset.vak"
+            source_path = Path(tmp).resolve() / "native_tuple_unpack_subset.vak"
             source_path.write_text(
                 "\n".join(
                     [
@@ -596,7 +596,7 @@ class BootstrapCompilerTests(unittest.TestCase):
             expected_vakc = source_path.with_suffix(".vakc")
             expected_meta = expected_vakc.with_suffix(expected_vakc.suffix + ".meta.json")
 
-            output_vakc = Path(tmp) / "native_tuple_unpack_from_compiled_driver.vakc"
+            output_vakc = Path(tmp).resolve() / "native_tuple_unpack_from_compiled_driver.vakc"
             result = self.run_bootstrap_driver(
                 str(canonical_vakc),
                 input_path=str(source_path),
@@ -623,7 +623,7 @@ class BootstrapCompilerTests(unittest.TestCase):
         canonical_vakc = compiler_source.with_suffix(".vakc")
 
         with tempfile.TemporaryDirectory() as tmp:
-            source_path = Path(tmp) / "native_class_kwargs.vak"
+            source_path = Path(tmp).resolve() / "native_class_kwargs.vak"
             source_path.write_text(
                 "\n".join(
                     [
@@ -643,7 +643,7 @@ class BootstrapCompilerTests(unittest.TestCase):
                 encoding="utf-8",
             )
 
-            output_vakc = Path(tmp) / "native_class_kwargs.vakc"
+            output_vakc = Path(tmp).resolve() / "native_class_kwargs.vakc"
             result = self.run_bootstrap_driver(
                 str(canonical_vakc),
                 input_path=str(source_path),
@@ -664,7 +664,7 @@ class BootstrapCompilerTests(unittest.TestCase):
         canonical_vakc = compiler_source.with_suffix(".vakc")
 
         with tempfile.TemporaryDirectory() as tmp:
-            source_path = Path(tmp) / "native_closure_nonlocal.vak"
+            source_path = Path(tmp).resolve() / "native_closure_nonlocal.vak"
             source_path.write_text(
                 "\n".join(
                     [
@@ -694,7 +694,7 @@ class BootstrapCompilerTests(unittest.TestCase):
                 encoding="utf-8",
             )
 
-            output_vakc = Path(tmp) / "native_closure_nonlocal.vakc"
+            output_vakc = Path(tmp).resolve() / "native_closure_nonlocal.vakc"
             result = self.run_bootstrap_driver(
                 str(canonical_vakc),
                 input_path=str(source_path),
@@ -704,8 +704,8 @@ class BootstrapCompilerTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, msg=result.stderr or result.stdout)
             self.assertIn("BOOTSTRAP_NATIVE_COMPILE_OK", result.stdout)
 
-            repro_a = Path(tmp) / "native_closure_nonlocal_a.vakc"
-            repro_b = Path(tmp) / "native_closure_nonlocal_b.vakc"
+            repro_a = Path(tmp).resolve() / "native_closure_nonlocal_a.vakc"
+            repro_b = Path(tmp).resolve() / "native_closure_nonlocal_b.vakc"
             repro_result = self.run_bootstrap_driver(
                 str(canonical_vakc),
                 input_path=str(source_path),
@@ -723,7 +723,7 @@ class BootstrapCompilerTests(unittest.TestCase):
 
     def test_vakc_cli_disassembles_and_runs(self):
         with tempfile.TemporaryDirectory() as tmp:
-            source_path = Path(tmp) / "compiled_demo.vak"
+            source_path = Path(tmp).resolve() / "compiled_demo.vak"
             source_path.write_text('मुद्रय "compiled-ok"\n', encoding="utf-8")
 
             compile_result = self.run_command("vak.py", "--compile", str(source_path))
@@ -781,7 +781,7 @@ class BootstrapCompilerTests(unittest.TestCase):
 
     def test_vakc_cli_hydrates_nested_functions_when_source_exists(self):
         with tempfile.TemporaryDirectory() as tmp:
-            source_path = Path(tmp) / "compiled_with_function.vak"
+            source_path = Path(tmp).resolve() / "compiled_with_function.vak"
             source_path.write_text(
                 "\n".join(
                     [
@@ -891,7 +891,7 @@ class BootstrapCompilerTests(unittest.TestCase):
         from runtime.src.bytecode import Bytecode
 
         with tempfile.TemporaryDirectory() as tmp:
-            source_path = Path(tmp) / "legacy_compiled.vak"
+            source_path = Path(tmp).resolve() / "legacy_compiled.vak"
             source_path.write_text(
                 "\n".join(
                     [
@@ -916,7 +916,7 @@ class BootstrapCompilerTests(unittest.TestCase):
 
             # Recreate the pre-2.17.2 pickle container: no embedded function
             # bodies and no source reference available at run time.
-            legacy_path = Path(tmp) / "legacy_only.vakc"
+            legacy_path = Path(tmp).resolve() / "legacy_only.vakc"
             legacy_path.write_bytes(
                 pickle.dumps(
                     {

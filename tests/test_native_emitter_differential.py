@@ -171,6 +171,7 @@ class DifferentialHarness(unittest.TestCase):
     def assert_probe(self, name, normalize=False, needs_selfhost=True):
         source = self.probes[name]
         with tempfile.TemporaryDirectory() as tmp:
+            tmp = str(Path(tmp).resolve())
             source_path = Path(tmp) / f"{name}.vak"
             source_path.write_text(source, encoding="utf-8")
 
@@ -615,6 +616,7 @@ class DifferentialHarness(unittest.TestCase):
         # native emitter twice → identical bytes for a construct-heavy probe
         source = self.probes["match_stmt"]
         with tempfile.TemporaryDirectory() as tmp:
+            tmp = str(Path(tmp).resolve())
             source_path = Path(tmp) / "repro.vak"
             source_path.write_text(source, encoding="utf-8")
             a = self.compile_native(source_path, tmp, name="repro_a.vakc")

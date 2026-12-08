@@ -11,7 +11,7 @@ class VakTuiEnvironmentTests(unittest.TestCase):
     def setUp(self):
         self.tempdir = tempfile.TemporaryDirectory()
         self.addCleanup(self.tempdir.cleanup)
-        self.cwd = Path(self.tempdir.name)
+        self.cwd = Path(self.tempdir.name).resolve()
         self.app = VakTuiApp(cwd=self.cwd, use_rich=False, clear_screen=False)
 
     def test_repl_and_sandbox_manager_preserve_state_per_sandbox(self):

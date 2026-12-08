@@ -4,13 +4,10 @@ use std::process::ExitCode;
 use vakvm_rs::abi::AbiEnvelope;
 use vakvm_rs::vm::Vm;
 
-fn main() -> ExitCode {
-    let Some(path) = env::args().nth(1) else {
-        eprintln!("usage: vakvm_exec <program.abi.json>");
-        return ExitCode::from(2);
-    };
+const VM_STACK_SIZE_BYTES: usize = 16 * 1024 * 1024;
 
-    let envelope = match AbiEnvelope::from_path(&path) {
+fn execute(path: &str) -> ExitCode {
+    let envelope = match AbiEnvelope::from_path(path) {
         Ok(envelope) => envelope,
         Err(error) => {
             eprintln!("vakvm_exec: {error}");
@@ -33,4 +30,21 @@ fn main() -> ExitCode {
             ExitCode::from(1)
         }
     }
+}
+
+fn main() -> ExitCode {
+    let Some(path) = env::args().nth(1) else {
+        eprintln!("usage: vakvm_exec <program.abi.json>");
+        return ExitCode::from(2);
+    };
+
+    std::thread::Builder::new()
+        .name("vakvm-main".to_string())
+        .stack_size(VM_STACK_SIZE_BYTES)
+        .spawn(move || execute(&path))
+        .map(|handle| handle.join().unwrap_or_else(|_| ExitCode::from(1)))
+        .unwrap_or_else(|err| {
+            eprintln!("vakvm_exec: failed to spawn VM thread: {err}");
+            ExitCode::from(1)
+        })
 }

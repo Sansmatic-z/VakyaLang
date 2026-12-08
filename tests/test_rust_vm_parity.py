@@ -518,7 +518,7 @@ class RustVmParityTests(unittest.TestCase):
             "1\n"
             "[2, 3]\n"
             '{"x": 1, "y": [2, 3]}\n'
-            "<module 'math' (built-in)>\n"
+            f"{repr(__import__('math'))}\n"
         )
         with tempfile.TemporaryDirectory() as td:
             source_path = Path(td) / "pybridge_math.vak"

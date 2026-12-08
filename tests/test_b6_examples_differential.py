@@ -233,7 +233,7 @@ class B6ExamplesDifferential(unittest.TestCase):
     def assert_example(self, example_path):
         stem = example_path.stem
         with tempfile.TemporaryDirectory(prefix=f"b6_{stem}_") as tmp:
-            tmp = Path(tmp)
+            tmp = Path(tmp).resolve()
             compile_dir = tmp / "compile"
             compile_dir.mkdir()
             src = compile_dir / f"{stem}.vak"
