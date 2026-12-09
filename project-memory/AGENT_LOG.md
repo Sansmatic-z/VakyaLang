@@ -1145,3 +1145,28 @@ until the upstream repo exists.
 **Verification & Remaining Boundaries:**
 - `python3 master_test.py` and `python3 runtime/run_tests.py` and `unittest` suite verified locally on Linux after all edits; GitHub Actions workflows (`Python Reference Runtime`, `Sansmatic Production`, `Deploy GitHub Pages`) will verify Ubuntu + Windows + Rust compilation on push (since `cargo` is not installed in this Linux container).
 - B11 (cycle collector), H2 (native TLS), and H3 (upstream `vak-packages` repo/digests) remain documented open items.
+
+
+## [2026-12-09 09:20 IST / 2026-12-08 19:50 PST] — Session 15: Windows CRLF fixes, active workflows (`pages.yml`/`release.yml`), unified author identity & v2.18.2 (AI agent)
+
+**Trigger:** Maintainer (Raj Mitra / Tamal Mitra) clarified `Raj Mitra == Tamal Mitra`, added `Workflows` permission to the PAT, confirmed the `test_pybridge_math_json_parity` diagnosis, and approved activating workflows, unifying author details, and fixing the remaining 25 Windows failures in `Sansmatic Production`.
+
+**Root-cause findings on remaining 25 Windows failures (run 48169077308):**
+- `Python Reference Runtime` (48169077006) passed 5/5 (Ubuntu + Windows).
+- `Sansmatic Production` (48169077308) passed Ubuntu 3/3 + Docker, and Windows dropped from 75 failures to 25 (`test_b6_examples_differential`, `test_rust_vm_parity`, `test_tui_environment` all passed!).
+- All 25 remaining Windows failures were `
+` vs `
+` line-ending translation:
+  1. `runtime/src/vm.py` `_write_file` (`लेखन`) opened text files without `newline=''`, converting `
+` → `
+` on Windows (breaking byte-exact `.vakc`/`.meta.json` SHA256 parity in 24 `test_bootstrap_compiler` + `test_native_emitter_differential` tests).
+  2. `vpm.py` `_download_package` wrote downloaded text with `open(..., 'w', encoding='utf-8')` (no `newline=''`), breaking SHA256 verification on Windows (`test_download_verifies_published_sha256_digests`).
+
+**Changes applied (v2.18.2):**
+- `runtime/src/vm.py`: `newline=''` in `_write_file`.
+- `vpm.py`: write raw downloaded bytes in `'wb'` mode before SHA256 verification.
+- `tests/test_runtime_contracts_and_vpm.py`: `newline="\n"` when writing fixture `demo.vak`.
+- `.gitattributes`: added cross-OS LF/CRLF rules.
+- Unified `Raj Mitra (Tamal Mitra / Visionary RM)` across `README.md`, `NOTICE`, `CITATION.cff`, `pyproject.toml`, and `project-memory/`.
+- Activated `.github/workflows/pages.yml`, `.github/workflows/release.yml`, and updated `python-reference-runtime.yml` & `sansmatic-production.yml`.
+- Updated `CHANGELOG.md` (`[2.18.2]`), `docs/WORKFLOW_SETUP.md`, and `project-memory/`.

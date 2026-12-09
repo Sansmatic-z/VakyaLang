@@ -3,11 +3,9 @@ title: "VakyaLang (वाक्): A Sanskrit-Based Computing Ecosystem"
 message: "If you use this software in research or derivative works, please cite it as follows."
 authors:
   - family-names: Mitra
-    given-names: Raj
-    affiliation: "Independent Researcher & Visionary Architect"
-  - family-names: Mitra
-    given-names: Tamal
-    affiliation: "Maintainer & Core Contributor"
+    given-names: "Raj (Tamal)"
+    alias: "Visionary RM"
+    affiliation: "Independent Researcher, Creator & Maintainer"
 date-released: 2026-03-08
 license: AGPL-3.0
 repository-code: "https://github.com/Sansmatic-z/VakyaLang"

@@ -1,26 +1,17 @@
-# ⚙️ GitHub Actions, Pages & Release Workflow Setup Guide
+# ⚙️ GitHub Actions, Pages & Release Workflows
 
-Two CI workflows are already active on `Sansmatic-z/VakyaLang`:
-- `.github/workflows/python-reference-runtime.yml`
-- `.github/workflows/sansmatic-production.yml`
+All four GitHub Actions workflows are now installed and active in `.github/workflows/`:
 
-Because the Personal Access Token used during the v2.18.1 consolidation had
-`Contents: Read & Write` without `Workflows: Read & Write` or `Pages: Read & Write`,
-GitHub blocks automated pushes to `.github/workflows/` and API-level Pages
-enablement. Ready-to-use workflow files have been prepared in
-[`docs/workflows/`](workflows/):
+| Workflow | Trigger | Purpose |
+|---|---|---|
+| `.github/workflows/python-reference-runtime.yml` | Push / PR / Manual | Ubuntu + Windows Python 3.11–3.12 parity & core tests + wheel/sdist build |
+| `.github/workflows/sansmatic-production.yml` | Push / PR / Manual | Full 584-test Ubuntu + Windows Python 3.11–3.13 suite + `master_test.py` + Docker build |
+| `.github/workflows/pages.yml` | Push to `vak_website/**` / Manual | Deploys `vak_website/` to GitHub Pages |
+| `.github/workflows/release.yml` | Tag `v*` / Manual | Verifies tests, builds Python packages + Linux/Windows native Rust binaries, and publishes a GitHub Release |
 
-| File | Purpose |
-|---|---|
-| `docs/workflows/pages.yml` | Deploys `vak_website/` to GitHub Pages |
-| `docs/workflows/release.yml` | Runs tests, builds wheels & Linux/Windows Rust binaries, publishes GitHub Releases on `v*` tags |
-| `docs/workflows/python-reference-runtime.yml` | Adds `fetch-depth: 0` (for `setuptools_scm` tag versions) and `workflow_dispatch` manual run button |
-| `docs/workflows/sansmatic-production.yml` | Adds `fetch-depth: 0` and `workflow_dispatch` manual run button |
+## GitHub Pages One-Time Check
 
-## How to Enable Them in 2 Minutes (No Coding Required)
-
-1. **Enable GitHub Pages:**
-   Open **Settings → Pages** in `Sansmatic-z/VakyaLang`, and under **Build and deployment → Source**, choose **GitHub Actions**.
-2. **Add `pages.yml` and `release.yml` (either option works):**
-   - **Option A (GitHub Web UI):** Go to `.github/workflows/` → **Add file → Create new file**, name it `pages.yml` (and repeat for `release.yml`), and copy-paste the contents from `docs/workflows/pages.yml` and `docs/workflows/release.yml`.
-   - **Option B (Update PAT Permissions):** In GitHub **Settings → Developer settings → Fine-grained tokens**, enable **Workflows: Read and write** and **Pages: Read and write**, then copy `docs/workflows/*.yml` into `.github/workflows/` and push.
+If the repository Pages setting is not yet switched to **GitHub Actions**:
+1. Open **Settings → Pages** on `Sansmatic-z/VakyaLang`.
+2. Under **Build and deployment → Source**, select **GitHub Actions**.
+3. Open the **Actions** tab → **Deploy GitHub Pages** → **Run workflow** (or push any update to `vak_website/`).

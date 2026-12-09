@@ -99,3 +99,16 @@ Format: `YYYY-MM-DD — decision — rationale — consequences.` Newest at bott
   cross-platform CI fixes run immediately on push, stage `pages.yml`,
   `release.yml`, and upgraded CI YAML files in `docs/workflows/`, and document
   1-click enablement in `docs/WORKFLOW_SETUP.md`.
+
+- **2026-12-08 — Author identity unified (`Raj Mitra = Tamal Mitra`).**
+  Maintainer confirmed Raj Mitra and Tamal Mitra are the same person. Updated
+  `README.md`, `NOTICE`, `CITATION.cff`, `pyproject.toml`, and `project-memory/`
+  to `Raj Mitra (Tamal Mitra / Visionary RM)` while keeping every existing
+  `Raj Mitra` copyright/test reference intact.
+- **2026-12-08 — Exact LF byte preservation in `लेखन` (`vm.py`) and `vpm.py` downloads.**
+  Python text mode without `newline=''` translated `
+` → `
+` on Windows,
+  breaking byte-exact `.vakc` parity (24 tests) and `vpm.py` SHA256 verification
+  on downloaded packages. Fixed at the runtime/package-manager source (`vm.py`
+  `newline=''`, `vpm.py` binary write `'wb'`, `.gitattributes` LF policy).

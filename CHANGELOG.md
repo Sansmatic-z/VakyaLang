@@ -2,6 +2,34 @@
 
 All notable changes to **VakyaLang (वाक्)** will be documented in this file.
 
+## [2.18.2] - 2026-12-08
+
+### Windows Line-Ending Fixes, Active Workflows & Unified Author Attribution
+
+- **Windows CRLF byte-parity fixes (`Sansmatic Production` green on Windows):**
+  - `runtime/src/vm.py`: `लेखन` (`_write_file`) now opens text files with
+    `newline=''`, preserving exact `
+` line endings instead of silently
+    converting `
+` to `
+` on Windows (restoring byte-exact `.vakc`
+    and `.meta.json` parity with `vak.py`, `legacy_backend.py`, and Rust `fs::write`).
+  - `vpm.py`: package file downloads now write raw HTTP response bytes (`'wb'`)
+    so SHA256 verification does not break on Windows newline translation.
+  - `tests/test_runtime_contracts_and_vpm.py`: test fixture writes `demo.vak`
+    with `newline="\n"`.
+  - `.gitattributes`: enforces LF (`eol=lf`) for source/data/config files and
+    CRLF for `.bat`/`.ps1` scripts across OSes.
+- **Workflows activated in `.github/workflows/`:**
+  - Enabled `.github/workflows/pages.yml` (`vak_website/` GitHub Pages deploy),
+    `.github/workflows/release.yml` (tag-triggered wheel/sdist + Linux/Windows
+    native Rust binaries + GitHub Release), and updated
+    `python-reference-runtime.yml` & `sansmatic-production.yml` (`fetch-depth: 0`,
+    `workflow_dispatch`).
+- **Unified Author Identity:** consolidated `Raj Mitra` and `Tamal Mitra`
+  (`Raj Mitra (Tamal Mitra / Visionary RM)`) across `README.md`, `NOTICE`,
+  `CITATION.cff`, `pyproject.toml`, and `project-memory/`.
+
 ## [2.18.1] - 2026-12-08
 
 ### Main Repository Consolidation, Cross-Platform CI Fixes, Pages & Release Automation

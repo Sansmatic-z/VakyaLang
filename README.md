@@ -3,15 +3,15 @@
 
 [![Python Reference Runtime](https://github.com/Sansmatic-z/VakyaLang/actions/workflows/python-reference-runtime.yml/badge.svg)](https://github.com/Sansmatic-z/VakyaLang/actions/workflows/python-reference-runtime.yml)
 [![Sansmatic Production](https://github.com/Sansmatic-z/VakyaLang/actions/workflows/sansmatic-production.yml/badge.svg)](https://github.com/Sansmatic-z/VakyaLang/actions/workflows/sansmatic-production.yml)
+[![Deploy GitHub Pages](https://github.com/Sansmatic-z/VakyaLang/actions/workflows/pages.yml/badge.svg)](https://github.com/Sansmatic-z/VakyaLang/actions/workflows/pages.yml)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE_AGPL)
 [![Docs License: Apache 2.0](https://img.shields.io/badge/Docs_License-Apache_2.0-green.svg)](LICENSE_APACHE)
 
 > **Canonical Repository:** [`Sansmatic-z/VakyaLang`](https://github.com/Sansmatic-z/VakyaLang),
-> originally designed and implemented by **Raj Mitra (Visionary RM)** and
-> maintained by **Tamal Mitra** (with upgraded runtime, self-hosting bootstrap,
-> and native VM parity merged from `math-logic-test/VakyaLang`).
-> Engineering continuity, chronological agent memory, and the bootstrap
-> roadmap live in [`project-memory/`](project-memory/).
+> created, authored, and maintained by **Raj Mitra (Tamal Mitra / Visionary RM)**
+> (with upgraded runtime, self-hosting bootstrap, and native VM parity merged
+> from `math-logic-test/VakyaLang`). Engineering continuity, chronological
+> agent memory, and the bootstrap roadmap live in [`project-memory/`](project-memory/).
 
 VakyaLang is a Sanskrit/Devanagari programming language with a real parser,
 compiler, bytecode VM, stdlib, repair engine, Codex translation system, TUI,

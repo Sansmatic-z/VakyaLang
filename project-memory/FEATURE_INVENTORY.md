@@ -57,5 +57,6 @@ _Last verified: 2026-12-08 (Session 14). Status legend: STABLE (tested, document
 - **GitHub Actions Workflows (`.github/workflows/`):**
   - `python-reference-runtime.yml`: Ubuntu + Windows (`3.11`, `3.12`) tests + `sdist`/`wheel` build + `twine check`.
   - `sansmatic-production.yml`: Ubuntu + Windows (`3.11`, `3.12`, `3.13`) full `unittest` discovery + `master_test.py` + Docker build.
-  - `docs/workflows/pages.yml` & `docs/workflows/release.yml`: Ready-to-enable GitHub Pages (`vak_website/`) and tag-triggered release workflows (awaiting `Workflows`/`Pages` token scope or 1-click UI copy into `.github/workflows/`, per `docs/WORKFLOW_SETUP.md`).
+  - `pages.yml`: Automated deployment of `vak_website/` to GitHub Pages.
+  - `release.yml`: Tag-triggered (`v*`) verification + Python dist + Linux/Windows native Rust binary release publishing.
 - **Community, Licensing & Versioning:** `LICENSE` / `LICENSE_AGPL` (AGPL-3.0), `LICENSE_APACHE` (Apache-2.0), `NOTICE` (Raj Mitra original author, Tamal Mitra maintainer), `CITATION.cff`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `SUPPORT.md`, `docs/VERSIONING.md`, `.github/ISSUE_TEMPLATE/`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/CODEOWNERS`, `.github/dependabot.yml`.

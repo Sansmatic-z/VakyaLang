@@ -1,6 +1,6 @@
 # Project Overview — VakyaLang
 
-_Last verified: 2026-12-08 (Session 14 — main repo consolidation & CI hardening)._
+_Last verified: 2026-12-08 (Session 15 — Windows CRLF fixes, workflows activated, author unified)._
 
 VakyaLang (वाक्) is a Sanskrit/Devanagari programming language: lexer →
 parser → bytecode compiler → stack VM, plus a self-hosting Vak-written
@@ -11,8 +11,7 @@ tooling, an experimental JIT, and the Pāṇinian/Nyāya `sanskrit_coder` engine
 
 Canonical repository: [`Sansmatic-z/VakyaLang`](https://github.com/Sansmatic-z/VakyaLang)
 (upgraded runtime, self-hosting bootstrap, and native VM parity merged from
-`math-logic-test/VakyaLang`). Original architect: **Raj Mitra (Visionary RM)**;
-maintainer: **Tamal Mitra**.
+`math-logic-test/VakyaLang`). Original architect & maintainer: **Raj Mitra (Tamal Mitra / Visionary RM)**.
 
 ## Verified status (2026-12-08)
 
@@ -71,8 +70,8 @@ Other major subsystems:
   Stdlib has 60+ `.vak` modules under `runtime/stdlib/`.
 - Versioning: SemVer Git tags (`vX.Y.Z`) read by `setuptools_scm` (`pyproject.toml`);
   documented in `docs/VERSIONING.md`.
-- CI/CD: 2 active GitHub Actions workflows in `.github/workflows/`
-  (`python-reference-runtime.yml`, `sansmatic-production.yml`), plus
-  ready-to-enable `pages.yml` and `release.yml` in `docs/workflows/`.
+- CI/CD: 4 active GitHub Actions workflows in `.github/workflows/`
+  (`python-reference-runtime.yml`, `sansmatic-production.yml`,
+  `pages.yml`, `release.yml`).
 - Tests: `python master_test.py`, `python runtime/run_tests.py`,
   `python -m unittest discover -s tests -p "test_*.py"`, `python vak_test_tree.py`.

@@ -535,5 +535,17 @@ upstream `vak-packages` repo creation.
 - [x] Fixed Windows `file://` URI failure in `test_runtime_contracts_and_vpm.py` (`Path.as_uri()`).
 - [x] Fixed Windows 1 MiB main-thread stack overflow (`0xC00000FD`) in `native/vakvm-rs/src/bin/vak.rs` and `vakvm_exec.rs` via a 16 MiB VM worker thread.
 - [x] Added issue/PR templates, `CODEOWNERS`, `dependabot.yml`, `SUPPORT.md`, `docs/VERSIONING.md`, and staged ready-to-enable `pages.yml`, `release.yml`, and upgraded CI workflows in `docs/workflows/` + `docs/WORKFLOW_SETUP.md`.
-- [ ] **H4 — Activate `pages.yml` & `release.yml` in `.github/workflows/` + enable GitHub Pages** (needs `Workflows` & `Pages` read/write permission on the PAT or 2-minute setup via GitHub Web UI per `docs/WORKFLOW_SETUP.md`).
+- [x] **H4 — Activate `.github/workflows/` (`pages.yml`, `release.yml`, updated CI)** (DONE 2026-12-08 Session 15 after `Workflows` PAT scope enabled; GitHub Pages API/settings verified in Session 15).
 - [x] Updated `README.md`, `NOTICE`, `CITATION.cff`, `pyproject.toml`, `CHANGELOG.md`, and `project-memory/` (`v2.18.1`).
+
+---
+
+## 8. Windows CRLF parity & Workflow activation (2026-12-08 — Session 15)
+
+- [x] Fixed `runtime/src/vm.py` `_write_file` (`लेखन`) `newline=''` so Windows does not turn `
+` into `
+` in generated `.vakc`/`.meta.json` artifacts.
+- [x] Fixed `vpm.py` package download writes to raw bytes (`'wb'`) so SHA256 digest checks work identically on Windows and Linux.
+- [x] Added `.gitattributes` (`eol=lf` for source/data files, `eol=crlf` for `.bat`/`.ps1`) and `newline="\n"` in `test_runtime_contracts_and_vpm.py`.
+- [x] Unified `Raj Mitra` / `Tamal Mitra` author metadata across `README.md`, `NOTICE`, `CITATION.cff`, `pyproject.toml`, and `project-memory/`.
+- [x] Activated `.github/workflows/pages.yml`, `.github/workflows/release.yml`, and updated `python-reference-runtime.yml` + `sansmatic-production.yml`; released `v2.18.2`.
