@@ -1816,7 +1816,7 @@ class VakVM:
         def _write_file(path, content, mode='w'):
             resolved = _normalize_path(path)
             emit_audit_event("vak.file.write", resolved, mode)
-            with open(resolved, mode, encoding='utf-8') as f:
+            with open(resolved, mode, encoding='utf-8', newline='') as f:
                 f.write(self._stringify_value(content))
             return None
 

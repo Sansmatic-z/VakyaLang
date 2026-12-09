@@ -451,7 +451,10 @@ class RuntimeContractsAndVpmTests(unittest.TestCase):
         reg_dir = os.path.join(temp_dir, "reg")
         os.makedirs(os.path.join(reg_dir, "packages", "demo"), exist_ok=True)
         with open(
-            os.path.join(reg_dir, "packages", "demo", "demo.vak"), "w", encoding="utf-8"
+            os.path.join(reg_dir, "packages", "demo", "demo.vak"),
+            "w",
+            encoding="utf-8",
+            newline="\n",
         ) as module_file:
             module_file.write("कर्म दुगुना(x):\n    प्रत्यागच्छ x * २\n")
         with open(

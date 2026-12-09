@@ -964,14 +964,14 @@ class VakPackageManager:
                 url = f"{self.registry_url}packages/{package_name}/{normalized}"
                 req = urllib.request.Request(url, headers={'User-Agent': 'VakPack/1.0'})
                 with urllib.request.urlopen(req, timeout=30) as response:
-                    content = response.read().decode('utf-8')
+                    raw_bytes = response.read()
                 
                 dest_path = self._safe_join(package_path, normalized)
                 parent_dir = os.path.dirname(dest_path)
                 if parent_dir:
                     os.makedirs(parent_dir, exist_ok=True)
-                with open(dest_path, 'w', encoding='utf-8') as f:
-                    f.write(content)
+                with open(dest_path, 'wb') as f:
+                    f.write(raw_bytes)
                     
             except Exception as e:
                 print(f"⚠️  Failed to download {file_path}: {e}")
